@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122024,
+  "slug": "bc-s2p2-fda-openfda",
+  "protocol": "generic",
+  "name": "openFDA Structured Drug Label Verifier",
+  "description": "Authoritative FDA structured drug labeling evidence and indications lookup via openFDA public API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/fda-openfda",
+      "external_path": "/m/fda-openfda",
+      "method": "GET",
+      "description": "Authoritative FDA structured drug labeling evidence and indications lookup via openFDA public API.",
+      "intents": [
+        "FACT_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "claim",
+              "type": "string",
+              "intents": [
+                "FACT_CHECK_GENERAL"
+              ],
+              "description": "The claim to check"
+            },
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "RESEARCH_QUERY_GENERAL"
+              ],
+              "description": "The research question"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "FACT_CHECK_GENERAL",
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "claim": {
+        "type": "string"
+      },
+      "question": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "FACT_CHECK_GENERAL": {
+      "endpoint": "/m/fda-openfda",
+      "input": {
+        "claim": {
+          "from": "claim"
+        }
+      },
+      "output": {
+        "claim": {
+          "path": "claim"
+        },
+        "verdict": {
+          "path": "verdict"
+        },
+        "reasoning": {
+          "path": "reasoning"
+        },
+        "sources": {
+          "path": "sources"
+        }
+      }
+    },
+    "RESEARCH_QUERY_GENERAL": {
+      "endpoint": "/m/fda-openfda",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "source_count": {
+          "path": "source_count"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    }
+  }
+}

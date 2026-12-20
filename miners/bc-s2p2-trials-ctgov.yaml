@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122023,
+  "slug": "bc-s2p2-trials-ctgov",
+  "protocol": "generic",
+  "name": "ClinicalTrials.gov Study Registry Research",
+  "description": "Live clinical study lookup returning NCT identifiers, statuses, and summaries from ClinicalTrials.gov v2 API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/trials-ctgov",
+      "external_path": "/m/trials-ctgov",
+      "method": "GET",
+      "description": "Live clinical study lookup returning NCT identifiers, statuses, and summaries from ClinicalTrials.gov v2 API.",
+      "intents": [
+        "RESEARCH_QUERY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The research question"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "question"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "RESEARCH_QUERY_GENERAL": {
+      "endpoint": "/m/trials-ctgov",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "source_count": {
+          "path": "source_count"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122010,
+  "slug": "bc-s2p2-token-holders",
+  "protocol": "generic",
+  "name": "Multi-Chain ERC-20 Token Holder Counter",
+  "description": "On-chain distinct token holder count across Ethereum and EVM chains via GoPlus and Honeypot.is indexers.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/goplus-holders",
+      "external_path": "/m/goplus-holders",
+      "method": "GET",
+      "description": "On-chain distinct token holder count across Ethereum and EVM chains via GoPlus and Honeypot.is indexers.",
+      "intents": [
+        "TOKEN_HOLDER_COUNT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "token",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Token contract address or name"
+            },
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Chain of the token"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "TOKEN_HOLDER_COUNT_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "holders_count"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "token": {
+        "type": "string"
+      },
+      "chain": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "token",
+      "chain"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "TOKEN_HOLDER_COUNT_GENERAL": {
+      "endpoint": "/m/goplus-holders",
+      "input": {
+        "token": {
+          "from": "token"
+        },
+        "chain": {
+          "from": "chain"
+        }
+      },
+      "output": {
+        "token": {
+          "path": "token"
+        },
+        "chain": {
+          "path": "chain"
+        },
+        "holders_count": {
+          "path": "holders_count"
+        },
+        "token_symbol": {
+          "path": "token_symbol"
+        }
+      }
+    }
+  }
+}

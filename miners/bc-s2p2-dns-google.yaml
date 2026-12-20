@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122031,
+  "slug": "bc-s2p2-dns-google",
+  "protocol": "generic",
+  "name": "Google Public DNS-over-HTTPS Verifier",
+  "description": "Live DNS record presence and NOERROR status verification across A/AAAA/MX/TXT/CAA records via dns.google.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/dns-google",
+      "external_path": "/m/dns-google",
+      "method": "GET",
+      "description": "Live DNS record presence and NOERROR status verification across A/AAAA/MX/TXT/CAA records via dns.google.",
+      "intents": [
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "record_type",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "DNS record type"
+            }
+          ],
+          "optional": [
+            {
+              "name": "name",
+              "type": "string",
+              "intents": [
+                "DNS_RECORD_LOOKUP_GENERAL"
+              ],
+              "description": "Domain name"
+            },
+            {
+              "name": "domain",
+              "type": "string",
+              "intents": [
+                "EMAIL_SECURITY_GENERAL"
+              ],
+              "description": "Email domain"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "DNS_RECORD_LOOKUP_GENERAL",
+      "EMAIL_SECURITY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "has_record"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "record_type": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "record_type"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "DNS_RECORD_LOOKUP_GENERAL": {
+      "endpoint": "/m/dns-google",
+      "input": {
+        "name": {
+          "from": "name"
+        },
+        "record_type": {
+          "from": "record_type"
+        }
+      },
+      "output": {
+        "has_record": {
+          "path": "has_record"
+        }
+      }
+    },
+    "EMAIL_SECURITY_GENERAL": {
+      "endpoint": "/m/dns-google",
+      "input": {
+        "domain": {
+          "from": "domain"
+        },
+        "record_type": {
+          "from": "record_type"
+        }
+      },
+      "output": {
+        "lookup_ok": {
+          "path": "lookup_ok"
+        }
+      }
+    }
+  }
+}

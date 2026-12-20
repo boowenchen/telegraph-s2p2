@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122014,
+  "slug": "bc-s2p2-evm-tx",
+  "protocol": "generic",
+  "name": "Multi-Chain EVM Transaction Verifier",
+  "description": "Direct JSON-RPC lookup of EVM transaction confirmation status, sender, recipient, value, and gas used.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/evm-tx",
+      "external_path": "/m/evm-tx",
+      "method": "GET",
+      "description": "Direct JSON-RPC lookup of EVM transaction confirmation status, sender, recipient, value, and gas used.",
+      "intents": [
+        "ONCHAIN_TX_LOOKUP_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "tx_hash",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Transaction hash"
+            },
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Chain of the transaction"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ONCHAIN_TX_LOOKUP_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "status"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "tx_hash": {
+        "type": "string"
+      },
+      "chain": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tx_hash",
+      "chain"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "ONCHAIN_TX_LOOKUP_GENERAL": {
+      "endpoint": "/m/evm-tx",
+      "input": {
+        "tx_hash": {
+          "from": "tx_hash"
+        },
+        "chain": {
+          "from": "chain"
+        }
+      },
+      "output": {
+        "tx_hash": {
+          "path": "tx_hash"
+        },
+        "status": {
+          "path": "status"
+        },
+        "from": {
+          "path": "from"
+        },
+        "to": {
+          "path": "to"
+        },
+        "block_number": {
+          "path": "block_number"
+        },
+        "value_eth": {
+          "path": "value_eth"
+        }
+      }
+    }
+  }
+}

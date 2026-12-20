@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122027,
+  "slug": "bc-s2p2-sec-edgar",
+  "protocol": "generic",
+  "name": "US SEC EDGAR Regulatory Filings Monitor",
+  "description": "Official SEC EDGAR 10-K, 10-Q, and 8-K corporate filings lookup via data.sec.gov public submissions API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/sec-edgar",
+      "external_path": "/m/sec-edgar",
+      "method": "GET",
+      "description": "Official SEC EDGAR 10-K, 10-Q, and 8-K corporate filings lookup via data.sec.gov public submissions API.",
+      "intents": [
+        "REGULATORY_FILING_MONITOR_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "entity",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Company, product or concern"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Period to search, e.g. last 12 months"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "REGULATORY_FILING_MONITOR_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "filing_count"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "entity": {
+        "type": "string"
+      },
+      "period": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "entity",
+      "period"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "REGULATORY_FILING_MONITOR_GENERAL": {
+      "endpoint": "/m/sec-edgar",
+      "input": {
+        "entity": {
+          "from": "entity"
+        },
+        "period": {
+          "from": "period"
+        }
+      },
+      "output": {
+        "entity": {
+          "path": "entity"
+        },
+        "filing_count": {
+          "path": "filing_count"
+        },
+        "filings": {
+          "path": "filings"
+        },
+        "urls": {
+          "path": "urls"
+        }
+      }
+    }
+  }
+}

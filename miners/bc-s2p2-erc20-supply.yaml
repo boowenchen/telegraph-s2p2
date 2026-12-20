@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122017,
+  "slug": "bc-s2p2-erc20-supply",
+  "protocol": "generic",
+  "name": "Direct On-Chain ERC-20 Total Supply Verifier",
+  "description": "Decimal-adjusted ERC-20 totalSupply() queried directly via EVM eth_call JSON-RPC.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/erc20-supply",
+      "external_path": "/m/erc20-supply",
+      "method": "GET",
+      "description": "Decimal-adjusted ERC-20 totalSupply() queried directly via EVM eth_call JSON-RPC.",
+      "intents": [
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "token",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Token symbol or contract address, and its chain"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "total_supply"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "token": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "token"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": {
+      "endpoint": "/m/erc20-supply",
+      "input": {
+        "token": {
+          "from": "token"
+        }
+      },
+      "output": {
+        "total_supply": {
+          "path": "total_supply"
+        }
+      }
+    }
+  }
+}

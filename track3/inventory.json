@@ -1,0 +1,3614 @@
+{
+  "captured_at_utc": "2026-12-20T08:49:22.543672+00:00",
+  "submitter": "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B",
+  "source_endpoint": "https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B&limit=1000",
+  "total_rows": 508,
+  "status_counts": {
+    "admitted": 502,
+    "rejected": 3,
+    "superseded": 3
+  },
+  "distinct_intents": 42,
+  "by_intent": {
+    "ROUTE_ETA_GENERAL": 25,
+    "INVOICE_LEDGER_RECONCILE_GENERAL": 24,
+    "ACADEMIC_SEARCH_GENERAL": 23,
+    "SENSOR_TELEMETRY_VERIFY_GENERAL": 20,
+    "CODE_PATCH_VERIFY_GENERAL": 20,
+    "CODE_GENERATION_GENERAL": 18,
+    "SECURITY_REVIEW_GENERAL": 18,
+    "WEATHER_FORECAST_VERIFY_GENERAL": 16,
+    "IMAGE_VERIFICATION_GENERAL": 16,
+    "CODE_REVIEW_GENERAL": 16,
+    "MINING_HASHPRICE_VERIFY_GENERAL": 16,
+    "CREDIT_SCORE_VERIFY_GENERAL": 16,
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL": 16,
+    "EMBEDDING_GENERATION_GENERAL": 15,
+    "SANCTIONS_SCREENING_MATCH_GENERAL": 14,
+    "FRAUD_DETECTION_GENERAL": 14,
+    "REGULATORY_FILING_MONITOR_GENERAL": 14,
+    "EMAIL_SECURITY_GENERAL": 13,
+    "FACT_CHECK_GENERAL": 13,
+    "DNS_RECORD_LOOKUP_GENERAL": 12,
+    "HOTEL_AVAILABILITY_GENERAL": 12,
+    "FLIGHT_AVAILABILITY_GENERAL": 12,
+    "VENDOR_VERIFY_GENERAL": 12,
+    "VIDEO_VERIFICATION_GENERAL": 12,
+    "TVL_LOOKUP_GENERAL": 12,
+    "PLAGIARISM_DETECTION_GENERAL": 12,
+    "RESEARCH_QUERY_GENERAL": 12,
+    "TEXT_TO_SPEECH_GENERAL": 10,
+    "SPEECH_TO_TEXT_GENERAL": 10,
+    "MEDIA_FORENSIC_VERIFY_GENERAL": 10,
+    "DEEPFAKE_DETECTION_GENERAL": 10,
+    "VULNERABILITY_TRIAGE_GENERAL": 9,
+    "LOAN_INTEREST_RATE_QUOTE_GENERAL": 8,
+    "KYC_BIOMETRIC_LIVENESS_GENERAL": 8,
+    "MACRO_ECONOMIC_INDICATOR_GENERAL": 8,
+    "CRYPTO_PRICE_USD": 3,
+    "FX_NOW_SEK": 2,
+    "FX_NOW_EUR": 2,
+    "FX_NOW_CAD": 2,
+    "CURRENCY_EXCHANGE_CONVERT": 1,
+    "WEATHER_CHECK_TEMPERATURE": 1,
+    "CVE_LOOKUP_CVSS": 1
+  },
+  "row_hashes": [
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "4ab1c6e51cff1362ab9d13a242c470dd3cf511516b6f593dacc318bdc3516971",
+      "case_id": "4c5e46ba28d1d3fa8bc5e8619b2291c95eb17a90063834e883eae713de21d6a5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "fc31955787fd6b22a1e1d2d3b86d2e1c549c76c7e6e133aa7cd57a8ac90b2b9f",
+      "case_id": "394a17201bd8f76315bf53d8ca1c4ae5a2b0d7faafc11caaa08031bae9d53488",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "15d6300b24dc3bbf87cd43c46190e4d605da95e637f0effb92607d179d8b2ac4",
+      "case_id": "1d6b53fba39336e1c4887dcb7a852e7202d3a770d4cfa55fb5bb68cb98ffa35b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "fb23c236048fcad301af5d115d37db4c9f1ce7904aa8d2302bb3ed730bb302fe",
+      "case_id": "4a1eb40ccc565204213cb14f96352fda4881768470f28e923576a63916af0d6a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "de79a52fc8c93319b0823d37a680f28e49728f10bce5af89b75e5bf37ac44bb2",
+      "case_id": "92ce64974b188a904b507a2ba55e4c6700d447ef8caa76c8654875a927357a22",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "f52cfba6b775721c7f5824d7eed4fa6df16b9e10b07798de0aaecc4bee67d5db",
+      "case_id": "ea81850e2072460431a79db1d7f905e3739a6134044ad7f1b1278acfc19c4036",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "10f77a37774822fecc9c81895ed34037bdfe8d4debfe5a9941c7e44219842bb3",
+      "case_id": "5568b72389d993e919169afaf3c023c98ac4ff25164ca32dd9b2d0182a70451b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "edcfeaf9831b42744d087d2e186ed4982af59c694702c4af10f16fbb7bc5a674",
+      "case_id": "7ffb77faf959d8e74f2461b53b98b2ddae8521c6c5a7e3b20d89002ccd502234",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "759d868903289fa7e92507bf3c519e652a18e96a2ad35989958fccb5a3ffe513",
+      "case_id": "e3a05d0be9a3f3ead22e6965d2083964ecb38b07262d39bdd7f523ab14ddbf14",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "e3db8d219a85ad1c69d6e4cb1fb605877d707e8b64aca3bda18f194cb8e6e7b6",
+      "case_id": "0f9cefa4004f0023e2a36e2b8ad2b894ce0338803125b76ef7f51ab245abf4d5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "671e7df96080e239e572878176cd94ea7c46e1271a4a55a3cd4f1f2ebd9dc7ab",
+      "case_id": "150992a3965666a2879a391ba1d352bc8b828616c384994e5c695e291fe03d24",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "8362b30524e2596456414491f0d1b921441b9fc159563e0ab6f8e115f7c4a3fe",
+      "case_id": "42512cf2e4cc9e8801b5f7564104338498164f97f7fc53b03a1fb8f66e96a6c5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "f6f148130e13cc9b9446cc7559f99e300ad9d1bfe309734d9a55ddb5dd585051",
+      "case_id": "b09221ff5187dc52bf8b69ff21bc3bca710a906d014ca6c73650e3bb5c5b1644",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "9a11a8d0cc066f2d680d2f5441cdcc82c832b1210c16237ada001aeafc56770f",
+      "case_id": "90ff9e1870f92a7e04bd6a1ce693cf3317c0efe47f57a71f41c7f8ecc20ecb51",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "920fdb2a8125aa70cb0350508c2ed62468083768bab147f87849cf798b5317ca",
+      "case_id": "884968889791ec97ce7069fb863c7430ffe69edae992f5bcdd267b65c33fff5b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "row_hash": "ea8a08a53819b30233af51cd18fe235bf89545aea2d458526b7be047d5bfa088",
+      "case_id": "6d31db3ebe137f75a9f0d69e53371c525fe49ff53837aa8a9d8b64f23dfb6eef",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "a999822d8adf0451c77b1ad8b115bc8ab50c2427d26379cbf1115b04b2af0386",
+      "case_id": "6c00cc8e48a195330115f1c3a6a85e82d6d7fa8d56ff8ed104491e9d674c8b0d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "e389f12ba72ad8074dc66c9388bca4cfb2548e3a93931335c5a0da23743ac4b0",
+      "case_id": "666bf61cb23ee0296f372c824d4b7998b97c02f4c45b7c276aab75c03545fd1a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "cb4a597a233b81dfa0807cb2272c83c0353d135ff0d3bde433d9c5cab676e1e0",
+      "case_id": "9652adfaf3f653062a551f00649f57ed55204a2243ecf8b0d91975d74fb559bc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "6f448d9d0635605b3eb975bba36a489e086be94530ea9e4a578043f6708f6be9",
+      "case_id": "06b06490a314fea621c2206fb0a8d08947d3c63f2e3c7cbcb94aaa1e57a3066d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "b3e4ceec231a2995225b81e387eaf07d65d1889d736a34534992501880ec7e1c",
+      "case_id": "22bb30389b11e946e469792b6e9b40050b7c2124d4bf7a8503ffe04a52470f0b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "ef6016af46b4fa618f4bd8a3d0faaf2fa8fea94c6761ab6c01b284faa81061f2",
+      "case_id": "5890deee52d6f4664a8d651795d3c24fae27ff6dd1c86db8b88ac5dbff581778",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "02bc9066f1fe9a5e99e00cba31cc34adc27b2c7d2e87246f3bf153f1c24f1d9b",
+      "case_id": "1dd2656def5c76cb7c0182be0d1faa428ca5ea257d761b351d8adb09f1eb9b6d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "af51ac6bc5f881253464437ef72dd84dfd0a1e3e391bb64484a9e3435fbc5a77",
+      "case_id": "45b61757cbd96d75d0de863e46abcf0dd2b42b8198e26ad70aadbe7c6889c8c2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "c957edba03171c4d716ec7c5d4a3da9be12fa3f4ddb1b665932fc0e13a4bf6d8",
+      "case_id": "654c195494d4f225dd70cc8a897ecb51443ccdcace69fd79700850a397d46415",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "9b4afbcb59aac193e9c956c2dd1ed141089b7bd01951f41c4e54a7812bcb08b7",
+      "case_id": "c21c4e63107c8c5f4d78bf67b284d371605d9d8712da2d500e9120694cace1ac",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "56088ad3b192308f4f799166ec175265836aa2864ae98f64f87ce9e57b29f13a",
+      "case_id": "2fd37d055cbb70ae3aa86e67d216662571bf14934f5f8a1f9f4e12ab52954fe9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "6b46d27ca7f264299808be04cd9d68f4a151338820a30673c12a20566f184892",
+      "case_id": "60926fe461f12af84d9466f3e05caad15d614caccbdaf193e721a11ce0413454",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "ea8c449b0a05fe98d6db982fc4c7a9e2b7345d50cac4332cd3080b11d98bc60e",
+      "case_id": "789b2941d9ad58028e861e174e57648fbcbe1bb4465e018bcffb39a4ad0970c4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "916d66b1a4cb794f7a5666ad0e2fa446175210477e56bc0b21342fff0be0de2a",
+      "case_id": "c8b83a1d48a200bf2dfcc2204a435aeee7d6c254b231f95acc54797b3fba00dd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "32a563638b951f261547cb696885905f634433cf2af383be8e6c0f8cb8d34aeb",
+      "case_id": "a3e273534ca064d4d093b25004aa14f29545cb7d31826fad1820ac6224921e8e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "89351304c4900c26abf70562165fb5bc27ddd1e67cf19f104b75848d866f8bb6",
+      "case_id": "9cff879a0c23f139f6b976568858c786d6066ab88644bcf5f13a5088bdec03cc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "d721a116697a0e58752b1c2ac4e7c6d86823e6718443994d51b0fec5c9a732e0",
+      "case_id": "7a1e83f4ceaaa3ded17c40f8922445a9d0bd0a1b9571e503d91005eb610ff2c9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "4f9f694c704a33a8d7d460785aa2a4a23fcbc8f937cc4be606d5fc878db56d1c",
+      "case_id": "494ea463ef89bb1f89f471bbc9a78d4af16f5dc983dc5a94bac6da8f8306c51d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "4586d0b652b25d0f56f824088f7cf0a26ec60ec565793b0a33ec9ecbf8733b73",
+      "case_id": "50efae7cb78a69637fc6983b95012de1abe74fbecd027aff1fddb0676fe49962",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "6575cc1da24cacada83ee2d0a333c812d47de6c7cc8de5e4547cd35fc24e5899",
+      "case_id": "f147d7197b7321673557eb7cdbfd41c3cd8851bf5d0f9573b0cef957e812e491",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "bbdd924c93a4706c9a5f3d841fb71d563fb8fb9e93947b08010606a752c6b683",
+      "case_id": "e70859954b5b86bd6dc0e33a92bc98c42bf08153d66746ce82b3e44ede3424c5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "1fea947c8eb45675f047e3d2be2ce97d5e5543163d654584ab64fc29cf5cf9de",
+      "case_id": "7917cd8d8a0e0abb91ece37b921a3645ea6b16e96d1972bf444478b1488517ee",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "067a7a4015c68114949a572f39861dc8d4bd638330e99ddb5af2936495035c03",
+      "case_id": "2fb23d1e655a097e85e82994599b3ae7e5ca1288da15620e142eb710d0e30924",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "row_hash": "1924ea233ae0ece09a269526961f23d0f7b1d5a8402e3a32b154fa3e168ba38b",
+      "case_id": "a93db18832b4c36b91f8d3e7a3ca1d2d2fba055e504002dd30f8bbcece70a04b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "05e3797c702205fdff895d5437d3d317d3fb06e2ead9e92b816af0638f58016d",
+      "case_id": "743997f2061fb834ba34e2d2d63f8548087e258149e70ac822df1259d162fd5c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "19914747337d813d5d87b808643b59978287df9297ebdca408e5e6a37598f35e",
+      "case_id": "541bfc04012341e3577d76d35dc0426d039f890cc3518aac22c39e10b6239d2d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "9a8a1fb8048062a0e6286eb100cd5e307fee73ab622f0dccf21e57a14fd81ad5",
+      "case_id": "9e775abd39c21a2281be066075f8f46727ebc93b495bbd0d4ea7e53c0bb53e1c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "9e49ead379847dda5ae83605c2d1ac45b5ba787f0e56c61ba2a2ac33454bd08b",
+      "case_id": "a4b5f38eebd060f514f4f8866fa328dbea009be54718a577f169bc13653c5324",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "78c1e1087b8e9e80acb7694971d7e8af273d96ab61cbf16eda6eb2d2f2cc9a20",
+      "case_id": "400806fc5002b27f6d8a676f6658d85f102b80b17fa74e59261a6e90a075b8bd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "f1d8bd746b92f93f9c7207d86a74b6acfefd7d20e14144444901595e4d6504f1",
+      "case_id": "6bc23789a90d72bd33322b4f241ad7ec93fa663a8f50d131f1b947cf41f8ff3a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "c7ab5d96efbeb6bcd2845a2ee7edcdfabe00ac2c6f7243a9649e8cba2bdda11e",
+      "case_id": "f035dabdc6350b4105840b0f4bb2fb4258779fd25040c6977a94f5155ca70fb6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "e6b2ef72e9cec5cc9b8c44c9ad0bd130ff0e1e63d5fab00449f71760761e5f93",
+      "case_id": "afceae534c24f0e7e5e7dc769d59cc01dca5e1ce1e4a5737bfbf1727d76201ab",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "e7c09cb6c6c19baa35635be5e800f37d8e61ee2e4ba76f796169814eaa7c93dc",
+      "case_id": "30c63551f96de7253f2b04b4e19c66d7113fc2cb71eca4f1f393a1d81e13c2db",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "07e15565f2b005e802d8ec6982e4cb4afeec0f578822efe5410d03f9888b81b3",
+      "case_id": "70c0ce86156cee63cc1924f3fb6ecf21a1c82bc4e7027edff96f31ac29588617",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "00bc0e7e7785a595c897ea4173a6ca79dc5e5f9a91f4ab36a4cbe02c28255f05",
+      "case_id": "d533a51224a2284da47379c4aa3982bc0ab4390307775b67c054bfcdce6d81f9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "HOTEL_AVAILABILITY_GENERAL",
+      "row_hash": "134b25c825185f131886f6c964d1d6d920459f179caafe9f5a98a1c5d27bb42e",
+      "case_id": "cb97fd6eb342e9b9ea30611d878d02ec4696dad1948538275c9fbb7633997658",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "2e336812a44342d448ebc050c8b710b82b154f48db8fa40b3d212fc775acef56",
+      "case_id": "d6afef7b1775f26bfc2088af5ac05423c94ceb95b155538abfdcfe31295a269d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "e1aae3d6cf65d06d811cd0298ca5e67d32c191e4854239d1bc3a7dd947072386",
+      "case_id": "0b023c6987eecf7f1a3ebb5d921f9502aa603facb921f280a8ea5c827ac2cbc1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "c2dc33a60ab11bf0d4d6da0ddff94f769de37c678cfe11f5291acd69cd9ad3ec",
+      "case_id": "2620701942a83db8fc97eed525f7c2adeb459f7c9def74be2f22213a0afd0538",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "77469719d17caff0a0f9f0c07892c701f13edc1780fe9214cfdd0b6b862bd5df",
+      "case_id": "d79e3d57c2dde3b3b19bb48247003797089a6dfa5d716a01b064e5e34ad31f91",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "e40bbfc261dbc668c857b6f20ecbc5cdfe414e616fa07f3f3117e27b812a6d1b",
+      "case_id": "30e55c078b0be06948efaf6dbb699830bfb9bf98a2a1ae3ebdeb0faaf435bf91",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "c13ebb0f19e404e6e8309b4575491a4e9c4391fd2d4dba09eb566c291750d723",
+      "case_id": "8397f20134ecb6d75b59191a80592987bdad516a0585fb0adadedec53d05e979",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "8187fbbd359f4e8bfd67450c5ce9a28071a7b71e561557bcb37fc18d2484db39",
+      "case_id": "f1057c64fa3e363895f1e0ea41ab33919b3eaa0146fa534bd50c7404c4501871",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "e3f5e883f1608a0ea9345857aa280775e79dc81e22825b10a31f5ba883aae384",
+      "case_id": "99108023dcedc2e51fb795dde91b554375941ef6fb5519049f32e3e2f45ac33a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "4b1d6ba1e96581e1dd7dc0daaa577d39dcab905c9291fa5e0d753b660149a584",
+      "case_id": "272afbe73bd5474d3f5696b90d752c4d8780b21ef3eb2cefaa46361e7f215c68",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "964f01049a7fabe89c1786325e031af9e967ad4a698194bc0dac38a840bd0964",
+      "case_id": "d5fdf365abc7664aa8d94cd56ea01a36adf0892663c34ea3647916f816057d0b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "5c9eafc3b9f504f308a70c3270678ce7aa0f840b8e265ec191e98c5f566525a9",
+      "case_id": "f5284ab5fbf10d9c79199108cd07a625455c26ba8c6b2a01cc7267094488025c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FLIGHT_AVAILABILITY_GENERAL",
+      "row_hash": "ab69fd3d7909b66aebdde9653fb20211e190e0b8595bb8a01a4fa2978d85dd19",
+      "case_id": "7c13b1415d2ab07084663bc258cc6628870de5e96c80427cd25614768ef8ab00",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "867eb748ab1ac038f7818d9c17257e41beaa4716aa0ec8a58dea24ca7da76f4a",
+      "case_id": "258fb79ec82a0f81196fa71a98dbc71beae5868766352693bafe028a33eb5589",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "55cbade8ba598d84bf28230f1f4bc4e4603e955d9e1b27c73b19286b70aa7ad2",
+      "case_id": "30f024b3025d5136a2302e5fd7b83d630fa9ac0c56407c9a9a297105eb6a9fa3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "d049168139586e3dc4cb4fc612cae8dec2abff355b8191b2970093f3bba7e9b7",
+      "case_id": "e35e17f73afdcb155ced79c6a06dd69de7b2b33099cb9abd49f0bb6590ef3442",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "0f60fdc73d75f2f155e83669cf0943930e2d1373fd41f41ca1b09d9d4ca5a995",
+      "case_id": "e4840ea3ede3f82d9cc5c3f2e2466056c313afc4f7c8248253de0dc93444e2aa",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "8eeec84cb4e3de04992f1cb2e34e5ef5d6a97d89cdfdff75f4bf8f1af77f354f",
+      "case_id": "c2aca3387df3dd30bbdf4f7eaa98e0e45a14d5729ee2cd0e807bb521e82904bf",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "8e606466883d3b0f738043477d16fade9036c45059f4ee0586bd41a079262b02",
+      "case_id": "db1eacdb93a8ad69eca0c8f1418d4ba2a09f9b5d53720c51970cb977dddc0c47",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "28058ab7d72eaf2314d3e4199fd06f086437c9e1769557c35e86140d210c08b4",
+      "case_id": "f5044ffb4149e74437611b04ea69e2420c7a15997e5dbfe7d8d855f7800546b4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "c9687bc9b2f1566d8495f46c4265339258236a2cdf23967607798b94c5e60afb",
+      "case_id": "0a4b33f23bddb6f4cc6b4584c5fe5832a0b68c7efe658d00f232a2f8d8057324",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "9833ac308a9a596bc04f5a5d518e92c788a9b427010641ea7a9f9b5fc1e12112",
+      "case_id": "1209098e7741945492b06a00e2674b010208a333ed8a7949d9fd7ae814a00c5d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "0cab59f6721547816090a328973a3e83b91a5328652eb8a17e3f6d7db9d4e33c",
+      "case_id": "1c331069cc1d0e92e4a1e0e0d8f739a50cfb4ed1090915d56ce40f7873f73078",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "290d6fa0e92059538d2745acfbdbd165f3df888eaa751a9928460194f5859cdf",
+      "case_id": "9dae89a5eac333422e5e1687ba2896aa5ee2560f19b1fdbae2d093b5ca0f6849",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "row_hash": "743157146d3fa4150f5e868e47beb32df1fec673c5e52b4c9b4202affc403936",
+      "case_id": "c284c5b9fdc3f45c807cea8b7c8a02c7b1f010f6404b0d54d2cd25a495003323",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "ac9def23c8856e584afacb4d21f640e546534c835a7df79d601b522fe1dd4bef",
+      "case_id": "5fc52c443c1256e9b6546378ebed94a51dd3d552bfde70fc5e39d858da0baac3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "edc045c7257e12eca73b5ecbfd0688cd85c4ec223718854cd80d120f442b0291",
+      "case_id": "d48c7a328f836fc3b811eb59dd5d3a2b677e823fa66b0175d821aee1a707c43a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "1c9c0f146699ab9155cb9888b6626e4bdde792483e871417a32b19c9ef91c8df",
+      "case_id": "342bb46e208091917966e0a2d9e8fa43566e06354bc4ed59cf47fabb655c3dca",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "ccec471e426233219363317c5c0a2c8600510e6e640d633cc9a11a5235763e62",
+      "case_id": "9d7d84f02d500cad55fb7b95159566651802df87a322fc7280c555cc5d8064d1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "b02db0d8730b88b86256161dfd3f0b8b030835fe36c077b30c9a5de86e9daa3e",
+      "case_id": "88140e1422661b653844ea3c7c2b850b9d14f50dd4b11ab73013c3919162a8f2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "682b54ab223e098a67b1f4074cc211207f65d8662afc4cf23c87986124cb67ae",
+      "case_id": "5b5255b3d2cd9d868fb48da24670f2433801ec0ab6608db78b9276d5e129aa84",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "f0a2e81dc8b72ad83475df84fdad6138bbb70844003097dc9038b1ab6489022d",
+      "case_id": "62406c49f33d79f93fb693a56fab322e654874b2466ed679f52971f65eb49798",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "5c207be1b2317ddac1870b7af34748bd2b05cef7f0979a37b49fd2af749a5bf8",
+      "case_id": "df5e40c28615b0376cbb6e2f306895b9622792df880e64de78bcc78f3e333fda",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "fa823243c75e07e5be9f217468b850e4d37c12ec637f7c3c299dc53ad0865d5d",
+      "case_id": "9d2b2f1c56c80284a2481029e041fd3507576ec5383f1daab4b8c3b3a6a05887",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "90a9daa030f2aa0d23019ee571e0b77c0a61e9a1b455526be2452d01c5350847",
+      "case_id": "c7d3540355240c0e25fef0fff5bd43674259098ca3f97c7a6795e544f7e2ff27",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "fe16e1b65aceff1eb986179019404152aa30f1b24db612a172738bc8018229af",
+      "case_id": "7947ac44b2c82637b65884d4c77ae68afbb5b60edcd2c196651611d91f987f26",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "357ef17082d44872f76223f2ec4948b0c1a6db584fc7f3a0719021801d177cde",
+      "case_id": "536c3724f6e71887b56dd1a6f5d413af3e90fa065f3bb737f264293d1db456f5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "3ab1d779cc1f63df5d8d97f6bff7cac42fd75acdd1d07cf43af0e310f0b77b07",
+      "case_id": "0b60af3f77dea83f3b2abde4c9b55d7d08a5ea49e3ade0ff0c7bcd2b2c4d9f9e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "row_hash": "af3c242428615c0f8df8bdd0e5b5b34a7c9a5ee0284c16f168c6446350107b06",
+      "case_id": "874e15c4359f4f60c79a8b9825df6348d5cb364fa2b4b1f17e878cae57a475ad",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "9f3ae2015ae6837f0413524829b1404644173d28d7e922b968102483c1aa6dcf",
+      "case_id": "976376a3d0b93ec0e65b6f2263f501b96a6be8397c68a2356d4b98f7d1372c05",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "af0feec04856ff756aaaa01b005acbd783166ea84183a132a85a4578e8cb26cc",
+      "case_id": "05fbcfdcabdc6cdc48deca7c977b8f4d753c01aa7089f75e3573297af2485786",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "314beaa39bbe2aa53e98a7ef95165a7f78794b5cdd309b81dd52dd37b1c3abfd",
+      "case_id": "b7ecf186f324d6cce14817013efabe9b8689c9eea969a585e1d47920de5e7c90",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "37c8c2882ba0fe9b8aed11ba82076b7f71d10d5a7ae42fa2402064ff37a21000",
+      "case_id": "5f90f454b9f80033dd2df5d1e5be9982232b98ed5f14ff7af4aa61d094293fa6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "27094ef24f59a3e27aec169db7431c266ba611e14cc8b456d0285c6a0cce759f",
+      "case_id": "cefff19e1d1510a2934af3b50f9c49f71d1528264c07345bdb38b5593cf736ab",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "876ce228cae178f6df722d1d40f58cf06f68b42f5b0cee65fce93f7d9f534729",
+      "case_id": "0e41f4242bffc48f6712a9ba549b8e3402a0a1cf74b3ac9ae17502f0347c0555",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "f5bf16d5efda326d6581167d1b709b0de10ddc00a689b93c3f629de6d8637e80",
+      "case_id": "479fd2790aba62aea9400e0f24a9ef0590f6d33c53035a9e86f323da20f8504b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "87c4933260f87edd23ef8a018062316dc7f4662eb2def00bda919a397e98ac43",
+      "case_id": "6b1036494f0ec15e6d95b900b96083ad4d780a24528e920c45202cced262496a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "8d90f228aebb5f7a254fea99f6626cd8cdccc54140d9fd4c37a4ac67c00f1d07",
+      "case_id": "5de9506f3d58725167b993d535dc067b5b343b2e65a0b67a5e5556ea7bfa56e9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "2289395d31230218af1f906164de1618f79248609696b96cba08225258d436c0",
+      "case_id": "2b773f0efe75d3ffc8751608ff19f4147684b1cc837c7d86a74816a3246d6d99",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "bae1ee6cc12b14988bdbe2fcebf584308768f129ebc2c468858c36f7ee63193b",
+      "case_id": "282524e88e230c3518ab561544809aeda793aea03f7e0c964673e5031e7c9a57",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "5757db34d6932313caa154a8322b978f4117f0ee42269cd019b17c80e4d448a4",
+      "case_id": "f43640d1fed5e29081ac4e86364a12fe6db6eac9a5164d3b9dfbe2934bac3f11",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "2e5be7df562e3714481de7372a12af43c5957384a724b29b1b5d7fc5af7f1a88",
+      "case_id": "d76bba4fe29b5f496046f0c0ec7993b1d37ec5d4bad4f0d44015c64a4e595d87",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FRAUD_DETECTION_GENERAL",
+      "row_hash": "0a74d8a3ece7ca87a418228e9875f75c00a3e66ca5aad2a4fb5081fd65f17939",
+      "case_id": "1607a70660248c3be4cab279f1285d354d073be75e0d76b96ff345369506eaa8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "6816d3c5b43896401f6649d8306bfb52039b56b402e2368cc62cfaf689b5dc30",
+      "case_id": "045c8a8b8ae00fe9dc65c14dd4ddfda33672999b75120389556518a569575fee",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "86452ce806013999c014e3c1126e10ba1a108072d54d14c18a0fb942dbfa730c",
+      "case_id": "d863eddd7d1758579a68ff0dff00f3e1cf014b2669f2e415d285067129099f6e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "d4700a36b4e10bac2104d32011a034cec32e5b3468422d352942b33c1d043102",
+      "case_id": "8e363de834a4925cad4fc80f2802edb285fa99c20763ea40247796554c150f17",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "254df78fa66c299ed732dd13549891acf1b528d000f6a97ca09c8d8a9366801b",
+      "case_id": "7ff5aca45ac0eb018c3ad3c3a526b6580e7575252aa4ba73e34b2cda9b73d91c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "a0a16b136fc3a51df547dd316b1de87fe9cef3401dca0b0538e8119f0ae8d51b",
+      "case_id": "65b16af5c57ea01dc61e14f6904166f172a00a42bbf9bfcae2f0841c47ddf70b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "1fa47ac48c532bae8486d9535912ce4f41e3871e9e514887991d0731ee4327bb",
+      "case_id": "d3b28f78bb0738d99744ef07f540e054a355210bcd803646df1d83ce80d5ce79",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "4131963802889e59b39ec57482d6e4ba1d60e65d874936dd34ce8a6013bd1945",
+      "case_id": "61999b9a54bec7d72ec536e34d4e7a2055b23178e59320e3060a60d3f6448485",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "17c9e68244dbaa9ed69919a67d435113a5613dd92d39362b135ddcb9cf628fe9",
+      "case_id": "749de9c62a0ee3eef7c174bff3da37f44281071df16ea78820881268ad69be11",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "2e3d0397f9cbefe8535bc971f92ed4c199a3a2701bb7be2a998b2f345a696d2e",
+      "case_id": "760099b21969c4f62226152c539423b8455b6f75c2ec87286070835ea7bb107a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "8e3afb9291f41af388414d638fbf8a031540a3d42c732b431e50078b37b3ed2b",
+      "case_id": "a4b180d1b415f24a2295d66adb8de8b571f3aed96fa6aa5873cb2618b59a410e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "4c2ff4901be4d34168f543cb1724a23f8e8a605ad1f8c1f1599c3eb45661b62e",
+      "case_id": "26557ddc699d001ed37092bf21a28b212026a8d3bc77e10990a062a4c15dcf1c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VIDEO_VERIFICATION_GENERAL",
+      "row_hash": "699b68546c56b2d08fb05365d671492981e5cfe9c1a0b230a468c0ef46cc2cbd",
+      "case_id": "1ef2b06ee6ca4a8a8b01f162a915866bd22d41e889d0fa42c3d957f40c344d56",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "048efc6519cd7cbf23db916fa454518255956146c3e78ebbeeecc736d91d7377",
+      "case_id": "33cca0055e91fb6b57410907aa6649738cc42ef5c1bfca0ee398c4758c2f6bd0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "52bad42d8b4632118b0ffa0f7657a29cecbb7b30486158b2cf62e4b2c9e1edeb",
+      "case_id": "ca30e9ffc59dd2f1386db1ea0e94ad8f76ab2b15161b86c377d5dc67612811e4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "51b8f5ffa7e6e42fa48be7d3004428d87cceff631f7ca3687b6462c15db0e70d",
+      "case_id": "2a870f734e76843f4c2a2a376818c2b38797f49d820e14109ecb25e73e44d352",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "17e46c5ad3f64f7a559f21472fe0f9e991399d362b6533ce5b45cd91c9792cc3",
+      "case_id": "2ea976f3eef4b70f6e4dc9c231049fcace358ada3d1cc7d6d91c2b3f1ad47607",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "36906781101a5206f97f1fc020291cb5f030be9836f9883b5a36c9646ac94d54",
+      "case_id": "08469cba20813557d4d1bdd8f7009a9ba26512931185fb39f1441396da7fa659",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "029558b4903f3c6b52eefc6baebc67d9757e19e99bcf37f10f7147ad5453ce1f",
+      "case_id": "421b3ed55a284cfbabf77af7d888ad712d401a4576128c58ac8db6bc3700cb80",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "910f309bd4ce823cb6c8f99c647a357dffcfc05f4aaf542caf79142515d5f028",
+      "case_id": "8d63cbf10dbf0d32f02d888662f2d236245b3d4cefc0ec8878534c623212d8c4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "e379d4558724589eaa112bcda4f47b89c5d8c7bc5e5bb37f66b9f3327d703f7f",
+      "case_id": "3715edbe18b55efff21c5b8460354afef3ce8e66a9dc47a29b1ba82ff7535729",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "cbe3285e15731c2ecba5e63f62d883b35843bfb213f7bec850d89a36ba50368e",
+      "case_id": "e99c159100f0e489106694f358ff28fe6998856d4851198ca4736ac74db9d3dd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "9e5970b3fcce5072a601f7f815445175ab96fb90ba40655e198343325cb108fe",
+      "case_id": "81155240d0e1f0d18cc747c42c2a3e93d9af8dae1db631804911de5d9073dba1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "4769c85c3063b06d0fe2967aa02e51166806a63980daf986067caa9cff4043be",
+      "case_id": "8d03f9e61c69646d3b36e253c191c4fa3954d0a8eb11c2ae09b9a5a85f6fbddd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "abeed968d751cb222fc3fa05b22d8ae260410b9c253608ad050892ad80a912ef",
+      "case_id": "255214a3c3dcc61068253165724440aa88d7793ad74558b9f994cd0d76aa2d4a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "76daaa1f3870aa330379e487d8aacfd3a00453558183e795311b474ac7f84dc1",
+      "case_id": "0b625e13bdc218cdad466e8293f1c6e629ff00aba9adff2b0fdebe3dc7e87e95",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "6b7cb894e7095a7cf0653dba54a4d8b6d9a022a6df9753e900c9c6209abb70fe",
+      "case_id": "bdb312bf5e96ceb8ee6075855093e82c11eb8c9dfc68452b9d69d190c33869b9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "aafdf2693d3193ea8c4b399900cfac647dc1c9a13f85dc75fd8bcbc7c30b58ec",
+      "case_id": "cdac671a7172cac397a94de45e130553bcf54d50abd7c53385c6d34c96409a6d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "IMAGE_VERIFICATION_GENERAL",
+      "row_hash": "487926ece65b8f70c268f0b26fdf0fcd9b821a59125ec62313240b42e22bbbd5",
+      "case_id": "8038c1529ce7c633efc0cb030eef868c512824c5c261e9bbb0c2c469d025ede4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "3a2e3f6d4f644391d12ff14e44b5f9181ce22fbe676c9eef257ec980286f2fc8",
+      "case_id": "1bee8e3e73578a84e6c78b22353353f782cb9fda522f948483214cb731304923",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "c7f455bc6449538714a4d67744367e5ddf7f91f32c9483bce8673a50eae8ae7a",
+      "case_id": "e8bc1947bbed6c3a0e1b0d8bab4ef647f9c78a8a652cb813f7bde42025138cbe",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "7ce6f3dfbaae7bcdaa489962f705b69baf0475c49f6e4b5d838bb9888ae91732",
+      "case_id": "59c56fcd1eeed789a6f1e1728875d42abf5241c0bbf3d9cdadfd141b721e8ae9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "2408e4d0d01a0578c9b157a87e8e55b3f53abf03d6db12028469135a2a746a4e",
+      "case_id": "7d014ed57c7a487d94336afd1111db5e101c7fccd3a1c2626b55ad17887d4903",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "7894b038feeb348b7e233c94dfd426ca3b1e8d72accf8915d16ce3a232a7a51e",
+      "case_id": "cf7fc05762f7662cd1d3932e9ed42984938040383cbd1bc2bbbada97974da2de",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "30fafe3dfb6f217f9b9b79859480733710551c56d9bc358073cc75733f81f2f5",
+      "case_id": "7f263248cae9641465d2332e959b82716854ceb862bcdb3d62cb1dcddba6ddaf",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "82a99c57564e4d0114cee7c019695c78df7c64363991da133d0eeb8bbfada4f1",
+      "case_id": "29c341d6d01d1a437368d0c7319ad639636ca684684b6e564db5e990a067484d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "dcec1451f2f54805cf72c926790bec477e1a64fbf0517c97d8169de2b20e9c45",
+      "case_id": "6016477309613704409721f338473ede08096904d43ccce4abecb220b511ae69",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "1afd163e39a593d32079a3f56e90b4a830c7f27171b6106c60c78f8c3958f584",
+      "case_id": "d289ed5483f86374c1ca65148378092968531a510e0c55235b88834a55895afa",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "b454dcfe71c273ec74c82cbf6dd97411554b34854208103fc5bcb2a81a044f32",
+      "case_id": "4408f70a40b24d3dc3f98e6d1f010cab49750f979d5c04dde90e5270c2ab4f66",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "a4d06e5a6d0cc0157ecd1a767eef8d45d7214090ac07cc60839824733022993c",
+      "case_id": "092edcf4d412075fd0bd6312a830e3bfbaf8c9f04656dee44bfb9cc8463fba48",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "d692b79c990d54753b8111ab7040e88881f60b1ba9067e7ce30ec9183b8520c0",
+      "case_id": "21e8e84783e19d231456b20b69db195ef2e3461ed2362d5fd06c58bcb0ffff7e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "eda161f0829357c943db991e02be670899186a5bc1783c974adb243c8a76ca4b",
+      "case_id": "66fd3fc06b4752658dc41edd01153106d89fb55c41a92ae63fecfa3a7eb0d3fd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "513ce720cd16c543a06c3e73d04a9061d81eddf74c977cd2d07986eb1b41a8ed",
+      "case_id": "0f7c7497b046b8ade14ebe7402a4eeb0674e8ab12ed97191f137baf6c1bdba04",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "60edc6b3064d943f21c605b64dc286d0a94c06501da7a651a182ac40eaf252f1",
+      "case_id": "0522c3807dccaedda7d3bf846853ff7abaae2e186c833d6a7e679083ef069d1c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_REVIEW_GENERAL",
+      "row_hash": "13b3fd11282096570ef14c73db0b58cddd514446eff5c3901388370a97aa99e3",
+      "case_id": "098e04ec1957a51c44b86834d449b272b6c05770c921227f1fabeb722826cb4a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "f26717f53f53e839fc470bc9cefe67d8e1a0e5dbb9f18c556efef5396305f060",
+      "case_id": "1b1af07c0e19b27efc05806135a6b4a377d5ae227e602182244cf31c07f26e18",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "cbe1ac835ce443fd21b606bfe5b5b2aad80b616ba1652d2423b3772eb1f5b613",
+      "case_id": "d107662fa895f9d8894ad1c3893c7e1001fbc212ad3a09453968cb47a1478698",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "ae55aa26f564e552171895780e1bbf6b5509bac6cc56bc5f0f4f89fb1c813e44",
+      "case_id": "b4ae78c77ed8c8b08f8909f21bd01876a751b204b6497f8ccf53886fd49a57ec",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "6926e837cf66ed31158bd729ed53f12dd1aeba0288027d34736a88de8ab92207",
+      "case_id": "63d494a05579368cb0fe7a02a3b20a5ce8a2332afb2977b141414f7073ce09de",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "78c518c4732a8e8cf91563b824e2d29d9a2f002becdc5ef5ea4e2d8ffe5c2f26",
+      "case_id": "2142df9de57528ee1c18cd08fbd258d15147fd8f8342b0248820787ea12b5003",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "d6431bfb06eb81f0154ac33a7ca54ea7ab4e9372e5607fb6195af40970bbf648",
+      "case_id": "3bffe04b41d312cd31fd012b1b7ac540d18ed1c304c0601f69aff94adc756bcc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "f75ad7704df62830855996ed9f7522f47d253a1d1a279e09a10f1452d82f0065",
+      "case_id": "aef292fe302e7cc0b41cc06354eef30f978252794bf86c49a9095d5b1a9d3f33",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "da756fbac366dccb0ad5bbdf04a0207f3c3a2ab9a01c88e976f6b75eff8c398e",
+      "case_id": "5a1fbcf12d82bb18d7867d6966fbd9bae14486564eddc807744d660a073d0405",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "e83b07d3d7cb1d02a755bb04dac8a11c117014d5f26b5e6636d2e69536bb99bc",
+      "case_id": "cc8871c967a7e2248ffc01a5c8553cbf01c964ee68aee7bcadd95f1521f1cc05",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "f3c3ec76406cb30719c2fb85536caea7d7924e4eee8c240fa488e433fa1c2d2d",
+      "case_id": "c36667c847ea19eee1b95579a8aa2abeefa9dd2c6fa6fecbcde9df995d32b8e1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "853bcb22c608120c3e3e0a17a10ccd68f47eaa17acdda7ef36971e4eb5610ea7",
+      "case_id": "4f0bac819778746a7582235da6b5dce121e8595d427f4a596f203156ff88165b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "cb6418c75839a72edd8d19e24a0b4c9ff88420b07d0ebc5e69eac16d7513ef76",
+      "case_id": "75adcba1318a5dc14d1f155d4b04fee05986d42dcc29734608365c5a19361c28",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "43d3470f1924483d88eb3396987d482504ddf221537e75bf08987df2429fb607",
+      "case_id": "439b51094e18e50c78e3ccda3921a119fc9034f2be58186fe3c5429a4a3a9dc0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "52fb533da3e95fc43179cbff2d02c274db7ec493d7010c776cd3f379de0912d3",
+      "case_id": "82f65fb96fc3149306415d4520cd8278e2e499de8f140361721776e2dd616d0a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "612f67f29b289fbe5d94e45fb3f96fbbacc8cb68713aafef9ed9c4496da073a7",
+      "case_id": "f89e115ea62114650100ff081fdcf5268a60e852c2c892e2db756994d878a525",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "58901a74e5554a6e67a43eebb95048d7b0110ff74739592af64bf31d5506801a",
+      "case_id": "43528ed910eb3c8d69108dfcd27c97d474d6f15eb6df8b9f357c7797b83f8e40",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "8f68aafc01927da63562eb7aee9a4d23f9a9eaa103af476da3533ce2a14f0986",
+      "case_id": "a9160fb8b4e6b62bb3be807aa263f04cf98a629f92c8c97dcde371427697bdb1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_GENERATION_GENERAL",
+      "row_hash": "acf46a62698b622ae3f4da00c5645555a135f932199d425a37ae3c92cbfe7cae",
+      "case_id": "278b0e229c2e7d4ad71099529ec4bc4296feb7306d8dbe288496bdba2ca573f6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CRYPTO_PRICE_USD",
+      "row_hash": "76f414ca9a5de0e4eb084b4d1f16280a3af3e7093373e196775e09ce0121e4da",
+      "case_id": "31c79bd203621aceb33b93fc8d73c866987d8b462da757f3341100f4f2773349",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CURRENCY_EXCHANGE_CONVERT",
+      "row_hash": "926e446d0c2bdb3e6f3b9b29bfb3908edb8f0d911988ae900db1ef489cc21c35",
+      "case_id": "0017f451076dc60129bb32350a215ec2f49cc65e6bf6a325eecb8a8ade81e5d7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "aed1bb8d94c66eccc3d421d649729380fd1960bc2698a1700f153f72a338feed",
+      "case_id": "6539a34a429719dc8e4a3814599aa57c05af8659ea3984dc8ca660e50571e0fa",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "e66580932a53694d294793b2f093cf6cb23353fed55a2af118640823d9476520",
+      "case_id": "1ca68e36ef64e5541783ed08b910e5fa3b3b78ca8e4360eb6221b43914012b80",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "b5c21e398621833fe11ac82eb5e4e09b1594f2fc539864f593451e624c930456",
+      "case_id": "0d1043843d6084b290fb5ab1a7a8e5b95114e61502cbe861868a06fc240c6350",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "9618ad18cb7489a400818241765d97783cc2143d883ae1fc41aef9c95a89a982",
+      "case_id": "e68716c63c244eec93a2d176c8d95a652ad235487720015d3cc60c21a628eb13",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "623b531b6ed939cf1fc4a04c9be0e3c6c05b54793366ffe3cd14960eb03af52d",
+      "case_id": "ca518c9c95df4cb8ffc73c678a95427814e0fa74e6aea47ff64c94ec99e045d2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "d94529910c3ace342d92683a50f4acfe8e39e4e579e75210e1a7a93424dbad63",
+      "case_id": "7e227c0ce790bbd1e591412a54de07b5ac7ffbd8209ab317ee6e320f13eb6ba0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "9f6b6a33b6527e025b7ac948bb4caf14e64ab7df430540057bcc8e3fbcf1bd40",
+      "case_id": "39e62fa1f741d2e2914fdc6bdb0b9d84077331963f296cd2a95cd21135e171f6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "a27064b2fe744a0d46a5fdb052349c4cfb2405d7eebf3499f9ae148153f03c8a",
+      "case_id": "a1a26a150d760b3dd942c8eabcaf6f0c9be3083a9e32c9a50e04e3f3fdd520b7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "a704d8291bbe79938de4267b746765faa2b0be520272e414edf13182235af7c3",
+      "case_id": "794b92ef896bb03d48d3c207de2e05a7091a61c1f4e6b2dcfb3192749bfa9551",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "5668765fb261d2ed770e446dcb91f110c439861d17c793656a14ac9c2d569c7c",
+      "case_id": "3b143498c6a511209eb1ae2de8e38cebf19f4548e52cfff7f99bf886709428eb",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "b4ffe07ad78be9be52246800165a469df97b03f5c447518106bbe2a8681569b2",
+      "case_id": "26a61dce887ec1fa5282256b1f1e863288c280b448b72c711811631b690c3473",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "49b16c90d9b5310781ef0d5b7f49ddd1f073e68a830110520b13cb06edc73e53",
+      "case_id": "6856916c171fd55c0cef1a5e3941c90f04818e312776ca928a2b6a475cb1a28e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FACT_CHECK_GENERAL",
+      "row_hash": "23dbb199bc97642e90a83405521b13cfe99e9174682b38540751319fa0aebdc7",
+      "case_id": "2e95ce111ba3bb2a63d9118e2e0e84861716794a9f24de0b2dda6be62a0f744a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "704222036649e232f6b90a82cd244cbfc140064615891dd5d54c9b552350934e",
+      "case_id": "be8f17c498c47a4360ee0ea4773c0b2599e5c6e45c8442be31f7d8b1f88eab2a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "bcc772e49f57bfc46f868b5296cf22248a6657d3176beb9651ed3c9161b527b3",
+      "case_id": "feabc0403b7b0609177a309ee5b623934e5f31f953d33d7e937ff7c18e13cb9f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "4e1d7d72d3466a15de2a60e4201d9dcd03e90a4bee0bbca9ce5c042d179a9fdf",
+      "case_id": "eeb91739548f0e34c20476acb860d0e3b420ed15a83b6378bd3dfe58621dd749",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "e04cba42e3ed7381203b1dd7ac2971e67c9911b58b77eceee62f5ac20cc1336f",
+      "case_id": "47181dd06e5393be2c45153b33d0814f26b1e09f946887f527cf0e9626ae950b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "cfb8d947a41602e9094caa34629ff0363c56b32f0729ed1aa3ee34cfeccd3eb2",
+      "case_id": "8fbb8020d2806a7cb19b28fd3e6bcc554e6832a36db3d938d5d1a43fffe5596a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "79b36476a430d989372d08cd8bf8e388dfca14ce4c8a96c535a6b63a1064c070",
+      "case_id": "82c4484006ac323bf01134adc35ebcc9895c745754f1f07ce99465ece7e0c4fe",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "f440eb18f44ec69a3aad77f2f5b89e77c1aed46f0a357bf0624b8b5d628a1ae1",
+      "case_id": "a0c0c4c079d1c170733ffe726b113aca567123cc3cfbbe0375d238e4b758ac54",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "b4f09c2457cef77e79f78ec38ff8c0d2e264164d3e485c01ebee1a0fc7e9fe29",
+      "case_id": "80903c63be6dec4a45503fbe8f2368bc298ea2b7ebd43d28394a082f528c51f3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "e1a8c8d32867f2d22ca5ef0b478d0748cc4ba45ba27a699f00f81347d1b14be4",
+      "case_id": "9756de96a2814c3e3ff37307563f77e0b7c8b1782c385032b2e62bf624a260a0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "25859f6d4b2cec411b0781fac854cf3295a696e561c2fa7c9fdfe0bf03190fd5",
+      "case_id": "41c49de912f77445fbc1eb57d55ebbf44d08e6bcccc20b1c04f02369d01bf2fd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "2ef24ed7be90ccc0dcbb2a613d5ba70d80902cc44dafe751695fc3ed903314c2",
+      "case_id": "84082aa6607d1a5fd0af71de14127ea9f6829ad229a151360ecb27117664f8b1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "1752a3ab6860853bb1d613f253b6ea3547584a69017c4fdcdb17e46ff5a77d28",
+      "case_id": "1e2626a7047916051ee7d92ddc225a83631e8c1eff23085da7fcdc8c4eb49115",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "c66fdaf5fe4cabb20131952e6c82af0ae24dbeaec2fdf335c2e6c122532596ec",
+      "case_id": "b8afb44e5be7b80747509c6605c34045cf29425ae552cdc68de986bca9c82e22",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "row_hash": "6f50941e7d4d2b1ae547919f225266b4aa24ba4ab7959393d4e2f3d59630440b",
+      "case_id": "9545d247d9ff61e8964d64a5aed9e573c86496b877452a1afa5d2cc856566a43",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "4d11f897bf6302f5f6352e1525e266fb86caa766e1255e791bfd0b7125562417",
+      "case_id": "93d41f24388fb92c7410be4e430c4c3c5744b145fa1d8bb838a68ce71ba276f0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "08e0d9b51722a4b9d76de06fa250d4bee66643575b91a359993014c59eab7489",
+      "case_id": "25f7cc0635c2be21ba6b23406fd8cde4a7c8c50a5d1a453dea03aa9d540313c2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "775a8a3543c9b3f712118d09df1b07698a63870be4e06a127a3a8b546dfb7d8b",
+      "case_id": "34ef65fe154662d0a9602fdbd10559853830b147d4fcfec1ceaee89047495a74",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "670d71cc2a2413d346fafa9c807f2293ff337a5f0007dd7586127678bae728b5",
+      "case_id": "779904f5dabe3b90fa31000cdb415b3020d5f9c1da4ef865b8b887711aace13f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "0d0cb8f1105b9faf9c1a400952a2339e74b509a2f82b62d49cb6ec077ac8ddd9",
+      "case_id": "108b63807c70cd135e85039b54ae3762a8f36925e6d9f76af7d28a5e50c25c92",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "62ec915a17656189e6944a2c7ac4852ba07411729d9c1d5105db963135140576",
+      "case_id": "8af8a60c04783470bd3f4b1f7e4830f4a027aeaa9382fee9d4130abc1b8d3ccf",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "5a6f383416f52336eb08addc710d31c7b0d57273c815c8ca93358a6b625ce243",
+      "case_id": "36d828ef8daf55241445e4c42ed33426cfdb33828302f7c651c1b92a6040542b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+      "row_hash": "8e08e4f9f0d5a070ea245917b93e3812f0dc5bf7ec43662d2550b515afe14656",
+      "case_id": "16cb0a33c957c8e1e56ccf236e49896f229bde0cd155833406b98e9f45cd8282",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "13c87868e22afb7b46cb7c69a7a31231fcfc486107b9612a44c4bd0314be6a72",
+      "case_id": "297ababb16ab6b9e814af7ed1728350f4e79290677569a29e8154685d3e92b5f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "a52f30b309f34402e31b82e18b23827eb68d7a5635e80a3350539a7d3bf6d94d",
+      "case_id": "4b7a4b525250fe767699d1c56d78f042ca9b3408eae035070bf56e8b9dcfcb7c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "fc78e1693b73ecea55964b6f8c501e7ad4ef369c2106ded457521581fb539454",
+      "case_id": "97bc265a26a95163192cbb3837a41842419cf2d4307b56459cdd9cc729c174b7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "1ef941757d2b1d25deee7130debef95c0d42e7bd03b74faa2950202ab65b6b87",
+      "case_id": "e38f86c6fd2685c9a9394e2d58b94a877915593f87993ccd6bbca27c5e6c649d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "a90cc54e25c885c6a24fbe704c32d1bddadd4b1f576d7ac69817ec598d2dd41f",
+      "case_id": "a8cc4f5db6672607c913a48a9a9bda0bc416bc1012d3e5d754ae13d927cf1fe9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "9874a872d2afc667d58a5fbb5210a07ed0fec564a05c29e974e64ba0fc990c5f",
+      "case_id": "8a2f5196fc9d817c9640a1d6893b1ce76a6149bdc8ea6a5319c11d3a2746b831",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "761900eb4788f970e8af7806d2877d43d7ebfe07caebe4ddc516e29446ece5e8",
+      "case_id": "273f6979cfba16901bf9fd33a850754a0f302ec07c7b8cbd32b9002618093496",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "8fb945cc9fb9c6e6f170a613c11ba615d5b6638da0d717adcc3dda2e4f5064b1",
+      "case_id": "69dbae8dbbb6993c6133d3792ffd808c7b69ed0abca215dd02251c3721689c90",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "2f73b9b4aa714b4aaeba349dc298d075d11e9980f0204aa6f5167968cb8f0e4f",
+      "case_id": "33c6fe93c670276eab2bf31f1a33dd32d71deaa74e62af7a2f6c954f9fc796e1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "85e41347bd213c6f483164d8d591183c0f88a5d38160e3215a6e8e929e6518f5",
+      "case_id": "5e406dc1e7bbc364ae4dfa916d7f777184b7a1edf9c1708b70adf461a59c70e1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "2c69e6701d0f47df13eb18c3090a188e66535ed4261d258c8730d2657d38f478",
+      "case_id": "05077610249c058ea04aa000848634ab1c3152adcf9e23f522c033df2254d2a4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "48af42fe5456ddc463cd3c9d92359c0bbb30f792a76c541bcf59a604054d8d57",
+      "case_id": "9bfabb1389c6798a186677f462887edf49b42a186357e8525e6220c90c21a528",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "7428b7fe56be07844c6e386b43d6143244686a11cb94230898b0d7dce224cc7f",
+      "case_id": "4c80fccb5de7dccf78a36806b15d16dc15d58473a9f3ee290aea0bd7b11f9285",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "2cea171d52ccd90ba8f43c833d066f2180324b3d91ec2145e15aac968f1e68e6",
+      "case_id": "69755346b4a84b09d0d38cca12ea29a5e6082396eaa9be9961fa1f7e88aba48d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "8839e022972b45f038f6911b97ea354d3d124172819226893ba4af5ade4bd3fd",
+      "case_id": "647dfdcce3f3774ad7a435613f37e65f7da06d3bc47c0cd539542a0f97f748a7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "58ad03e69ef419d0fb063e7ce68fe84a498ac967d739fee2113bf57068cd93ea",
+      "case_id": "33894831dc7edb1296caa15c276dd374051c5d1644e796cbcf6ca9188bb659bd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "339e76c3a4da93e92fc17b167907419393a0bf40c3e9a34206d63c14eb939980",
+      "case_id": "6d98070245fdccc3d69f711db0dedfce72bbbcc1b39842d0318210c01e53dac1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "6db8a318a38881132f0685b4fb8f3b644a5ab76eb99323e5442837d4e113626c",
+      "case_id": "a49a63e78f4e71d1278fb1ba4578748e06556a21977dd36b47d4e2360db57419",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "e7070f9d6c9487e5a1c8a6581ebd19edd5432827f27c2cf3ed6068f599c2a10c",
+      "case_id": "b285e0afafad547be5e2213df204b00f167fa89ac0bcfaf8bb9d360a236ae775",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "69e27acdf503ebdc4e2d8b980a12316d7465ec4dfc0f8c84e22fb4f6d3ed43ce",
+      "case_id": "2ba0772d1cd3b0108622c0d72c60e50c492da1f5e80fe752a2b8fd8a82020014",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "89211159f49e5d4315a04383f624a5be7419cee72ad4b1b602faaa3fe2d6349a",
+      "case_id": "ef8a3a09764a8e0428d0318308b7026bb84a30f67e681c5b64481208b53c0c5d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "d1c9f209e3ff60ec8c6a92bb712e159a1e9253ca575907f050939d5d46af92e0",
+      "case_id": "3203671cb8483fb3dee4aef194840ba2028ffb17f76f25d9aa1a4337100dbdd4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "568ed1c3f55d775932733c6f15312d1fc62eddbda5e08ecc1a153b232f0c2a85",
+      "case_id": "2b14e5416a59308e7dda1f4a79138f1bb4c04fd5979266fba3cf29ac4c6de31f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "d00e8c2d03e235a705b3571e454524eec5dd1b1d0ddfa133e6a6424069f32883",
+      "case_id": "f3eb9ed1d0b5f504e62b1a607328d6cbc6312cdfd4e5679abe9b6608e0726e9c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "a8e27c6e39933dc3ad05e0ae84c1f39988bf2bb1207c7c9bd3284daf8a6ae8de",
+      "case_id": "cfff9fa37b059ee4b5b54c4c6f13acb8616caac3f0be1e5478710c2ca99a7b72",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "3e3d89fa10d085557dd39d36e96ca03b8fba4f27b9459647cde4be203f3ce2ff",
+      "case_id": "b5e10585320d9d20dae74b0653a68ce72c4712523c44259d701be21828d9d531",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "733990491b1ca8ab78568e14941b1f192dd85f67f45a329900bdf20a1e6095fc",
+      "case_id": "40d75a80bbd234d4539d7f9bd894321e7f0c52174c5a2317a6b4b9b49e9aef93",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "2b5a884d95b5e3839a906c757cf50f11f4978306ef917a284701335e166e362a",
+      "case_id": "107a68087dc44024ed9e8d9af1420a46668ce80fdc7ed9d18b3f4acb9ce08188",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "bd5658bd62f973ebac9790d7e0d1de3d63408eacc1cd84886c9b177ef477b034",
+      "case_id": "b4ac8d8ab945ec8b45222d879246ef7dc135f851d0d1738f5f5f926f9420661c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "cb3fa40818fb7d59b0149906b4e9dacafbe43274fcce95c97cfcd48699c79545",
+      "case_id": "d4e4a7a5dec54ff71ac88d8ab700a3b985324012335df66f8a7ddac73aee4afc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "eb9457f8e034e1d9c80a84d79037c5d77a38b47f2166a7d20e9461e9c7c5b8c1",
+      "case_id": "ab3fa5110056ca5db67adc59d9196aacf492a8cf865f61a05ed303d6af75f302",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "8aab61634ef3a292fb248e3df4e9efb50886e2ffe6d063658b19a93aa0c95923",
+      "case_id": "3c345d6858e5c5106f14ea30bb887ff77899da391cb9f4f2fcff7b4b9cd14c91",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "827748d12fb13e27cd14a4a4b5a408c0acd9a06183f394597b2871381dd33afe",
+      "case_id": "aa920022cd51f96379808581759e1a4137a41aeea312fbd932f50e8b3eb9448f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "row_hash": "a1b2c56d550d9ee6f1a30c3551c48208277683a0437f588b8d2568e1f9ac1be4",
+      "case_id": "c460b5ba85bbd4641d0c9d8d3565307deea668b46aa58a8cf79fdaa476d7b799",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "2bb3584aa998246865f419e8a971852ea168701064385430f153e136f188b298",
+      "case_id": "ccca4cf6c9948a4d65208fd10bcf7b82df27e2d75724c267898c243abe006a71",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "e2df9182ed7b7868f96a6cc9ef12f07fd17c8faf7797f0afe6e0cd61b8fb2a93",
+      "case_id": "b521f69330112b4bd4a379cb6aeaa612cfa76eef4b1aa57da9e3d5ec25ebf44b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "9e35c68c3f829ea159bca89e966378be99f6bdab25327a8c60a633dad2e33285",
+      "case_id": "08e5ee4b11eb83ac75b39e6779aa8faf12b8ac8e7eb9f801dd7b7b272763e801",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "c1a52db5db50b0039272372f9ff92a34a0ea5494002a24569789e32988bf4187",
+      "case_id": "9f450f3871d8845e9581b18df320e190cb8dcfc9b5b544a072a5eed222ab300b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "275519c31c99b3d47fa38ff10fca81fb472dbbfe8e41b84a85d43773c788dbbf",
+      "case_id": "d0b40dc7959fa8e78c2becad57070a6525aae76baae43ece8d9fd88213f27379",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "0de74ec6eb7cd96a196bd92be087aa6670be9a5fbd8b4dacebf758abcf9833bc",
+      "case_id": "96b920043bb4be5cced13d846ba9b4d00572ee51f49136f0265b3c6bd2ba4c34",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "a55716c7291ac9e3cd9ee4e8e105f0c27c8911c4c5b8340fa8adb6bb52b976f2",
+      "case_id": "4f6ccf476f89a4a9c8e4186cdc3170bb6341813ae9c3c359d92f547c5220c565",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "f6febcfb9e682885f7526cbf4d45690a72a092f293143960b9a01fda6e9022be",
+      "case_id": "567464d1067fb415fc248ad59700a1b27dddc5bdc535b8526bd6aa6e56b96958",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "d1ae3d01d20bca1ed7dfd1ce7179116389b0e9fd319752bc876d0a6408794b08",
+      "case_id": "20b3143ed957a3ffa33d5a4a857255683d358a5cc37c273d027f3c960bac0376",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TEXT_TO_SPEECH_GENERAL",
+      "row_hash": "cde3e27b23a2392359e54424cba8b78ee0a075ffbb1fc98e22be2d0652f57350",
+      "case_id": "3f84d2ed6497da808e8bf21ad77ac677c9e317177bf7e0b001ea520dddb2274a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "5abb88994617d989c39dbad9f0bc47be90a524af24f4aaddbd77f8a84713a4fc",
+      "case_id": "2aedc1484c44efa0cf89ad729a7793eb72622d6d153aafb18630902d5ce0239f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "199afeca555ff2c0b8f08ca500d984ee8c29e9ae79e398638cf90a255f6598b7",
+      "case_id": "96913287a5f28cb3961bb93d9c3bd7746d06e0df7b6530e3468a8bd029a33c9a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "16eaf5c4dce623824f9ba65431045d474dc0faf6a96fbeebbcc44126ec7aa2bc",
+      "case_id": "055477fd29a7bd7bee28f572606ca9c345d793978f1e923012c0933123f57964",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "7020e867996e3a38edce763fd5d062f201de89dd141b32a90cb8ac61fa82a2de",
+      "case_id": "4bf1fb15489a0b0c1e1e209a73af10fedba36645343ae3800172bcf45e686f85",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "7ae8ad6b89a752365ab40f0c7a1a9e7427402747bd1fc37135c1c2d6d9b3e00f",
+      "case_id": "f35b756a12ad0ee6a96491db6db558aff1e2bd3e2eca4ec09706a49753c884c2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "0a5359dd283ede783662bb0102b316f669d108f6af4e6c1217ac4be722d317a7",
+      "case_id": "e1da250b17b978ad1d2f4129744de823da0ed56d761fc1bcccbc77d98b5b3780",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "1da637ef8595654d693de56f31a8f73b8f04201e055b2ac4cc3a3bd94cf0c086",
+      "case_id": "5d023658c0c8a612a9dd1cc5150065ff4e7f20451bd8d6ea87694dba9bf75eae",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "4b679cff4a2f2dcd70fc3376f177c3e50ceb145b6320fb3d3233fb6f0f16da82",
+      "case_id": "e62e8f20f37658ab1374b729e4e126cd2f5713e07b0b0f0e70973533e5ec90a9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "f57c8b695da7c34baf7ae23efcfa3c6699e5b1da797ca457048cb0e7bf683d2c",
+      "case_id": "c467ecd7062d8c8d8400e9f7401fc43cac53a0a546149d2f4d634849841000e3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SPEECH_TO_TEXT_GENERAL",
+      "row_hash": "d838e47cbb4361922cc94293d3d869fc1707aad72b6f0e9a2854081e27d81b9d",
+      "case_id": "115376944ca0e2fdbaba58f02bd393abf32e5b8aa1760307f18c36f9995bbb09",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "fab9b392209af54c23d58637d494645b05fe6f69b103e90529c1047ff09a7481",
+      "case_id": "04103d474ca0e7482fce4309072b3d434dabaa9b022e554bed69759b5263459f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "2c500df46072618ac4efee88f5e3998411e21cbd17c42c101157f22131d458ba",
+      "case_id": "0350fe98e1c5291fbecfda775fdd2474d193e3cb3c09819f5ac3a686519d2dbf",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "03224197d7f776432c9e8bb56de7a3fa17fefeb676c13c766b6d7398dc3f99d3",
+      "case_id": "378084e0f90e26176dd749c223d3ef15b4edd115a31195a423c331bb53331a17",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "b1b217c83193098fe1c3bfcaabe20c5066f3b8141e6c492712a7d0df9238c0d0",
+      "case_id": "e7a08ac60a282567105353dacafd8bd525a1059bea9a357f0b6e211f67104295",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "27b9d3e547760fc94f147ad2cf957191a0b80b8184b3ea9b7c6f0be5d63dd314",
+      "case_id": "cf501c207250b0968d81336969219b3675f4ebcaa6a0ee5caa88f6cdc5553d96",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "6124d00188671c129b2c8aed8f747f3152d520a3d0dfc23b24461e98a3b75e5c",
+      "case_id": "48ced6057a2eb6fd9c9ab4385103d105e4cc26f25ff0bc9b922d353060cb5e20",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "f4f3a12fac66165425dbf014eca40aaf10f9ea214e10ea78d1d4975c5f7f43b5",
+      "case_id": "967e465aa4f03b261890f419cb41cd042a2879993db70837f54dedd2736338e0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "75d7daad96fbc7cb74250f958009f91dc818bcfcb94a183e09e55827976d216a",
+      "case_id": "5e18f5b0deb559ba362020ee0e915c4e1166500afd6f4f8b9005d815776abdc9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "f422b704b6dcbaeea74af1b7048693252fe6f8b56f787d064133ce204cafed02",
+      "case_id": "c9361fb250cf1523d424d91b5752306bad3ac1aeb2a408b7db7a0614f6d3f105",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "edc10121f6af641a7d9ecefcbff1762fa98ff26af5652a8d64cc41a6301a0719",
+      "case_id": "afc5635e1433fb4273476f46c7a7023669bc9882cc8393c9e4c3f6033940f0c5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "86845eea23560ff8355bd40675c326d6008f1a2b807a0377d0c420d492d52059",
+      "case_id": "88665779a578b1798ed109437544d5f558f300f882614994ea6f0cd41ae83905",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "PLAGIARISM_DETECTION_GENERAL",
+      "row_hash": "8af242c06a90906c2e6b9233c3da1ab3a4ef4690c9f6d7ff90ccec2a314b9406",
+      "case_id": "25e5c0281d038944a31cb29f987de7f1155a85421bb85ae285708f75ce919cc8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "70100d10e869f4be1a807c2214d96f038b1c30de62250a710adf09a30be037e3",
+      "case_id": "7dd1e425f1a3252ca6d60c74787577d11e582f6beb4b7df22e0c1cdb9e404319",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "b99040f229d2d287574764f3199403773bd709cbfe6ba1ffc1db3a865d8b6d9e",
+      "case_id": "fdd0cb4fab142cf5e0bd6bf6cdd43e9c692a2c9aa9f1cf39fb62fb026d234513",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "68fa5a3b7a401bebbe92de83c55344711fa2f230330203736fc17f578faf7018",
+      "case_id": "2bcd3367fa8eb3350bb4bedb65c35172b90cdc40f49e48866b759a286fcc4bc7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "afe26ee7b8dc0e28f923722cbd8d39545cbefb723f43b5753b2a10f6a0ae1deb",
+      "case_id": "1daa379011b698213eb312701b468399abe778c71b9817434aebc72bff4de835",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "07a1027f8929c77058c0dc95ba43d4c5b4c788c59bf4318aa824e83c151e1e9a",
+      "case_id": "f5149ed3303b04b7aa20dff8bc3c6ff68ce5a82aa49db718d6582fc9a92804af",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "9f2cd113b710a128833085560a209b2a74af846d7f379deb8e97f9b4dfad1886",
+      "case_id": "5b2969501d677b3bb931625b9c9ee79ff6a5753b5a466e65f20f04c161dfff9f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "d49197f790b309b4bbd751a9120b7c825070d2a5277e0bd4c2bf22894d3ee913",
+      "case_id": "d0139975e9d1a130628314f9222e9a1c22dfef1c7e80932a59fc9ef08231158b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "12dfc0117f200a1e2a4d062d4823486794c34bf918da8d759790eec2bf2511aa",
+      "case_id": "747304ed28febe0b4c7862f4de8971e87bbd935239c7c2f8aac5fe74ab634395",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "5d882b68e4d2511c236d62110595b82591f3a576870af489dd5602fa5c5dabfa",
+      "case_id": "f9d0043a0bb763046756a69d07f197a02520e1990ace3041fbc4150f920f35e6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "957117c3294e1ad1d6844d7456d90d3f417b9152acbb770cb0031a0fc812628c",
+      "case_id": "29df4724ace80b8f485aa0d4a630962bd6221ab43bd1e05860c0210f6da47979",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "ac75b6df247f782b9516c935a61912898df5940284cdae63555c1624f8151f85",
+      "case_id": "fd33f238e96dbb976a9cf55b22bb9d9063f7f415277e01eec01bdeb475b40275",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "4e2b24f6d2bad29714399a888f14b9477b5673b6b5adfcc5affa534b972a55b8",
+      "case_id": "05b0daec3e13c1b89c305c9572223b3bfb7ae59674119c81a4dc8d56dede9ae8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "cb52d2c942429d021ed3a4ea3c984970013bab0d1259a26ab8ef3880b03fa0f9",
+      "case_id": "eff915f9a31cf6bdc7c3f73a177e3e8fba1f0cdffd6a34a4cf5d9796be7975ce",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "4c08aef1105ba1e47a6379822f6436991cf6dc9550f095933302e313dbfa0a6f",
+      "case_id": "2b8808c7b077355b455c7b31cbeea08fe798ce831f0b48181d0371f7e8c1787a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "26c139db4696076a9e13db9a044d1af34735245cba074537ce7e3c8f7f66c005",
+      "case_id": "e181b123b91731ffafa6ddae2db9adf10a70637300336ffbf4dedc3897eeadef",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "a57038087fec68385a639f5d8086b3f40b5bcf9822ea0d1b9f78e98ad8046c4b",
+      "case_id": "bf485846ffcb978db494666a96845d76b6868ae89a22e2a2196085c538d2ce9c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "1a83dcb22c41279bf2a1debf41c73292d1969fda5146aa5880c5b4c2c7faf142",
+      "case_id": "1fced1c9060167118a75f071516df8d38c1bd34d760297f5190b67073fcb9cdf",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SECURITY_REVIEW_GENERAL",
+      "row_hash": "1bcfcea707f275ac5ee8e5146a26c526493e5f3ddc8532ad1d9cbcd19df28ead",
+      "case_id": "ebeb1ecc706743db1f26cadd19cab763ad879833222f5785ab58bbd2c0b0dd43",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "WEATHER_CHECK_TEMPERATURE",
+      "row_hash": "73d8e9585d7b0c3f06de226802e7d16df1fa300a3f7fbb89a34d23d5332d80cf",
+      "case_id": "1dd9b65426d72d99a023e75a0bf57bef299ec3127aa47ec8008db0d6e5ff489f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "d52d2ad5ce9bee696bc11b9bad24d99d9cbc9c13e285206a1f1e9344717f64e4",
+      "case_id": "251b25a72bd9feb641543940f755768e155bcdee8b95bc5b4af35139049c12fb",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "3dd9abf27ab14694ddde844f6178b60b79d276618b321a6191564e4b11ca7ac5",
+      "case_id": "4c7facc56b2e1c6b0229472f331e3e84dabd85051359fcce23c8ab5ca6c8dfba",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "1233e5a90b8d2fe2d531c10e42d2105f7141e51928e9a83827df0d32a75edb0e",
+      "case_id": "575b58c8cc37c4eab40a4cda3ffbb559a158be32e7a2d61e1ad9b8959dce9d92",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "97968ed49f5c366bb1ef8e105715263c55a4cfbd80a96aabb93a64afa902f35c",
+      "case_id": "ec4e0fbed46d203dee992b25753a0336a7187c2e23f6c66ab1dc950f80f84beb",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "a7aefdbca7d1d1e0b38935f0fbc252e3942f5d741f3145a6c0ea2c5a238286a5",
+      "case_id": "ad5b0d7d5619fdb8e133f62a320d5ccaf4322eb56262ea374ca43896f4174800",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "f683f20aa250c4dd227963c9615eb5d4d62b28462c2eea9d8153bf7da002ba23",
+      "case_id": "3dd6b810427660e5565f70285971a02080ddb1ec08f46e13632a12df2426c22f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "8866b6f6bb66571e7c55a458980f44691e5e956d2b3ad428a932ffeebaf8ce4c",
+      "case_id": "9ad2aada2ccfa584a160e3f1dd45f84c17bf368dc7240785aeca47ca70bcf3c5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "4039ff9a075f25f672899ad6f2ff7e3c86b2df349dbd4c646ff97425af041119",
+      "case_id": "3755afa6f917601fec311054626ce2891253533ed2b91734232c86fff41eba2a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "row_hash": "f02f94a2d064d6151c39b5194282e68bebd33a319d094f1dc41d5ede4e104347",
+      "case_id": "514b079edd80219ef9dc726e31f9d05f198e44e7b52b819e54b5ab69ab689911",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "TVL_LOOKUP_GENERAL",
+      "row_hash": "c0790d67976dde93c47dc27ed28f66471bab1abfccafc90592c7ae1dd5b64a49",
+      "case_id": "cb83a25a107f26e87597e6511aab8b78e8b34c6ffaf4db7389f9d320e75372ec",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "a5d5a1b0d417ce4c43896d6cf376a9c20bc67300ba99220db4238dea01ed1438",
+      "case_id": "ec40d1178651803499c24088af240387aecb8add898ccd1d4bdd2fdf7e9fe931",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "efbc8abe067215bb1ce933107c108b1bce9f2f1ecf9a6c18f04fabe33cfadec3",
+      "case_id": "b898c3420817c5d49b3573fa0eb391b8303afb5643f9a5c058ffea735da8980d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "1b56221308bd32d6592aeba6335d5cb2ba1e4ce82220b2e1f6379652b9c2595c",
+      "case_id": "a9e2cc5fdf11b82b70b5b6bae28351260bd3450e9c8b4064718d48f4dddb7373",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "1e575b2383b358b80f1ee9970e65b5dfb7fbfa933c8dc39c5dc888ec3f539a9c",
+      "case_id": "39ca6dbcd08e32f5133fa9310466acd4e1646d4eecaa633a18d196ec99f370a7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "836f4d5daf0d07d7fc790e6667d077fa5c828d9622204a2479797e30ec6cbdb3",
+      "case_id": "b13302806a8b0706166de6e91edd9cb5304a8c816b820f3c8f196cd6afde558b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "cea40a47366506ccb25b93ff4422a623cd5f371f953fc145f421e13c53cfa236",
+      "case_id": "1b64f13d43110a5d88eefa7d13c0d9d4a508d1f3c7daa5852c5fd846f1faa4a4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "f09a84f8ea145948f04c3e8b682e1fa44407dffbc8bb71ca157bac1e06022a19",
+      "case_id": "78170120f517fc1ea0e888112e23bda3c016ba39d3e0cc4c35cf3692e21cf7f3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "c1133675a7bd85cf1816e455d3ec3feeb8e37540d4a42a19ea0896b05861bdcf",
+      "case_id": "f5d7e0a96e1fc4e9eb9bf70f0d6ac6480770f41abb629a28a2a54fb3e053e3ed",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "aca4e2ce03f360752a894ec901512d9a0b8906aebd6849284df893b3c1d01e1c",
+      "case_id": "14c5a081747068bfdf065c3ac835b76fadfef9744126577f5ab0d995dd9abedd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "10074214c30c3ab9253ca4e42c828f99c862e62f5be7b1d047b121429e2d89bf",
+      "case_id": "a830f9f1ff0feccc0b093dc97c7bbe4554967fefdd662deb1bd9116e5e173b8e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "115f146cea9edab89ee4a49192326c324aaacf964cbca0d70551928ac108e456",
+      "case_id": "a9eef7aea166799e1d3840db7015be18cbbecf14da2ebf71b857cd678c315fd7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "d4a945f75ff69a59d9035442b8afb3523f456cebf980de9c90e8552e23d1d5aa",
+      "case_id": "e5b251d7a04234b5174f45e5df7b7ac56a91cfbfcb1d92ef011e70bf7337b731",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "4d873cca0e9287170d626cc3471805a60f0c0c6c29a7e6a34a87d6e3a796cefd",
+      "case_id": "3330059e6b9f013f957e0e5c77b9c376da82b3771e295ecfad9395b6e3dc9cd7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "bb7dc302b614f3425fdddb1fd484bee7528e8bb36dd2349d4b7d9b7b72c4e94d",
+      "case_id": "03fa01e315855dfe17360b01700a4b80d5b3fa2061ce8ddb7e436f7f9588a6d5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "7b2dcc80ca5548feb0b6d2b715ccf3c636fa4046134becb6222597fd54d24843",
+      "case_id": "80ea774d1f39d63b6b75190760ea5823c542fbc3bcc04d2ed388424e416333e7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "2150e339a93ff80a20ec6d48765274a8f012b882e16d5d9926a0b8678369b82b",
+      "case_id": "813c85c45f1590664b010e19e161d763df6be9307630e252edeba12994721262",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "1abc39f6f286c5611b92426af295b539b1ff47a09823b8c203302bbfbd98fe7b",
+      "case_id": "3918eba1d962c0774580bff4e0c9d39b34978a31501f9839a98022b9fa5477a8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "3b059bfc602c0d286178258518d45a5e681c32507a89dcda96aada4b8f3672c6",
+      "case_id": "bea7723fe4ac53ae4936c742ee835a167c408921fa9f27a11b927a73ec52c693",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "79e28efa4ab4274e524252a109100a171a7031f142ab9254ebcd0edb07e350f0",
+      "case_id": "d4e367005a84596cfd21bb5a86c61bd59c084789eed16a62991051054ba5704c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "row_hash": "985350a311b637aa95e0eae78dacd93f36006b70bc7f91831b8addd0f0c12c02",
+      "case_id": "0ff495c511b907e26f3b22ec1985c711cce2f7d1c7aabbf1e54e028ff8c0767a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "07edf144313b8d14cd13773d76350451b0c7b34939956737681c57b640f64fcd",
+      "case_id": "ee74c4344134d8f93857cdba414026c3282c8cb75cc32c7ac1e6dd9342b6d66d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "45b857c2fc521cadc64b500668103ab19be94b504cab1b3a3bd1f5e01dc489b5",
+      "case_id": "0c91e00db276e2f0681ba46bddabb972f0615a4f3c702aa022f9ae076d894d85",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "d39e2e43fa8ed194c0fd06c4997ad6ba63e47f7a316177c26bcc505a8800e2d9",
+      "case_id": "3497a42e6af688087811668170fbbfddc678a45bff23140f5100da8468348669",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "97b8dd476064245d70ed9d980c3bb7600d939c02243135da61efefb63e1c6b04",
+      "case_id": "f2deaa9ba8728b517de0659f8415741064c883c9aab966d91161cd61df78a88b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "7807e0ec331aeb4b453f5efc86cefd590c8367967b4be762ef76bf0c05fc2980",
+      "case_id": "f69300ab151d5e1ad365b115464e70884a2ac5bc9211a1cdf78cfbe5b8c2868f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "714f9fc6f092864c51172753e74722f37bf650bc05d8d92d35d6993a29f14f3d",
+      "case_id": "d8e233193566b84efc4fee1d3a06c8a98e84d534b052c0e0301a74fa020461a6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "a0d76bcde900f33b0cd29d82feedd9a846707ff3c559e574044e095ca65c7f6a",
+      "case_id": "2e7322aa14dc3677cd2f7394c34decdc8da9bb2a474e5894e8098e2269be5c39",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "8405d04a3b5249cc0c807bad29829f7a810cc558e53e56a2ef9e4cf707d8666d",
+      "case_id": "d85d78b69c9fb257fff14652f553f6dba1e424141fb39b1e73b29ba98b6e4b7f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "fef73dbc98e9c887aba10730bf61ae18a3e1bd1890ed5d69511b3d41c25f0db7",
+      "case_id": "e5992ca8e773b1a2a9d2807675cc67e1e7d930916498a7a8945c5f16af28d96f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "7724027cc03ebc765648a1dbd102205bcbba16b09ae8842d097eb2c501c33592",
+      "case_id": "e1107e418962551b0953c211f08c35d06ba2c9597526319a0f17d0cf9772203a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "145e6d7e17203282d61da12886c3820ee38f5c9a01108cb9f432490516b9d362",
+      "case_id": "9a2ebe10e1a68d5299e0ffdacaaf499f5a5eca153829308a09e81c1146a58722",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "a48163a9b7fcedfa0f54f5397f1f920c1f1dce2f773ee8f7440810392394bcc9",
+      "case_id": "3c6d4a0827b47f2065906b7ccee1894eb2c3910642d81040943f6e31b0fae400",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "b6f8d0588abaa28f04f6100ccea2df8aa24454e9f551207b2f79b93017c96025",
+      "case_id": "9fe0b8843dd7c2da1eb441fcece60bcbd817a0e98e0c4c43e2c1300ea28baf38",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "fcc341a80f05463e0949b5321d8c326ed523dcb21d5e47be2c8e7da6749341d0",
+      "case_id": "04bd03cae076bb359a55260f4d2fa4059d05bae6bfb02e658ee20e2c0d3ace6e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "3483e469880fd004eab5a7e7526191c3e4f692bb604c956b04ee84d0468a63cf",
+      "case_id": "dcc87a3dd72ab78dc6c16f29d0156682b7b2dd0c89cc81ffa470de38053452f3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "860730ad90cf7d01074dc2e6a664a6528f1fa7dcc087173c42cc9b0f782be8d3",
+      "case_id": "ecad4a6375497783887cf5e4f13c4427cd47df48a26716bd2680c422575fd3c4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "4952de3ed612475f9fdfaff41cb7b8debb5105ca16a37f778e7321e92f0e8ab2",
+      "case_id": "ee8176a10af94701615c90b0cb905a5612aff714df5ae3bb8755da487c4a59c0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "ee6475da5291dfa2ad963ddd2637edddc07a94ccc60e77bff6f061099039ced7",
+      "case_id": "a283bc6da52c731270bc2cd62860e37cbede91fd2efb553176184c6da7039b89",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "5830e18cc0dd3d5d92ea02d468ebd3558322a8509ef77381efa36b5f0beb7eff",
+      "case_id": "f3e20bdc3f692f9e93bdda5b33264ef1e7ef9ee61ecf3ce9d712f164dec77b4f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "53accf9483a4aca9b96a324eafb27ac81cc341f438ba17d52bcb8c66a0bd25b2",
+      "case_id": "97a93942de63fe5358d754f35607e33bcbd408a571fd142b54ad4783fd407cc3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "8cd41980592c35dc16096bcbdc0e66cd05b5473ef971789c22e0c6d62073eb96",
+      "case_id": "42355b8f7acaa6522867f50ddbd71dc5400e6b72d41a58d4995b03ce6f209bfd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "81fd0791747ca4f06d2d6e10f8c8dd7f46f4453a0c9679d4665c2301ebd8fa59",
+      "case_id": "4b1b2dccccc3425497569c21f94757d0135807bb5eeb24f3694160e49b165070",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "d02f55fc7afd1a2e0546e96e4ac34d8c6eb8af5516c40a15f772569d34b543f6",
+      "case_id": "ab3ffb231b1a751b827662d74266fd2ad5d244a01926abbc939477c00d1e55cb",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "1dcead0a2d4c964ba117e32328815bc344087b6837574870f77572793afa8871",
+      "case_id": "979ef37ecb2872bf1046c6300161490e695099da986de88bcf2885781b5e6b05",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ROUTE_ETA_GENERAL",
+      "row_hash": "a2294f600294e54b88cc791c7d5ddc51004ea63ed2f5a0edb27b0bea734dc53d",
+      "case_id": "d3e2fb51512f9d9f9c7b5c5b2c10ed5fe7c100d442a003fba6694d336d4bc3ac",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "bfedce2150f720aebd7191f0f694e17dc01bc80558fd1431c63906b14d574d99",
+      "case_id": "e67d5cdbdf38184f594174762474134c45833382408b0ee0d2a1a2c1754b1473",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "6a4808a992561b821b34efad49c81d176ba5db2357d4f469feacec50cecbceb4",
+      "case_id": "80c02a167c6ad29833d8cde790e65f348c957eed462b12414362d72a7658bbe2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "9e5f4fc91dee71bce3f3a7889f14238419f431b7ca91ccb6918cdca69f91be30",
+      "case_id": "9fed86a301403f96413291ae086cfcdf784e5416cdd8c43ccfdd6f06fbf9c3cd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "32ae74c2bc3a5fda717fe814a38a693c79c1506e4e5ace4335295a9e8f979e21",
+      "case_id": "eb9f1dcd22501595d4256cd4b7531dc1c2e15c8439c40792de625b5f252a61da",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "b98cd74de95b106a908f9d698eeaaa8e684e89420bd519fd57f6e72c84c99358",
+      "case_id": "ed675b61b8e90236dde1c3fda73f0c32f8b881c6f7e95e0705d5766f84ac3c7b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "302ab3edd0cc4bbc3a145b47c661b71043d7587262894840093046c0ba81f5e7",
+      "case_id": "0551c07d4441eea0500d21853880555d9d6a7c20d833a94ece08717a67405924",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "dcd0abfc8ee7e76ffba787d49317cb765dacb9268381a70f1441b51ff28e82e3",
+      "case_id": "500c092d3d197dfe0b8065a44fe9053583e644dd5ab220a5d6159e91445ac075",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "74b5e33e4976b4b02fca3ba0e77b261b4d2ac6e3d6c2b12cf2010734112c3fe9",
+      "case_id": "157667ae3e85ad824d143de3c22bb55679d75f82e515110f3047eb26d727e097",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "b0edc0bc429688d19ba21b65927c204a28be5a6a8d5bebd7c7731f5cfb913247",
+      "case_id": "cc37044e6474375676ca29c1cad34770e37b321071e28cc31e3cd1d84cb96a98",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "4e1f6d9fef2a3f85d9c532e4023b8fdae8e9b8865128234bf4394f0f7114a915",
+      "case_id": "ef7a74955b26bca2b6a18eefcb9a3627633730a5eeaa8397b62f204b69df21e8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "9a4e22a1dbdc01f291ebe33cb6da714ff91d03d9091870870736e477adb0bfe6",
+      "case_id": "3b840cab66a420f961f2e3dc456682abf85c926c41fc6768687dabb9cdec8331",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "RESEARCH_QUERY_GENERAL",
+      "row_hash": "984e0f18826896b3f244282a4442c7b126b449c19e8d9fbaf55ce34806905eae",
+      "case_id": "1308359f48f0b0608f2cd8dfeabe70636e627288ee7cd7c647348d2478052538",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "row_hash": "90daf5896e5d1a530b205ba5b538f406cb81806a4549833476badc1b5b6cf276",
+      "case_id": "577b26dae34a5c1db0cae75bc934bffbc6e7db8a839c727565f7bf1f03d008d9",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "dddaad60dca13113c1886111f99940679e5d80ced2c19e5ad489ed4c8be43977",
+      "case_id": "800b8a611c110e85dda298184be517bda373716e04a03f2b40bc3088eb65c01b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "57422cb6f1da632aeb83960d5920d58e0537e33685ada1b41a5ec183e78b401a",
+      "case_id": "873606d08e360663162af238cb7a356b8f44b777b737f075696dd2347b9c724e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "3095680a4ab2071121f22acf7704a59a8bb96c8645dd88f2e66a8da18328b088",
+      "case_id": "073c94049516d0f83700f8ea190a0dbe024c4145003ada3800b1b78fa5021fae",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "00b74811996e2e13039a9d19fcc599a5656b63f3efed97e42ece7c453f044316",
+      "case_id": "10d0bbdd474d2d95e4a08723e291cd25d3ec3f3b4086e80f134d7425a1d7e577",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "33822e13e70302bc6f97664f2ee5e8b37c0db3116e3c96d6dd3fbc456cc50250",
+      "case_id": "a97908cc26b16c16eda0e8090b52f73530cf7fad46f80cb4c0d0b709adf80d07",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "614284470ee72fa2e0bd0decf6e831fa8a3d5994083a46da0f0ee90f45364081",
+      "case_id": "f92424ae973aab0bab1b112e84813455ff9869c29a74cc2e77fa11e9e536702e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "c6f737e9c42f0b921ec4e2620f50bff985f6c8b4218bcdad892cd45c5899f51f",
+      "case_id": "756dd018a3ac7bf8079a3b37a1ea45114639a86c7839446b9a53f4e3b1f681a6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "5f31235f400695e05239fd4e73985804ed71f6f90b282642b859410f0cc71485",
+      "case_id": "4a7ba44cc5e510ceb4228f1694ad2e6158a6b4976d0821d481b623ec9396d0eb",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "804fe66aed2397739752a48c56ebc321cfaea90b53836493934dc638ad3b0bee",
+      "case_id": "a3e6ce121e32de1042f6e91607f1e7f76c86f7d8403ba7589e7bda7df37cd019",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MEDIA_FORENSIC_VERIFY_GENERAL",
+      "row_hash": "09f40063b6283f5d7c25a38377d2e40017098b869bab45535d586bc242fd5429",
+      "case_id": "d663bfc05d532d80dd9d8c858f507f1af2461e1d63ca715cf607418b658c1782",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "f5363ef9fbcdb786257e0eadce59c8b3dba2ecaad44920d49773f5551d4c4ae9",
+      "case_id": "1fdb7bc47edf9253c745e42357251679a1af5a184c7a13c57e7451fd1f579bed",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "a03a48a0564c48b93b788c27b4f0c9b3550cc64cfe4d507e275daf1dd01b96e1",
+      "case_id": "49e4e5c252202b82c40424170a402340a76c7bc1254ddf86d9c01cf52fad89b5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "94e11ce3b1d697a28d2fe3e8d640b71f19afc05b7af0f00fb5558102c6342090",
+      "case_id": "a99e461a3c1376c7e68a254947b42a13f0193788f5abd61b45697cdaf7fa6608",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "e7681fc9743ba1e41da9338529b1111f9471aa102f999efabde5aa1737cb73cc",
+      "case_id": "10c8f9070bbe98803374873e929ddfabd871d20a6e543c86aedbd21ca39dbc24",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "7e4ec2829af8441a046d129f9d3c7829dfa13813da7639e7c652b9c9ec2b7682",
+      "case_id": "bc3ae80d4cf7375dca008c1fe92e4050b050ec5710294a3e59dcd62c2b3f24a7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "80c6aa47563cb4a1e9cad98c8410f426e64bdf26e05dfee78309c695c8738e23",
+      "case_id": "5c4a9d4ab288c99f4e1a24f789a6fdc8b9b11242e503c48ed75493b6d1f59206",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "3231890ca3b444718f81801d88de8ac2f7d356c3477dcfc1539dde17f38c9c14",
+      "case_id": "2520d523e3bea789c79bdca10ed15375388fe66f8a0682d4b1eae445900ac413",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "row_hash": "e19fc7d414c2eccdadd2672c923879c8a38412d7eb200224dea21754f249ed2b",
+      "case_id": "13d2345114de6763e4969ae11cc891d8e24c14f1483c08bfc5a5ea458bbe7242",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "68ddb8ae30c7db22fb05b7f97f338206c32e725691e120ca4b1d2a217fe7a516",
+      "case_id": "3e2a8eb94f13de680bb3c8eae43c56d9c870cb8d1bb661b7a72f52782c751a6e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "15c3af02d38eb3fd30e1b95e6061c62c1974d35e6e66e3e21a85eb7b447f72b2",
+      "case_id": "20d3f68ad75d5df15c4fda39f020a2cfd4d669d261fe82bc3e3203f62f02c695",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "13b8ea6cd8f1bf92d8ee46bc56384c67790c86d677c88f963141d8f505ee5d65",
+      "case_id": "d470250dcb2c3873d81548d9d4a1ff36be955f3b620dcb2394bbb9851a33281e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "b78ee59c39355741b62143e703908f17eb5f3312c5714d97abae744a20434d47",
+      "case_id": "69b0a6dcdac6b4f3d907c05a19dabe59ab685d93b3d121ad8b92086133270b55",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "3f5016e12739acfc1b450f9cd9e0f12050ea8f8047c00567b4e1732f70c34aee",
+      "case_id": "17cbf11ed62c6b1f2026b1c838141b83b29fdedd5a22f06d916167d86e592cd3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "84ac266a3fba7666d019bf3091ab00767725b1f21728c744dd9ccf5c61c07f90",
+      "case_id": "cfc71ac75f7a02e4fd7cebe972f7abf3c97096af55edd77e3536cc3994695a63",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "9a4b86e9c4d467085ad204f1dca0b23f3302db33c36e67ad115d5336684d3f5d",
+      "case_id": "86973fb5e9dc7242ce92d9d0641032202fcfd2fa2d4d734b8e8435999ed241c3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "c6d5d23e310d4beb5c6e4c930523b7ea4c8e94661ac9fb169fa05e017741b565",
+      "case_id": "0e4b92a533795cd56c59a25bf5842488b9248fbfb89757d8e6b6166fcf969417",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "dc6afed8ac59edd7fc38da7153a6e9933f9c342d38f287715800ee48f09f4058",
+      "case_id": "061e7ecc5b73de467fe53acd07bdf5968ebaf2a7dcccce9c4f136ba70bc13047",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "c7f08668a249b9a9729f7bbedb8f39d74f4cc21d67d507eaf1c09299f84aa0b2",
+      "case_id": "7dc097413419f6fe4052f0d9f6a5a5c6eded7fbbfda86140d7e7a3e22a8b30bd",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "adea8f6c136b0756aad799d6f4853bdb6344948281bd3c2ae5a52bf4f2b5cbf2",
+      "case_id": "9ae52181684ff3d9c3f6689ca2ac8f45321f3d5ed8ba47d7deeaaf49d7684f9a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "45ccbb4dd85c5063e04e07a6f49c2569c0deb53ebce65030e8eb4916a5a83704",
+      "case_id": "d5e8c912ad4d48583f94b99cbf5971581442acd42c3b80e30ae77c18ccdb83e5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "e6f73ac5f39b43607008b3d44237d5158aef5ea8766eb77f865a2c438ecb7112",
+      "case_id": "6adc731e834bda37cb5ba002a5eddf7ecf01a830da1ff64306399799cff9cbd1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "39d9b3346cc2eb6fb1bf317063849f6b8be24f6b38030a6d5ec09a48440564cd",
+      "case_id": "be0b809e6ecdb19395f390b3fce703e09eb98995c8914a170403a0e6d45c1219",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "f80926dd95bf028a9cd14ec24339bb7a496db2993a4b65f14f13aeff4354e23c",
+      "case_id": "2dee20cb6b83ebd28a835ebafff306b33058922aec10353e92fe49b467acf30b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "601511ce0b310140d9e90e3d69e958052d20d58c9ec079136906f0334b2467be",
+      "case_id": "ae092270a89d3d8c9ab76a78adc3a86ba9a763720daf0d8542a124c24c1dea8e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "13c755704a8d27a45cbbef3fd1cbdf14a37d4e0b625aa23d1c80484c75a156ca",
+      "case_id": "68b26c0baefe8d595f87be41d668ae390cf05dc4473589b740b86d1b4e42b57b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "985429e1dc60881a960580a0102366d2c2e25a8dc450e2958246a56f8b99bbdd",
+      "case_id": "51fa00f1a99edd2fd8d4e3a1cc5eb7784ee22f90ee28a369b8f0a664fe0c9f70",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "f3668eddc18e4181d0c6f2a43ebdb9668f9c17f0c7a707e261e82d55c397ba99",
+      "case_id": "2d7f6ddc90cd3982ff2ef81efb403e1a25fead5e1f9bd5f53a5730cb579a90e1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "22e88f8ec3b58f937a43148acd94d2dc48ca07e628d073a2bdd52c7e5d464a25",
+      "case_id": "c8adf7e632b93a9582542b21fd02e773a1f19dd38b330e982e9aa240a929de29",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "9f28470e0510c82e47eabe3d731a66e5246a6f2573555b24b6394c841ef01627",
+      "case_id": "31c3d98bfcaddc6119bf8a9460135aa0f675e43336044616a8295943b41b786b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "81c39aa916f6e3501bd7c84e6eb1aedfac60f18238ffc224431259ef94a0b292",
+      "case_id": "4727b0be22089505f648842bab239357cd37b2054cc232a11786babe6a55da35",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "be5e55e19b8b891bdbaf0ffda8db9d6ce5c5e18e30a439ee3fd1181541a0f747",
+      "case_id": "47d641bb082a79924fdcfb8f0d894715bc79fe0e0d851da1964d2e3111930aa8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "row_hash": "1da79fac84c93d27df2274e29f326833240a4f4e4d12332e2cfd0ba8593e05b6",
+      "case_id": "ce0205e5fd51a0431834f3626a57cf7f26bf8aaa30fcc9142b5a94fb1f31d03b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "FX_NOW_SEK",
+      "row_hash": "f81abfd459db6905dea42c9609feb17d049284ef18630c46c6d8adf9bb6162aa",
+      "case_id": null,
+      "status": "rejected",
+      "epoch": null
+    },
+    {
+      "intent_id": "FX_NOW_SEK",
+      "row_hash": "7b41d6cb75d0a5d8c584a60c5da775d25b510cf13efcd776b948383dd665fde5",
+      "case_id": "36797003c8da09e4015b153e10ed1ffb1029af13735a2d6bddd656a2c0735a13",
+      "status": "superseded",
+      "epoch": null
+    },
+    {
+      "intent_id": "FX_NOW_EUR",
+      "row_hash": "f4095ad7fd87107a0e58e80e60500805f091d349d3cb4b9e41e1c673e8d746d2",
+      "case_id": null,
+      "status": "rejected",
+      "epoch": null
+    },
+    {
+      "intent_id": "FX_NOW_EUR",
+      "row_hash": "7ce863f4ff92f69ac5c35683b344f785d7d59ed93a1362c9955b7caff4468d86",
+      "case_id": "7dd2689eb157e7c67fc840f0a8a23eeb5dc04ddfe9c86d9950dae5b9efccaa53",
+      "status": "superseded",
+      "epoch": null
+    },
+    {
+      "intent_id": "FX_NOW_CAD",
+      "row_hash": "e36e693f49858130d29de243278e84106de51f4e52a21b48cf1cc6f602b4d7ba",
+      "case_id": null,
+      "status": "rejected",
+      "epoch": null
+    },
+    {
+      "intent_id": "FX_NOW_CAD",
+      "row_hash": "b37ac5040a6b5ee0fca383368e7a1e3a20b0b336b4cf406b80e5e54798cfdf2e",
+      "case_id": "a0647f5f46190f356250f746107e869355d295af9f0aa2d6362acde311bfe4db",
+      "status": "superseded",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "c2ffb4afcd189075cd04e9bc1b4561e5912dd845fcbbad03fbff92e469ef1fab",
+      "case_id": "b0ceace82c2ff67a931867f4a99534408f4423531e10dcf3b166a81e13d8bac2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "10788ccc98c77cb0fa0461e8cca3a9d14a8eb5cc43e9cb2694057b7feaf01ecb",
+      "case_id": "71d4b653f612739ff3d14deed18e25ee66723ce8f4f620abfbf12b9b89292916",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "0ebb7f6cd6d4f263a33cd03fbb021b7a14784a85abf221c98019805c26427fc8",
+      "case_id": "d53405d31958c8a39ec535eae0400635f535ec16fa6c71cbd44ba8eae5ba85ea",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "042ce470bedb0241bddfd62a056e8591317bda91da3000809f7fb42ce5f42ba9",
+      "case_id": "77dfd14b7e5cb8d96aecf36712473f165f76212005d139726b030cda72c1afbc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "adbf7ba65e42642c9d941c97452990dec19b1f7ad69759b65f73b1a5a745f2dd",
+      "case_id": "8231f96a6f5e25f81c4bf64ea35f9f2bbfff7cce0025fab339aa3487b638394c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "9c642b49a08919a13e8c836bb201ce6ea809ebcfe822383251ce27e541eb0a8c",
+      "case_id": "ab0b956471c7e5819f076a514dbefbd36f1179512e4fb28c269c248c1ff95bd8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "9f22d3238768c3df5888f5edbdee59591ce98a082fe61dd428c0e8b42d8bffb4",
+      "case_id": "071fd5a4d2c254997a9f5d5bf39a7b29a8c3b183478f522d86e4cf17a295972a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "745a69f7de0f3b11b19e946aa77b35e0e24ad94a86f412fb6fc65a5bc0b97d01",
+      "case_id": "9fc83b765be123691f4233bf86ea0c709373cca46513a202097125e2aeb940db",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "3d93c6b0900adfbab2957f2adaadc0b6dabbf00474e7a812505e5a277a9f60ee",
+      "case_id": "0fef5b561940a7da5106aa60382a487c7af13e82e6ab0bc86c90593f47f19479",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "ef77b431a355ea30a7a595f221161a9d613c1dad710a94d514253b208be806a1",
+      "case_id": "a158a5f2a59a26bce68f775b25e61d2d371d057789dc586a5e64f6abfd340350",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "7069a36683e09161c89e95aab6c79d8ffc863cb5ca0a9686ef926f0d0018e484",
+      "case_id": "a7526ca508d2a6a11d91a4fac094ba118de5edd391f1546cce41888c334c56f7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "6698ff6252266cc3189217e48b892085eb418b9fc1c950c8dbf481e39b2c25ec",
+      "case_id": "c6c1b259b1615710867c72d1f4d114baaf3d5f43ed0667e5b630a98dea7e80b7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "447ad29dbe6da34659ac1431197fc8ed1f90a9a1e97932e3e4e0ce8c48dea904",
+      "case_id": "c0efef44ef7562ae5b626ef88bbb00027ec03b8f33d37390ebbb15efd8fce9fe",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "0e58d62f507b26b84b8cc5815dc0cf3b069bd4807b3ae922fab6e9d52a23c86e",
+      "case_id": "8d70de63a339253f5719e4d7ac6fc240912b4a0486c8f008f23984ab859de58f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMBEDDING_GENERATION_GENERAL",
+      "row_hash": "b644735f20736d1d6aaaea914666bc121ef4db94ef0ed6dadee2cbb9ea871b15",
+      "case_id": "269953a806459a96e78c15c5e91cd7d304a24d7a9e72920a9722c2f79ee4c68a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "EMAIL_SECURITY_GENERAL",
+      "row_hash": "5dbcfd902ba8097f304e717d4ad075034177d24e4ff18affaa72404ae84f774f",
+      "case_id": "5c915dd83cdff1715b746da9797cc18ecfe03e4daff78659183ba01e52b97b6d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "7663e3270317ee2e954f1f8610c17d6316eae03cf299e90c2bfbbf1b4df2da8b",
+      "case_id": "5b548fb42f7ca5422759279297224b1f7cc3ea8193d82cf9d55ec90916db0d12",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "b9bf6d38d2f7a9855ab18e7ad0e6bf2e925cb5cc28daa24e761fe60a3ee62080",
+      "case_id": "8b60702d50c804717227d64b483fe1d2696a5ae8271882cd0de711509a17624d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "d9bea416c152648db07b95bc160e10ab83dfcdf481d787c70a81a96767f67cdd",
+      "case_id": "0a455316451b93e6b750cd90d624345cd0e1ef14dd690c47bd91db6a72e7e090",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "45e61c5903c9ca505961c2a5c28a0bd5725f20cc05c7cddaf54e329ff580171d",
+      "case_id": "03fe33ddc050b44ff226da0ac9a9a26194f147e9c830f8db9787de1912e3083d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "3b76b5dc9ae68f8a4aa8f0ef5f3fa73df0a2567424c16f17c86b2f95e6582dc5",
+      "case_id": "afcdff37398554283855808ff9741eda247e9035762d65fd806d483bc01d5a41",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "b8af35388a350f55b6f3283e3e5ac7c90c9e66c936015c902f412eadf94e5558",
+      "case_id": "37f87ac0cd850b2199a22ac4fec533f95382ac7b960d8b139a526a570d2c19eb",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "79a21076e0dc23784094c7984585b23105e6328e71e085e637667ca5569c872f",
+      "case_id": "e1fd5c29e8c81165e888cdc550825f92d343563e08d0bbe175fcb05afdd90e3e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "f13940ab18daed3e4a6676a3b60eb7caf1247a4e192835e0fee476d06e46e7d1",
+      "case_id": "2fb63388324b85e408624917788d3d97cc100d70b8ab62fdb7487dcf8f7335fc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "665f2d56a968c1456d09cf7e3c17df2200ce144bec31eaaf20307e96c1004d95",
+      "case_id": "55374cba16d44ac333906243a9815fc389aa70658b0223a643a1d9bdd22f5334",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "DEEPFAKE_DETECTION_GENERAL",
+      "row_hash": "57fd2b63e13599c869ea26132de7e0ac282569951235e3b8432f01999d0e90aa",
+      "case_id": "f8d36bdd3ea777ebe0813ae368ec6ec2280ee467b9521a99b996f02478882b0c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CVE_LOOKUP_CVSS",
+      "row_hash": "d468b99c0e76833a4c8da54d7b79ba542478887b0dff17bb302efb074214f13c",
+      "case_id": "14a2b5a00c0e020100f0ef6e205021609c247c5734def08c820f14db8efd165e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CRYPTO_PRICE_USD",
+      "row_hash": "e57d02770098e52502458c7d7c8a67ce90f735a255785e8be50bf4c521ec96a4",
+      "case_id": "76dea25701ea2e90d2184f99c2f94511ebed423d094001b62b39b5ca3bdccf9f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CRYPTO_PRICE_USD",
+      "row_hash": "1ce91bf64a2a299d03ea4752d7c90bcef7d6a3eaa1141d8f3d2a04b227b59a57",
+      "case_id": "ee1b1a6775f031fd15f0a63a1f7c02d78e4b77d4ab98108bdb3f5f3b40f6f2b3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "4a6520ef41f85e23e336d500529c023c7946e8ce6d4108eb52efb1197e182cde",
+      "case_id": "fca7bc95b1548a37c04a24f87a452b215a53358414b60ea86ed24a842e1daf6a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "0481cf1fcd665de5326b7b2ce29e744f5268a0ca2228bacdc93c319ccc731da3",
+      "case_id": "6bac55ce6e1a0ef7eaf02af049015fe615eabd72767c725462eb5fc0a34861f8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "c1ae6adf1d34d2ada0b26655dd128d6bbac60916ea7a730936bba28675679669",
+      "case_id": "6bc8da04e0c36fc03beee5837f8b4bb18b6b39d6ae2f62b76406313b0397aa02",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "7fd2b5f918deb442fb870bf9f82879a6288aee3a4d78478e7d7635a2c83e669a",
+      "case_id": "a15220db1fee941a2cb931b5262c7266f325b3c0b88c9041fb0c7f5e373f66be",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "1564e90062bf0f5884edd57af5bdc572055d54934f9e4f7889579def17f8bd96",
+      "case_id": "ab347d16981681d760a1ca0673ef66d6c056e55ad271e1c77bf1c14534fbc987",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "53b56d0ce32fc5d2d1a2e78fe4faa87a0b5aa758484ff7291f69fb7cfb98eb4b",
+      "case_id": "a8ff0e2b8125dab60d9f6cbb8625f8fdeffad7c0e01ef2bd88d37271bb5211b8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "0939379e7003b352b0352f0d8fc11bac41fe18bf6557e14fbcb7f05d883d5aa3",
+      "case_id": "061c86d3a6fd1e397ab23bd4d6b298e936fa4f3b7297642fc63f25e2052b761c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "6de3d122a18849cd74724f12cee5c7424b6f8fae71f292786922aa17fa1a3a9b",
+      "case_id": "c143ff6a650983a91fbfce80ede052e54f2289d3e73b399657446c2819550a9c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "7f9bd2a2126f235fdb6136f707c4c96aa2670d09161d841f488a269d747efea7",
+      "case_id": "291ac45e286f8e26b6d208da9165993894a43941bfc6ab46b8c148399620411e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "4b4bb146ddc133026c69970159d2138d88ad67e3bdaf98fd8e516016a64a3c23",
+      "case_id": "5a68c81071e962d0fd40a1c111414bd0a04ef46718e751a72707981173e54bad",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "b142a006415b49dfa881acfa2216e3b7d9ad2dc1e9b6a6a443c8d19c77b29b00",
+      "case_id": "dc9787616aa8b32e7939c16ce3de60b6054f066d4e1bbeea8aa2557985810691",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "f6ea2a0619d9feb2839e33f45debb3e2b3fdb0268380893b5a062a0d350c57b2",
+      "case_id": "5f7b11a7eb324abbb953674e9f498f518b6d5586da05653356e31ddc5f3b794d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "130c7ebf1a6b780c6a3b5368451108166b48ad21cca1a992308d0f0c578a8226",
+      "case_id": "d03a2f44b5ab2f5845fe5dd047983858f4b7b54df9006243d3af0cf199292df6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "a586d31a3a3430b034d1fb7137812f4545b26110575195f02d1e14dc3e53111a",
+      "case_id": "419ed88dad9fa3a953468633e5053c6c1872d9191db435b34900d77a0c2c9650",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "4fca71f2549ae5caba5ef6de9698dbfb8d9c32e1c87d784c5f95f96e7f7231da",
+      "case_id": "55c6348fd11843b2c4190b5cbf11cc89ff65ce2800426f71d917b26fcb99f819",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CREDIT_SCORE_VERIFY_GENERAL",
+      "row_hash": "7723eb4a0ba4783a472a529d0388fd52dfc42e7d7c2fe6dc3d9a843827d8752c",
+      "case_id": "7c96a9862d9acb06e5b5c275ca6ab19d55b4f3f2d520396d29f41883d14d123c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "c6f6561310de36f1089aec04619ecf89cd808b38bc19d921fcdcb847d04a6630",
+      "case_id": "9ca27f813eb0c023e49d1fa1b6941c4979852214d65d4333611416a978754ab1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "abad3191e702c90326acf93334c9e10391980fb2feb09a6a6f3b036b54a372ed",
+      "case_id": "67f5e4568cd0f55c99906e239311172b87e149b83ca4c38715617e068217020b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "9a977a61ba8a5fce5a6657c6f5c87f065625fa575c5118756b2e0a6bd11a084c",
+      "case_id": "cbe95babce62759b742f9f097231043dcff9a136c74f0f655a0d5dc3954bf6f6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "6bfd3574c22a11ed0761a3621120f08da48a654a7b2763dfbef8e520aff7229d",
+      "case_id": "cc6dcba817365309bed3926977d2181ed77e93e4337aa01a5baca5ca4d6e9891",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "34837bba65adf788f4d136fa2354561be0feeddc4507f9464355ae7f30dd0658",
+      "case_id": "9a04c95a8e9d94577630ce8307f0470cc31b42a99583536170abd1738a2ad6ee",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "60a8ef6c17da4840b31b5474fcf9b79cf7b1c82c39bea2fcf4c8fc4aad01ffad",
+      "case_id": "0d4179ce0a651236c1f39410a4003695d546b024961f9fb95c77b2b2d64c90b0",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "f35e54e60e5a936c9b19d1346bd614f2cabf927c474a5b1f221d8665cd6b37c7",
+      "case_id": "a78b090fa04e36f28cc8ac6292339ead3ac063bece38dc780ffcdfac186fef08",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "4e18efe2f0ca12d49fa1597c1c5cbe6255853258cf416a06c3db4fbaa2fbf616",
+      "case_id": "1c93aa0d62a435450888475dd2e7ece18335cef1f59a0a900460670542113041",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "3f5513382b6c73dfcd061e4d7962e9385ed88dd5a9eaa28faa81eb9503493210",
+      "case_id": "da911bfd769417014bcb8fb20f6c30aa64b4c335b93fce4a87a22c238f2c31e3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "2f4436ebe2bd43b198bf8cc3af446e98c22f51b12094313403d9b95c9db94547",
+      "case_id": "3fade880589ffa1a280837ac329f63fd9acd5d4b1a8aacda5e14d4616bb6841c",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "81567771345040421f445871d93235cd60c8f31a8b64d698d6702bc37400ac24",
+      "case_id": "ecf255eb0058cceaf43f9bc61c865fcfde32892259cacaea4365e7f627ea8eee",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "bd02e95b61e633f1bfdab407c4731648270e7c70df66b4c7c094cd4206177f62",
+      "case_id": "fa62a9e3a9e428b2bf97cd8a19b6d13e5b604d4931103563d216f2f1a8a747dc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "98aa0061f6226853a9b72535c1df299006f997d19b0e8d03378517b152e53eed",
+      "case_id": "6b53b258e59d39dfa4d8be8cfefb57baf12a2dd4306d95d25951fcbe8149ec99",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "e17f12a91ee9784ab89ab1c4ca5b9df19ba7bed98db89038a1456169c700628a",
+      "case_id": "2c544261e178d8b4fc780b5b945ac82fec2a5c37dae4e6d1b301d24f80152983",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "dfd4c69f5af74269a324c516fa47cb0f7bcfe8b5ffa85e6e52309912fd81e38b",
+      "case_id": "05a8c1b274ab9905ad0e4d1c1e27e886b2fc6ae017568a3f2a2d4e458c7a0aa4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "row_hash": "f5f0e9a70eeac89e9bf1e3d778160c11cd77de43c0633df86e59478a83041d91",
+      "case_id": "fbf4ea38da5a2c9ff0bf372288e79369ac614afd8c3bc7873304af6462cd78dc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "c857914d32af0603d0a6000ceb8518e501a3d6706890b3d1b8817af26a6893c4",
+      "case_id": "f7c72e8a55f5d404a223d6bfa48f3a592857bad84614fa9e9efc85f0182338e7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "da0369e778e4d446714df3ae6ad9379c058682000fe537d1d85b7fe50d578f9c",
+      "case_id": "7ab50a7c65da210c41ca64c0a31e967ba002a2646166c8faf159d2703b18994e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "ddeb023ddda38868a28013b166f99bcae079f39073859f96bfdef1bdf1a9008e",
+      "case_id": "f05e4160ecff1cb32c4511cf6e5addccdedaad0d9f56bf3c1d35f9dbb6737e95",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "7b32082ec5949a0a0f6111f5c3a015c8ac835f02c5beee7cedd8891850cb4e2c",
+      "case_id": "539af7276ac875efe562eab59a009a7b998dd9e516f5ceedc977b944647f978e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "278e03b3331371c07452d502a0cf3448c682604bccd0bdeacecea6ea3877a0ed",
+      "case_id": "59e2e90f56057c290b847498a9237a6cc37745319b4a322b0ccc148868cf4df6",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "8d1ec29b1d442d749ee842ac2eeb532c10a3ee5370ab03001f11934ca90fdacd",
+      "case_id": "601f1177c8b2eeb403171250b0160eea3d3f64ce793b30934cd2efefda07aa10",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "6644c74d1ac8abe1cebe4e4cfb22c4c5cf138ebacb5e6e99d45ac5c78b08e32a",
+      "case_id": "77587d27b3a285eb2962d811b626d3d434d608028b3b3cbd0057f2930b9d62ae",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "c111f8d0f4a8ea1da41daa6cf572b56c459c97f3b1ed0321fa228ca0035b6722",
+      "case_id": "a12c94ef60c0242567425a0a2c376a40bfe0832e9daa2abf0a062581d84af459",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "245132a554c48ec4cd25170edb3a48fd452bcfea6a5d9fb849dbafa27fea24c9",
+      "case_id": "f33206de3842979089b7b9ed158333287ed346115312499df6a948ee6ccb60e2",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "8a81326a4951a0e36992554fd3e0bdc48e6fe2b255ea1a7df40eacc84a20763c",
+      "case_id": "8ee121bcb187a6cb7055d8030dd615ba4630af9af0f238b722141e0e1416e464",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "18026c4dbbd87bdaacc8d50f40db71b93b5be01ad703e27b20d7ac79091b2cb7",
+      "case_id": "f9eba3bb1fab0a75e6e45704037dbc0e723c7589d4eb1836e8a01aa3011773ef",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "914d9f43f0bf74889f5893d5af83f01eeac6cceef636e71a9c4b5782d0f4e2eb",
+      "case_id": "d45f9d7b1ad5fdde8c0ed93ed4c8e2db144d3973f09f6799d3037bca51494940",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "11a2aae7750f861c8cedde73b8261b46c4ece1fc082ca3082b5406b5d628e084",
+      "case_id": "10fe27c27cafdd709e49e73761bc52c07e63e8ca28aaf652f3affd4b54e09d5f",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "fbeb3491d3ffc0ce888b6acc64ac484f5ae71aa047694fca09d4983d7964b7a2",
+      "case_id": "9c5202d55f45decfd64d483c10fe498941c4e3bbcd40174cd6b5e2b483b0fb72",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "4a33526b6f3d3162a933f7332eaabd9d92f84c61a8947e04ee48f2e75b189141",
+      "case_id": "dc66e1ac905638e6788cf8bb212b81d0837fc72e05d92eec5c3c8a128252492b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "c9134a4880c151b319ca214eba91b39329c6ec34d5926f6eb8d005abba6ac460",
+      "case_id": "12ecc278031adf780c9f7b053afe722496f20c29234f502f6e9fa1f6ec2ed3d7",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "8b6794b34c901663ac3658b488349c2c7a9b82764f7a074e8c3e915f87fb2978",
+      "case_id": "69c0a5081b733604931996f4d72beb5c63973951cb78e70e0d640e3fe3490310",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "7d24b2dc070c2e280086425ee361e3d39ea5c6c0f1f250e46cfbb7e4823e0371",
+      "case_id": "edd69934c9bca624f910b789ea1b79af903184ca142d11f24aa496ef6e59f40e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "bf1ea83743a873a7c160840e2074ca8a121a51baf10a91b462887d5c828bde83",
+      "case_id": "ba1f1324933dcf59de49b043e4f4dd47f732c69b74133dc331b122d5510e46f1",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "row_hash": "25bdb719bdbd12300291749626abc35bb5f9fe63a7d1187ae96f00dfa4992de5",
+      "case_id": "7326bf08e2ba4ca34962f5480e49ac697436b6eaa576e5829cbb438322f3897a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "b4ad36547d5ed46a07c7d5d9e721a670b2c8e23dc196d22db5249129ac04f8d5",
+      "case_id": "94904512613a5ee086d91da8e69ad568df9d8f9b5922655e5f1275b86df448b4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "851585f7192b569707b595e5a32e6b7a46634e6a4c8b6e8831d79f6d543e1d70",
+      "case_id": "0b8e2e2eef983957e0e02b2f98555e4aa8732a2f851d8faab8cdcbedb2e5749e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "f3608de122849bea3428f49bf1680ba31d21bdeff288982822cd5d3f93fb3c2b",
+      "case_id": "e658adb22a8a81751cbc96b7131a2091983732de60dced016059c0312451eace",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "c9fd0d607b1ac04bc40c945c88e4d87dfb66d280dd584d4c2a3f2e4400d6626a",
+      "case_id": "42bf45577aef6d91f7ad814fecda15e1a1a1c9ca1908f46e4858b6c166218d3e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "c304550e60633527ad63c5ba1d031e9b6b351c5100939d244e2cd952932163fb",
+      "case_id": "7ae3522fd00aad2813cee61b96d0db629ec8f1fc9ed4a14851bdd0b82de0a0f4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "3f7eb370d34ca94d78f78230c75b17eb813afa556d7c6d2de8cb82c83702a971",
+      "case_id": "3c59cd039562f84fc1f152ede563a90b7b4291d3d5599bc50a28ecc21474e79e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "67272056a25f3520d034e892e62438bb54f4297035bcfe24ab873fed4962f7b0",
+      "case_id": "c950e91e41faada424efc1b9d3afb5f7201e0797d7fc869050dfa903959caa8a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "1be2d6f9aab285754a5c10058943b2c2efd94614b66a84df2d4456670293b0f5",
+      "case_id": "ac72a62d38f8de2351c3ac38c99c9297e9bcd21ca021052d1f4a80bfbf8435a4",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "faed32cda8d8ef2f2a135450a8705ee3b6cf94e7c961e0483de3a029b08dfb4d",
+      "case_id": "b6c4813da0459daecf9d3bd8ac495b29ef171f9c180a9b8f21e3c4e53354d9ea",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "a85e7c791a9e922b9a5e1897fae2c827c08277894bb093ca9a064db970cd7146",
+      "case_id": "44e600cc43e46903943b66340c7c68c53314b64a7312295ef5b4228e5253c62d",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "c439dd57c3d35e3c46705f7f6a3944d6c9b7841d218862f3ffca9e9fef137bf5",
+      "case_id": "10fd091130ca0b1294612679583f88a5b4ae6b7833620b0ecbd01e45398542f5",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "88309f6986cca5742b6781572ed2724e52e236c87c8a2fd796fb8449c23bab70",
+      "case_id": "054b3813c2c37486d8b32ceccbe4c1a07c615b7e7c25064afb87741467ffa246",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "63cad5a14248686462051554362b7e2be5a001e70e80d730f700c8de29483ba4",
+      "case_id": "7dbc9e62cde10c390eb865de066d0f14bbd070f7450ce779fe5e40267b5eccb3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "823908cf019f5b2f4f4872b462ddb3605f3ee1faf7abcb036715a27eb764e384",
+      "case_id": "6e5d40ba5d2eeb459538334d1a985857218102557c2ead64303f5de4c79fceb3",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "10d50050d01623fea47b924de870092d2762c4a2b46a4eae2442f3db1a677548",
+      "case_id": "2c5fd3a0819307471780bf5aee5c2e5e852be724e77ec5d9337a2bb07f099ed8",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "49ce2559edb69fafcb42c67e8fad2d04b6aa32c6ec5fd6dd44d7555dc4bf7e3e",
+      "case_id": "75078ef09d0b6dcdca4f0a02ba7a8741fd1d2861fd854c2b0bf1e90afa97bc23",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "08ba3aba930cf321c9f5e7526729707311a9bf955d4fab7736eb6e4314a2a00d",
+      "case_id": "3123170c48e58ec48f6ab193870efa6cc4fe32b97f6962402e25c2222b6fbf75",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "25bed08a24451e8e5808857cdef94983e3082acea03c058f844bdfc0c0614849",
+      "case_id": "20697c2eb3fa04e251e573b2c0aa7ce4646862608b5c593fded5b4902377fb3a",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "5c48e3e280dfec1bb222ed02a611c2663b1458d2c930078ee7c746e72d68d2d8",
+      "case_id": "82161f8cba3be21f8077b1a9b4fd4e477263f1228b4a8907f70e882f9eeb6afc",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "cc8baf4938d4fac6f77fb1958330b289aefd4f2045e5e637469fddfbde1b5ac3",
+      "case_id": "7575a9ecd81b1587902f8b9090303b1661fd3788aefa6757f3d1a75a2903a85e",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "1745def0a5c6b9694120a17ec09c6b01f9db790cbd2e7aa098c0aa4234e7821a",
+      "case_id": "6f77696cd0f85b628c4a32dd95e9951eaa51a7c1698020161705ff7d75d83e46",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "edb4c9a1462bf9b968769a1bf537a09b8d02e2f5cc492cefc27ec92076c1766b",
+      "case_id": "0f470b90d85e863405b1a52497d3e9d45a5d457a0b8c524ff5779d2441a08e1b",
+      "status": "admitted",
+      "epoch": null
+    },
+    {
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "row_hash": "5df428866b6ec39a5a747b07b2b80eefdb0b867b0e7c701a8af275187cc8e516",
+      "case_id": "5ac9be9e15b8635c66b82da40aa3bfa861581e00c47dd28fabfd8cf7aded163d",
+      "status": "admitted",
+      "epoch": null
+    }
+  ]
+}

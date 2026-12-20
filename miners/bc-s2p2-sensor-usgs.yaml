@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122030,
+  "slug": "bc-s2p2-sensor-usgs",
+  "protocol": "generic",
+  "name": "USGS Live Seismic Sensor Telemetry Feed",
+  "description": "Real-time earthquake magnitude and depth telemetry from the US Geological Survey GeoJSON feed.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/sensor-usgs",
+      "external_path": "/m/sensor-usgs",
+      "method": "GET",
+      "description": "Real-time earthquake magnitude and depth telemetry from the US Geological Survey GeoJSON feed.",
+      "intents": [
+        "SENSOR_TELEMETRY_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "sensor",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Sensor or device"
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Quantity to read"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "SENSOR_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "value"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "sensor": {
+        "type": "string"
+      },
+      "metric": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "sensor",
+      "metric"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "SENSOR_TELEMETRY_VERIFY_GENERAL": {
+      "endpoint": "/m/sensor-usgs",
+      "input": {
+        "sensor": {
+          "from": "sensor"
+        },
+        "metric": {
+          "from": "metric"
+        }
+      },
+      "output": {
+        "sensor": {
+          "path": "sensor"
+        },
+        "metric": {
+          "path": "metric"
+        },
+        "value": {
+          "path": "value"
+        },
+        "unit": {
+          "path": "unit"
+        },
+        "observed_at": {
+          "path": "observed_at"
+        }
+      }
+    }
+  }
+}

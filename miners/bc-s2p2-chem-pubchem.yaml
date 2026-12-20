@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122025,
+  "slug": "bc-s2p2-chem-pubchem",
+  "protocol": "generic",
+  "name": "NIH PubChem Molecular Property Verifier",
+  "description": "Authoritative chemical compound formula, molecular weight, and IUPAC verification via NIH PubChem REST API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/chem-pubchem",
+      "external_path": "/m/chem-pubchem",
+      "method": "GET",
+      "description": "Authoritative chemical compound formula, molecular weight, and IUPAC verification via NIH PubChem REST API.",
+      "intents": [
+        "RESEARCH_QUERY_GENERAL",
+        "FACT_CHECK_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "RESEARCH_QUERY_GENERAL"
+              ],
+              "description": "The research question"
+            },
+            {
+              "name": "claim",
+              "type": "string",
+              "intents": [
+                "FACT_CHECK_GENERAL"
+              ],
+              "description": "The claim to check"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "RESEARCH_QUERY_GENERAL",
+      "FACT_CHECK_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string"
+      },
+      "claim": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "RESEARCH_QUERY_GENERAL": {
+      "endpoint": "/m/chem-pubchem",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "source_count": {
+          "path": "source_count"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    },
+    "FACT_CHECK_GENERAL": {
+      "endpoint": "/m/chem-pubchem",
+      "input": {
+        "claim": {
+          "from": "claim"
+        }
+      },
+      "output": {
+        "claim": {
+          "path": "claim"
+        },
+        "verdict": {
+          "path": "verdict"
+        },
+        "reasoning": {
+          "path": "reasoning"
+        },
+        "sources": {
+          "path": "sources"
+        }
+      }
+    }
+  }
+}

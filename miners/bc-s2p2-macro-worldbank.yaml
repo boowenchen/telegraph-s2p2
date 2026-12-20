@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122028,
+  "slug": "bc-s2p2-macro-worldbank",
+  "protocol": "generic",
+  "name": "World Bank Macroeconomic Indicator Feed",
+  "description": "Official country unemployment rate (SL.UEM.TOTL.ZS) and macroeconomic series from World Bank Open Data v2 API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/macro-worldbank",
+      "external_path": "/m/macro-worldbank",
+      "method": "GET",
+      "description": "Official country unemployment rate (SL.UEM.TOTL.ZS) and macroeconomic series from World Bank Open Data v2 API.",
+      "intents": [
+        "MACRO_ECONOMIC_INDICATOR_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "indicator",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The indicator: unemployment rate, % of the total labour force (World Bank SL.UEM.TOTL.ZS)"
+            },
+            {
+              "name": "country",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Country"
+            }
+          ],
+          "optional": [
+            {
+              "name": "year",
+              "type": "integer",
+              "intents": [
+                "*"
+              ],
+              "description": "Year; absent for the latest"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "MACRO_ECONOMIC_INDICATOR_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "rate_pct"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "indicator": {
+        "type": "string"
+      },
+      "country": {
+        "type": "string"
+      },
+      "year": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "indicator",
+      "country"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "MACRO_ECONOMIC_INDICATOR_GENERAL": {
+      "endpoint": "/m/macro-worldbank",
+      "input": {
+        "indicator": {
+          "from": "indicator"
+        },
+        "country": {
+          "from": "country"
+        },
+        "year": {
+          "from": "year"
+        }
+      },
+      "output": {
+        "rate_pct": {
+          "path": "rate_pct"
+        }
+      }
+    }
+  }
+}

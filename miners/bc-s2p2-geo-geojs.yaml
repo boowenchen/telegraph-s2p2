@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122032,
+  "slug": "bc-s2p2-geo-geojs",
+  "protocol": "generic",
+  "name": "GeoJS Global IP Geolocation Resolver",
+  "description": "Authoritative IPv4/IPv6 country, city, coordinates, ISP, and ASN lookup via GeoJS public API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/geo-ipwho",
+      "external_path": "/m/geo-ipwho",
+      "method": "GET",
+      "description": "Authoritative IPv4/IPv6 country, city, coordinates, ISP, and ASN lookup via GeoJS public API.",
+      "intents": [
+        "IP_GEOLOCATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "ip",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "IP address"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "IP_GEOLOCATION_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "country"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "ip": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ip"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "IP_GEOLOCATION_GENERAL": {
+      "endpoint": "/m/geo-ipwho",
+      "input": {
+        "ip": {
+          "from": "ip"
+        }
+      },
+      "output": {
+        "ip": {
+          "path": "ip"
+        },
+        "country": {
+          "path": "country"
+        },
+        "city": {
+          "path": "city"
+        },
+        "latitude": {
+          "path": "latitude"
+        },
+        "longitude": {
+          "path": "longitude"
+        },
+        "isp": {
+          "path": "isp"
+        }
+      }
+    }
+  }
+}

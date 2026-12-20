@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122008,
+  "slug": "bc-s2p2-defillama-tvl",
+  "protocol": "generic",
+  "name": "DeFiLlama Protocol & Chain TVL Feed",
+  "description": "Live Total Value Locked (TVL) in USD for DeFi protocols and chains via DeFiLlama public API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/defillama-tvl",
+      "external_path": "/m/defillama-tvl",
+      "method": "GET",
+      "description": "Live Total Value Locked (TVL) in USD for DeFi protocols and chains via DeFiLlama public API.",
+      "intents": [
+        "TVL_LOOKUP_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "protocol",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "DeFi protocol, pool or chain"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "TVL_LOOKUP_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "tvl_usd"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "protocol": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "protocol"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "TVL_LOOKUP_GENERAL": {
+      "endpoint": "/m/defillama-tvl",
+      "input": {
+        "protocol": {
+          "from": "protocol"
+        }
+      },
+      "output": {
+        "protocol_or_chain": {
+          "path": "protocol_or_chain"
+        },
+        "tvl_usd": {
+          "path": "tvl_usd"
+        },
+        "chain_tvl_usd": {
+          "path": "chain_tvl_usd"
+        },
+        "as_of": {
+          "path": "as_of"
+        }
+      }
+    }
+  }
+}

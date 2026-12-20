@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122035,
+  "slug": "bc-s2p2-invoice-reconcile",
+  "protocol": "generic",
+  "name": "Exact Base-10 Invoice-Ledger Reconciler",
+  "description": "Deterministic integer-cent invoice and ledger reconciliation reporting exact match status and discrepancy.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/invoice-reconcile",
+      "external_path": "/m/invoice-reconcile",
+      "method": "GET",
+      "description": "Deterministic integer-cent invoice and ledger reconciliation reporting exact match status and discrepancy.",
+      "intents": [
+        "INVOICE_LEDGER_RECONCILE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "invoice",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Invoice number or reference"
+            },
+            {
+              "name": "ledger",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Ledger or account to reconcile against"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "INVOICE_LEDGER_RECONCILE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "reconciled"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "invoice": {
+        "type": "string"
+      },
+      "ledger": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "invoice",
+      "ledger"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "INVOICE_LEDGER_RECONCILE_GENERAL": {
+      "endpoint": "/m/invoice-reconcile",
+      "input": {
+        "invoice": {
+          "from": "invoice"
+        },
+        "ledger": {
+          "from": "ledger"
+        }
+      },
+      "output": {
+        "reconciled": {
+          "path": "reconciled"
+        },
+        "discrepancy": {
+          "path": "discrepancy"
+        },
+        "explanation": {
+          "path": "explanation"
+        }
+      }
+    }
+  }
+}

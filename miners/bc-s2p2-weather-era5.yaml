@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122007,
+  "slug": "bc-s2p2-weather-era5",
+  "protocol": "generic",
+  "name": "Open-Meteo ERA5 Historical Weather Verifier",
+  "description": "Historical daily temperature and precipitation verification backed by Copernicus ERA5 reanalysis archive.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/weather-era5",
+      "external_path": "/m/weather-era5",
+      "method": "GET",
+      "description": "Historical daily temperature and precipitation verification backed by Copernicus ERA5 reanalysis archive.",
+      "intents": [
+        "WEATHER_FORECAST_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "location",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "City or place name"
+            },
+            {
+              "name": "date",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Past date to verify"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "WEATHER_FORECAST_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "temp_max_c"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "location": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "location",
+      "date"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "WEATHER_FORECAST_VERIFY_GENERAL": {
+      "endpoint": "/m/weather-era5",
+      "input": {
+        "location": {
+          "from": "location"
+        },
+        "date": {
+          "from": "date"
+        }
+      },
+      "output": {
+        "location": {
+          "path": "location"
+        },
+        "date": {
+          "path": "date"
+        },
+        "temp_max_c": {
+          "path": "temp_max_c"
+        },
+        "temp_min_c": {
+          "path": "temp_min_c"
+        },
+        "precipitation_mm": {
+          "path": "precipitation_mm"
+        },
+        "condition": {
+          "path": "condition"
+        }
+      }
+    }
+  }
+}

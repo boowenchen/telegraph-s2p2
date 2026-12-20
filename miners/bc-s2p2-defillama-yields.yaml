@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122009,
+  "slug": "bc-s2p2-defillama-yields",
+  "protocol": "generic",
+  "name": "DeFiLlama Pool Supply APY Feed",
+  "description": "Live DeFi lending and yield pool supply APY reported in basis points via DeFiLlama Yields API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/defillama-yields",
+      "external_path": "/m/defillama-yields",
+      "method": "GET",
+      "description": "Live DeFi lending and yield pool supply APY reported in basis points via DeFiLlama Yields API.",
+      "intents": [
+        "CRYPTO_YIELD_RATE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "project",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Lending protocol, e.g. aave-v3"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Asset of the pool, e.g. USDC"
+            },
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Chain of the pool, e.g. Ethereum"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CRYPTO_YIELD_RATE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "supply_apy"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "project": {
+        "type": "string"
+      },
+      "symbol": {
+        "type": "string"
+      },
+      "chain": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "project",
+      "symbol",
+      "chain"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CRYPTO_YIELD_RATE_GENERAL": {
+      "endpoint": "/m/defillama-yields",
+      "input": {
+        "project": {
+          "from": "project"
+        },
+        "symbol": {
+          "from": "symbol"
+        },
+        "chain": {
+          "from": "chain"
+        }
+      },
+      "output": {
+        "supply_apy": {
+          "path": "supply_apy"
+        }
+      }
+    }
+  }
+}

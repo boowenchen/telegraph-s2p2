@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122015,
+  "slug": "bc-s2p2-btc-blockstream",
+  "protocol": "generic",
+  "name": "Bitcoin Esplora Address Balance Lookup",
+  "description": "Confirmed Bitcoin UTXO wallet balance and transaction count via Blockstream Esplora public API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/btc-blockstream",
+      "external_path": "/m/btc-blockstream",
+      "method": "GET",
+      "description": "Confirmed Bitcoin UTXO wallet balance and transaction count via Blockstream Esplora public API.",
+      "intents": [
+        "WALLET_BALANCE_CHECK_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "address",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Address or ENS name"
+            },
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Chain"
+            }
+          ],
+          "optional": [
+            {
+              "name": "token",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Token symbol or contract address; empty for the chain's native coin"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "WALLET_BALANCE_CHECK_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "balance"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "address": {
+        "type": "string"
+      },
+      "chain": {
+        "type": "string"
+      },
+      "token": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "address",
+      "chain"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "WALLET_BALANCE_CHECK_GENERAL": {
+      "endpoint": "/m/btc-blockstream",
+      "input": {
+        "address": {
+          "from": "address"
+        },
+        "chain": {
+          "from": "chain"
+        },
+        "token": {
+          "from": "token"
+        }
+      },
+      "output": {
+        "address": {
+          "path": "address"
+        },
+        "chain": {
+          "path": "chain"
+        },
+        "balance": {
+          "path": "balance"
+        },
+        "token_symbol": {
+          "path": "token_symbol"
+        },
+        "as_of": {
+          "path": "as_of"
+        }
+      }
+    }
+  }
+}

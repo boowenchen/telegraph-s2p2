@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122003,
+  "slug": "bc-s2p2-crypto-coinbase",
+  "protocol": "generic",
+  "name": "Coinbase Spot Crypto USD Oracle",
+  "description": "Real-time cryptocurrency USD spot pricing fetched directly from Coinbase public exchange-rates API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/crypto-coinbase",
+      "external_path": "/m/crypto-coinbase",
+      "method": "GET",
+      "description": "Real-time cryptocurrency USD spot pricing fetched directly from Coinbase public exchange-rates API.",
+      "intents": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Asset symbol, e.g. BTC"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CRYPTO_PRICE_USD"
+    ],
+    "signal_mapping": {
+      "label_field": "price_usd"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "symbol": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "symbol"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CRYPTO_PRICE_USD": {
+      "endpoint": "/m/crypto-coinbase",
+      "input": {
+        "symbol": {
+          "from": "symbol"
+        }
+      },
+      "output": {
+        "price_usd": {
+          "path": "price_usd"
+        }
+      }
+    }
+  }
+}

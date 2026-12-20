@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122022,
+  "slug": "bc-s2p2-biomed-pubmed",
+  "protocol": "generic",
+  "name": "NCBI PubMed Biomedical Literature Search",
+  "description": "Peer-reviewed biomedical and clinical paper retrieval from NIH NCBI PubMed E-utilities.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/biomed-pubmed",
+      "external_path": "/m/biomed-pubmed",
+      "method": "GET",
+      "description": "Peer-reviewed biomedical and clinical paper retrieval from NIH NCBI PubMed E-utilities.",
+      "intents": [
+        "ACADEMIC_SEARCH_GENERAL",
+        "RESEARCH_QUERY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "ACADEMIC_SEARCH_GENERAL"
+              ],
+              "description": "Topic or question to search scholarly papers for"
+            },
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "RESEARCH_QUERY_GENERAL"
+              ],
+              "description": "The research question"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ACADEMIC_SEARCH_GENERAL",
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "query": {
+        "type": "string"
+      },
+      "question": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "ACADEMIC_SEARCH_GENERAL": {
+      "endpoint": "/m/biomed-pubmed",
+      "input": {
+        "query": {
+          "from": "query"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "paper_titles": {
+          "path": "paper_titles"
+        },
+        "dois": {
+          "path": "dois"
+        },
+        "total_matches": {
+          "path": "total_matches"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    },
+    "RESEARCH_QUERY_GENERAL": {
+      "endpoint": "/m/biomed-pubmed",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "source_count": {
+          "path": "source_count"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    }
+  }
+}

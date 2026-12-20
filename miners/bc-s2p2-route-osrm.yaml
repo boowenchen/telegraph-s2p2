@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122033,
+  "slug": "bc-s2p2-route-osrm",
+  "protocol": "generic",
+  "name": "OpenStreetMap OSRM Driving Route ETA",
+  "description": "Real driving route duration in seconds and distance in kilometers computed via OpenStreetMap OSRM.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/route-osrm",
+      "external_path": "/m/route-osrm",
+      "method": "GET",
+      "description": "Real driving route duration in seconds and distance in kilometers computed via OpenStreetMap OSRM.",
+      "intents": [
+        "ROUTE_ETA_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "origin",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Start point"
+            },
+            {
+              "name": "destination",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "End point"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ROUTE_ETA_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "duration"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "origin": {
+        "type": "string"
+      },
+      "destination": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "origin",
+      "destination"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "ROUTE_ETA_GENERAL": {
+      "endpoint": "/m/route-osrm",
+      "input": {
+        "origin": {
+          "from": "origin"
+        },
+        "destination": {
+          "from": "destination"
+        }
+      },
+      "output": {
+        "duration": {
+          "path": "duration"
+        }
+      }
+    }
+  }
+}

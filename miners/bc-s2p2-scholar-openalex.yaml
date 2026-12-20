@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122020,
+  "slug": "bc-s2p2-scholar-openalex",
+  "protocol": "generic",
+  "name": "OpenAlex & arXiv Scholarly Literature Search",
+  "description": "Citation-ranked academic paper discovery with DOIs and titles via OpenAlex and arXiv public APIs.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/scholar-openalex",
+      "external_path": "/m/scholar-openalex",
+      "method": "GET",
+      "description": "Citation-ranked academic paper discovery with DOIs and titles via OpenAlex and arXiv public APIs.",
+      "intents": [
+        "ACADEMIC_SEARCH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Topic or question to search scholarly papers for"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ACADEMIC_SEARCH_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "query": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "ACADEMIC_SEARCH_GENERAL": {
+      "endpoint": "/m/scholar-openalex",
+      "input": {
+        "query": {
+          "from": "query"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "paper_titles": {
+          "path": "paper_titles"
+        },
+        "dois": {
+          "path": "dois"
+        },
+        "total_matches": {
+          "path": "total_matches"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    }
+  }
+}

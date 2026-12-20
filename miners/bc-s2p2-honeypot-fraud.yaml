@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122011,
+  "slug": "bc-s2p2-honeypot-fraud",
+  "protocol": "generic",
+  "name": "Honeypot.is On-Chain Token Fraud Detector",
+  "description": "Live EVM token buy/sell simulation and honeypot fraud verdict via Honeypot.is v2 API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/honeypot-fraud",
+      "external_path": "/m/honeypot-fraud",
+      "method": "GET",
+      "description": "Live EVM token buy/sell simulation and honeypot fraud verdict via Honeypot.is v2 API.",
+      "intents": [
+        "FRAUD_DETECTION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "subject",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Entity, transaction or action to assess"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "FRAUD_DETECTION_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "subject": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "subject"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "FRAUD_DETECTION_GENERAL": {
+      "endpoint": "/m/honeypot-fraud",
+      "input": {
+        "subject": {
+          "from": "subject"
+        }
+      },
+      "output": {
+        "subject": {
+          "path": "subject"
+        },
+        "verdict": {
+          "path": "verdict"
+        },
+        "risk_score": {
+          "path": "risk_score"
+        },
+        "signals": {
+          "path": "signals"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  }
+}

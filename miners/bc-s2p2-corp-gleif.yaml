@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122026,
+  "slug": "bc-s2p2-corp-gleif",
+  "protocol": "generic",
+  "name": "GLEIF Global LEI Corporate Registry Lookup",
+  "description": "Official Legal Entity Identifier (LEI), legal name, status, and registered address from GLEIF public API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/corp-gleif",
+      "external_path": "/m/corp-gleif",
+      "method": "GET",
+      "description": "Official Legal Entity Identifier (LEI), legal name, status, and registered address from GLEIF public API.",
+      "intents": [
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "company",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Company name or registry identifier"
+            },
+            {
+              "name": "jurisdiction",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Country or jurisdiction of registration"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "legal_name"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "company": {
+        "type": "string"
+      },
+      "jurisdiction": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "company",
+      "jurisdiction"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
+      "endpoint": "/m/corp-gleif",
+      "input": {
+        "company": {
+          "from": "company"
+        },
+        "jurisdiction": {
+          "from": "jurisdiction"
+        }
+      },
+      "output": {
+        "legal_name": {
+          "path": "legal_name"
+        },
+        "registration_id": {
+          "path": "registration_id"
+        },
+        "active": {
+          "path": "active"
+        },
+        "jurisdiction": {
+          "path": "jurisdiction"
+        },
+        "registered_address": {
+          "path": "registered_address"
+        },
+        "incorporated": {
+          "path": "incorporated"
+        }
+      }
+    }
+  }
+}

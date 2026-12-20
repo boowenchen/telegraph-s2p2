@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122016,
+  "slug": "bc-s2p2-evm-balance",
+  "protocol": "generic",
+  "name": "Multi-Chain EVM Balance & Historical State",
+  "description": "Live and historical-block EVM native balance (in ETH and Gwei) via direct JSON-RPC eth_getBalance.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/evm-balance",
+      "external_path": "/m/evm-balance",
+      "method": "GET",
+      "description": "Live and historical-block EVM native balance (in ETH and Gwei) via direct JSON-RPC eth_getBalance.",
+      "intents": [
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "address",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Address or ENS name"
+            }
+          ],
+          "optional": [
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "WALLET_BALANCE_CHECK_GENERAL"
+              ],
+              "description": "Chain"
+            },
+            {
+              "name": "block",
+              "type": "integer",
+              "intents": [
+                "ONCHAIN_METRIC_VERIFY_GENERAL"
+              ],
+              "description": "Block number to read the balance at"
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "intents": [
+                "WALLET_BALANCE_CHECK_GENERAL"
+              ],
+              "description": "Token symbol or contract address; empty for the chain's native coin"
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "intents": [
+                "ONCHAIN_METRIC_VERIFY_GENERAL"
+              ],
+              "description": "What to read for the address at the block: balance (native-coin balance, in Gwei) or tx_count (its nonce)"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "WALLET_BALANCE_CHECK_GENERAL",
+      "ONCHAIN_METRIC_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "balance_gwei"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "address": {
+        "type": "string"
+      },
+      "chain": {
+        "type": "string"
+      },
+      "block": {
+        "type": "integer"
+      },
+      "token": {
+        "type": "string"
+      },
+      "metric": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "address"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "WALLET_BALANCE_CHECK_GENERAL": {
+      "endpoint": "/m/evm-balance",
+      "input": {
+        "address": {
+          "from": "address"
+        },
+        "chain": {
+          "from": "chain"
+        },
+        "token": {
+          "from": "token"
+        }
+      },
+      "output": {
+        "address": {
+          "path": "address"
+        },
+        "chain": {
+          "path": "chain"
+        },
+        "balance": {
+          "path": "balance"
+        },
+        "token_symbol": {
+          "path": "token_symbol"
+        },
+        "as_of": {
+          "path": "as_of"
+        }
+      }
+    },
+    "ONCHAIN_METRIC_VERIFY_GENERAL": {
+      "endpoint": "/m/evm-balance",
+      "input": {
+        "address": {
+          "from": "address"
+        },
+        "block": {
+          "from": "block"
+        },
+        "chain": {
+          "from": "chain"
+        },
+        "metric": {
+          "from": "metric"
+        }
+      },
+      "output": {
+        "balance_gwei": {
+          "path": "balance_gwei"
+        },
+        "address": {
+          "path": "address"
+        },
+        "block": {
+          "path": "block"
+        },
+        "chain": {
+          "path": "chain"
+        },
+        "tx_count": {
+          "path": "tx_count"
+        }
+      }
+    }
+  }
+}

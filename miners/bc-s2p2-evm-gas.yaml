@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122012,
+  "slug": "bc-s2p2-evm-gas",
+  "protocol": "generic",
+  "name": "Multi-Chain EVM Live Gas Price Feed",
+  "description": "Real-time EVM gas price in gwei and ETH transfer fee estimate from live JSON-RPC nodes.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/evm-gas",
+      "external_path": "/m/evm-gas",
+      "method": "GET",
+      "description": "Real-time EVM gas price in gwei and ETH transfer fee estimate from live JSON-RPC nodes.",
+      "intents": [
+        "GAS_PRICE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Blockchain network, e.g. ethereum"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "GAS_PRICE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "gas_price_gwei"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "chain": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "chain"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "GAS_PRICE_GENERAL": {
+      "endpoint": "/m/evm-gas",
+      "input": {
+        "chain": {
+          "from": "chain"
+        }
+      },
+      "output": {
+        "chain": {
+          "path": "chain"
+        },
+        "gas_price_gwei": {
+          "path": "gas_price_gwei"
+        },
+        "transfer_fee_usd": {
+          "path": "transfer_fee_usd"
+        },
+        "as_of": {
+          "path": "as_of"
+        }
+      }
+    }
+  }
+}

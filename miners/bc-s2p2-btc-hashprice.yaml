@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122013,
+  "slug": "bc-s2p2-btc-hashprice",
+  "protocol": "generic",
+  "name": "Bitcoin Block Hashprice Exact Verifier",
+  "description": "Deterministic Bitcoin mining hashprice in satoshis per PH/s per day computed from Mempool.space block difficulty and rewards.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/btc-hashprice",
+      "external_path": "/m/btc-hashprice",
+      "method": "GET",
+      "description": "Deterministic Bitcoin mining hashprice in satoshis per PH/s per day computed from Mempool.space block difficulty and rewards.",
+      "intents": [
+        "MINING_HASHPRICE_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "block_height",
+              "type": "integer",
+              "intents": [
+                "*"
+              ],
+              "description": "Bitcoin block height"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "MINING_HASHPRICE_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "hashprice_sats_per_ph_day"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "block_height": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "block_height"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "MINING_HASHPRICE_VERIFY_GENERAL": {
+      "endpoint": "/m/btc-hashprice",
+      "input": {
+        "block_height": {
+          "from": "block_height"
+        }
+      },
+      "output": {
+        "hashprice_sats_per_ph_day": {
+          "path": "hashprice_sats_per_ph_day"
+        },
+        "block_height": {
+          "path": "block_height"
+        },
+        "hashrate_eh_s": {
+          "path": "hashrate_eh_s"
+        },
+        "hashprice_usd_per_ph_day": {
+          "path": "hashprice_usd_per_ph_day"
+        }
+      }
+    }
+  }
+}

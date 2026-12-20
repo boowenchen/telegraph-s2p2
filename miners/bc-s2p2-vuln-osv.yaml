@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122019,
+  "slug": "bc-s2p2-vuln-osv",
+  "protocol": "generic",
+  "name": "Google OSV.dev Vulnerability Triage",
+  "description": "Open-source vulnerability triage with CVSS v3.1 base scores and advisory links via OSV.dev and NVD.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/vuln-osv",
+      "external_path": "/m/vuln-osv",
+      "method": "GET",
+      "description": "Open-source vulnerability triage with CVSS v3.1 base scores and advisory links via OSV.dev and NVD.",
+      "intents": [
+        "VULNERABILITY_TRIAGE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "cve_id",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "CVE identifier"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "VULNERABILITY_TRIAGE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "cvss_base_score"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "cve_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "cve_id"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "VULNERABILITY_TRIAGE_GENERAL": {
+      "endpoint": "/m/vuln-osv",
+      "input": {
+        "cve_id": {
+          "from": "cve_id"
+        }
+      },
+      "output": {
+        "cvss_base_score": {
+          "path": "cvss_base_score"
+        }
+      }
+    }
+  }
+}
