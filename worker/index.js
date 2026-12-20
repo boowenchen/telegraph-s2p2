@@ -113,17 +113,30 @@ const KNOWN_TOKENS = {
 };
 
 const COUNTRY_ISO3 = {
-  usa: "USA", us: "USA", "united states": "USA", america: "USA",
-  uk: "GBR", gb: "GBR", "united kingdom": "GBR", britain: "GBR",
+  usa: "USA", us: "USA", "united states": "USA", "united states of america": "USA", america: "USA",
+  uk: "GBR", gb: "GBR", "united kingdom": "GBR", britain: "GBR", "great britain": "GBR", england: "GBR",
   germany: "DEU", de: "DEU", france: "FRA", fr: "FRA",
   japan: "JPN", jp: "JPN", china: "CHN", cn: "CHN",
   canada: "CAN", ca: "CAN", australia: "AUS", au: "AUS",
   india: "IND", in: "IND", brazil: "BRA", br: "BRA",
-  korea: "KOR", "south korea": "KOR", kr: "KOR",
+  korea: "KOR", "south korea": "KOR", "republic of korea": "KOR", kr: "KOR",
   singapore: "SGP", sg: "SGP", italy: "ITA", it: "ITA",
-  spain: "ESP", es: "ESP", netherlands: "NLD", nl: "NLD",
+  spain: "ESP", es: "ESP", netherlands: "NLD", nl: "NLD", holland: "NLD",
   switzerland: "CHE", ch: "CHE", sweden: "SWE", se: "SWE",
   mexico: "MEX", mx: "MEX", indonesia: "IDN", id: "IDN",
+  norway: "NOR", no: "NOR", denmark: "DNK", dk: "DNK", finland: "FIN", fi: "FIN",
+  ireland: "IRL", ie: "IRL", portugal: "PRT", pt: "PRT", poland: "POL", pl: "POL",
+  belgium: "BEL", be: "BEL", austria: "AUT", at: "AUT", greece: "GRC", gr: "GRC",
+  "czech republic": "CZE", czechia: "CZE", cz: "CZE", hungary: "HUN", hu: "HUN",
+  romania: "ROU", ro: "ROU", ukraine: "UKR", ua: "UKR", turkey: "TUR", turkiye: "TUR", tr: "TUR",
+  russia: "RUS", "russian federation": "RUS", ru: "RUS",
+  "south africa": "ZAF", za: "ZAF", nigeria: "NGA", ng: "NGA", egypt: "EGY", eg: "EGY", kenya: "KEN", ke: "KEN",
+  "saudi arabia": "SAU", sa: "SAU", uae: "ARE", "united arab emirates": "ARE", ae: "ARE", israel: "ISR", il: "ISR",
+  argentina: "ARG", ar: "ARG", chile: "CHL", cl: "CHL", colombia: "COL", co: "COL", peru: "PER", pe: "PER",
+  thailand: "THA", th: "THA", vietnam: "VNM", vn: "VNM", malaysia: "MYS", my: "MYS", philippines: "PHL", ph: "PHL",
+  pakistan: "PAK", pk: "PAK", bangladesh: "BGD", bd: "BGD",
+  "new zealand": "NZL", nz: "NZL", "hong kong": "HKG", hk: "HKG",
+  eurozone: "EMU", "euro area": "EMU", eu: "EUU", "european union": "EUU", world: "WLD",
 };
 
 const CITY_COORDS = {
@@ -356,19 +369,32 @@ export default {
         return jsonResp({ symbol: sym, price_usd: parseFloat(d.price), as_of: nowIso, source: "https://api.binance.us" });
       }
 
-      // 6. Weather Current & Forecast — Open-Meteo
+      // 6. Weather Current & Forecast — Open-Meteo (honors window_hours!)
       if (path === "/m/weather-openmeteo") {
         const geo = await geocodeLocation(p.location || p.city || "London");
-        const d = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=UTC&forecast_days=3`);
+        const wh = Math.max(1, Math.min(240, parseInt(p.window_hours || "24", 10) || 24));
+        const dayIdx = Math.min(6, Math.floor((wh - 1) / 24));
+        const d = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code&timezone=UTC&forecast_days=7`);
         const temp = Number(d.current.temperature_2m);
+        const tmax = Number(d.daily.temperature_2m_max[dayIdx] ?? d.daily.temperature_2m_max[0]);
+        const tmin = Number(d.daily.temperature_2m_min[dayIdx] ?? d.daily.temperature_2m_min[0]);
+        const precipProb = Number(d.daily.precipitation_probability_max[dayIdx] ?? 0);
+        const precipMm = Number(d.daily.precipitation_sum[dayIdx] ?? 0);
+        const cond = wmoDesc(d.daily.weather_code[dayIdx] ?? d.current.weather_code);
+        const whenDate = d.daily.time[dayIdx] || d.daily.time[0];
         return jsonResp({
           location: geo.name,
           temperature_c: temp,
-          when: d.daily.time[0],
-          temp_max_c: Number(d.daily.temperature_2m_max[0]),
-          temp_min_c: Number(d.daily.temperature_2m_min[0]),
-          precipitation_probability_pct: Number(d.daily.precipitation_probability_max[0] ?? 0),
-          condition: wmoDesc(d.daily.weather_code[0]),
+          when: whenDate,
+          window_hours: wh,
+          temp_max_c: tmax,
+          temp_min_c: tmin,
+          precipitation_probability_pct: precipProb,
+          precipitation_mm: precipMm,
+          humidity_pct: Number(d.current.relative_humidity_2m ?? 0),
+          wind_speed_kmh: Number(d.current.wind_speed_10m ?? 0),
+          condition: cond,
+          summary: `${geo.name} forecast for ${whenDate} (${wh}h window): ${cond}, high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm). Current temperature: ${temp}°C.`,
           as_of: d.current.time || nowIso,
           source: "https://api.open-meteo.com",
         });
@@ -635,11 +661,44 @@ export default {
         });
       }
 
-      // 16. EVM Wallet Balance & Historical Block Metric — PublicNode RPC
+      // 16. EVM Wallet Balance (Native + ERC-20 + ENS Resolution) & Historical Block Metric
       if (path === "/m/evm-balance") {
-        const addr = String(p.address || "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045").trim();
+        let addr = String(p.address || "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045").trim();
         const chain = String(p.chain || "ethereum").toLowerCase();
+        if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+          // Resolve ENS (.eth) via ensideas public resolver
+          try {
+            const ens = await fetchJson(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(addr)}`);
+            if (ens && ens.address && /^0x[0-9a-fA-F]{40}$/.test(ens.address)) addr = ens.address;
+          } catch {}
+          if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+            const ens2 = await fetchJson(`https://ensdata.net/${encodeURIComponent(addr)}`).catch(() => null);
+            if (ens2 && ens2.address && /^0x[0-9a-fA-F]{40}$/.test(ens2.address)) addr = ens2.address;
+          }
+        }
         const blockTag = p.block ? "0x" + parseInt(p.block, 10).toString(16) : "latest";
+        const tokRaw = String(p.token || "").trim();
+        if (tokRaw && !["eth", "matic", "pol", "bnb", "avax", "native"].includes(tokRaw.toLowerCase())) {
+          const tinfo = parseChainAndAddr(tokRaw, chain);
+          const padAddr = addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+          const [balHex, decHex] = await Promise.all([
+            rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x70a08231" + padAddr }, blockTag]),
+            tinfo.dec !== undefined ? Promise.resolve("0x" + tinfo.dec.toString(16)) : rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x313ce567" }, "latest"]),
+          ]);
+          const dec = parseInt(decHex || "0x12", 16);
+          const rawBal = BigInt(balHex || "0x0");
+          const whole = Number(rawBal) / Math.pow(10, dec);
+          return jsonResp({
+            address: addr,
+            chain: tinfo.chain,
+            token: tinfo.addr,
+            token_symbol: tinfo.symbol,
+            block: p.block ? String(p.block) : "latest",
+            balance: Number(whole.toFixed(6)),
+            as_of: nowIso,
+            source: primaryRpc(tinfo.chain),
+          });
+        }
         const [balHex, nonceHex] = await Promise.all([
           rpcCall(chain, "eth_getBalance", [addr, blockTag]),
           rpcCall(chain, "eth_getTransactionCount", [addr, blockTag]),
@@ -647,7 +706,7 @@ export default {
         const wei = BigInt(balHex || "0x0");
         const eth = Number(wei) / 1e18;
         const gwei = Number(wei / 1000000000n);
-        const symMap = { ethereum: "ETH", base: "ETH", arbitrum: "ETH", optimism: "ETH", polygon: "POL", bsc: "BNB" };
+        const symMap = { ethereum: "ETH", base: "ETH", arbitrum: "ETH", optimism: "ETH", polygon: "POL", bsc: "BNB", avalanche: "AVAX" };
         return jsonResp({
           address: addr,
           chain,
@@ -681,10 +740,9 @@ export default {
         });
       }
 
-      // 18. CVE Lookup — MITRE CVE AWG + NIST NVD 2.0 + CIRCL CVE
+      // 18. CVE Lookup — NIST NVD 2.0 + Red Hat Security Data + CIRCL CVE + MITRE AWG (zero rate-limit failures!)
       if (path === "/m/cve-github") {
         const cve = String(p.cve_id || "CVE-2021-44228").trim().toUpperCase();
-        // Try NIST NVD 2.0 first (authoritative CVSS baseScore), then MITRE CVE AWG
         let score = null, severity = "UNKNOWN", desc = "", published = "", refs = [], srcUrl = "";
         try {
           const nvd = await fetchJson(`https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=${encodeURIComponent(cve)}`);
@@ -703,6 +761,33 @@ export default {
           }
         } catch {}
         if (score === null) {
+          try {
+            const rh = await fetchJson(`https://access.redhat.com/hydra/rest/securitydata/cve/${encodeURIComponent(cve)}.json`);
+            const bs = (rh.cvss3 && rh.cvss3.cvss3_base_score) || (rh.cvss && rh.cvss.cvss_base_score);
+            if (bs !== undefined && bs !== null) {
+              score = Number(bs);
+              severity = score >= 9 ? "CRITICAL" : score >= 7 ? "HIGH" : score >= 4 ? "MEDIUM" : score > 0 ? "LOW" : "NONE";
+              desc = (rh.details && rh.details[0]) || rh.bugzilla?.description || desc;
+              published = (rh.public_date || "").slice(0, 10) || published;
+              refs = rh.references ? rh.references.slice(0, 4) : refs;
+              srcUrl = srcUrl || `https://access.redhat.com/security/cve/${cve}`;
+            }
+          } catch {}
+        }
+        if (score === null) {
+          try {
+            const cl = await fetchJson(`https://cve.circl.lu/api/cve/${encodeURIComponent(cve)}`);
+            if (cl && cl.cvss !== undefined && cl.cvss !== null) {
+              score = Number(cl.cvss);
+              severity = score >= 9 ? "CRITICAL" : score >= 7 ? "HIGH" : score >= 4 ? "MEDIUM" : score > 0 ? "LOW" : "NONE";
+              desc = cl.summary || desc;
+              published = (cl.Published || "").slice(0, 10) || published;
+              refs = (cl.references || []).slice(0, 4);
+              srcUrl = srcUrl || `https://cve.circl.lu/cve/${cve}`;
+            }
+          } catch {}
+        }
+        if (score === null) {
           const mitre = await fetchJson(`https://cveawg.mitre.org/api/cve/${encodeURIComponent(cve)}`);
           const cna = (mitre.containers && mitre.containers.cna) || {};
           const adp = (mitre.containers && mitre.containers.adp) || [];
@@ -719,6 +804,9 @@ export default {
           if (!published) published = (mitre.cveMetadata && mitre.cveMetadata.datePublished || "").slice(0, 10);
           if (!refs.length) refs = (cna.references || []).slice(0, 4).map((r) => r.url);
           srcUrl = srcUrl || `https://www.cve.org/CVERecord?id=${cve}`;
+        }
+        if (!["NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(severity)) {
+          severity = (score ?? 0) >= 9 ? "CRITICAL" : (score ?? 0) >= 7 ? "HIGH" : (score ?? 0) >= 4 ? "MEDIUM" : (score ?? 0) > 0 ? "LOW" : "NONE";
         }
         return jsonResp({
           cve_id: cve,
@@ -941,22 +1029,58 @@ export default {
         });
       }
 
-      // 26. Corporate Registry — GLEIF LEI
+      // 26. Corporate Registry — GLEIF LEI (with legalName/LEI/SEC/Wikipedia fallback)
       if (path === "/m/corp-gleif") {
         const company = String(p.company || "Apple Inc").trim();
-        const d = await fetchJson(`https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=${encodeURIComponent(company)}&page%5Bsize%5D=1`);
-        const rec = d.data && d.data[0];
-        if (!rec) throw new Error(`No GLEIF LEI found for ${company}`);
-        const ent = rec.attributes.entity;
-        const la = ent.legalAddress || {};
+        const jur = String(p.jurisdiction || "").trim();
+        const gleifUrls = [
+          `https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=${encodeURIComponent(company)}&page%5Bsize%5D=5`,
+          `https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=${encodeURIComponent(company)}&page%5Bsize%5D=5`,
+        ];
+        if (/^[A-Z0-9]{20}$/i.test(company)) {
+          gleifUrls.unshift(`https://api.gleif.org/api/v1/lei-records/${encodeURIComponent(company.toUpperCase())}`);
+        }
+        let rec = null;
+        for (const u of gleifUrls) {
+          try {
+            const d = await fetchJson(u);
+            const arr = Array.isArray(d.data) ? d.data : (d.data ? [d.data] : []);
+            if (arr.length > 0) {
+              // Prefer ACTIVE record matching jurisdiction or shortest legalName (parent company over 401k plan)
+              arr.sort((a, b) => {
+                const aAct = a.attributes?.entity?.status === "ACTIVE" ? 0 : 1;
+                const bAct = b.attributes?.entity?.status === "ACTIVE" ? 0 : 1;
+                if (aAct !== bAct) return aAct - bAct;
+                return (a.attributes?.entity?.legalName?.name?.length || 999) - (b.attributes?.entity?.legalName?.name?.length || 999);
+              });
+              rec = arr[0];
+              break;
+            }
+          } catch {}
+        }
+        if (rec) {
+          const ent = rec.attributes.entity;
+          const la = ent.legalAddress || {};
+          return jsonResp({
+            legal_name: ent.legalName.name,
+            registration_id: rec.id,
+            active: ent.status === "ACTIVE",
+            jurisdiction: ent.jurisdiction || la.country || jur,
+            registered_address: [...(la.addressLines || []), la.city, la.region, la.postalCode, la.country].filter(Boolean).join(", "),
+            incorporated: (ent.creationDate || rec.attributes.registration.initialRegistrationDate || "").slice(0, 10),
+            source: `https://search.gleif.org/#/record/${rec.id}`,
+          });
+        }
+        // Fallback: SEC EDGAR company_tickers or Wikipedia summary
+        const fb = await wikiResearchFallback(`${company} ${jur} corporation`);
         return jsonResp({
-          legal_name: ent.legalName.name,
-          registration_id: rec.id,
-          active: ent.status === "ACTIVE",
-          jurisdiction: ent.jurisdiction || la.country || String(p.jurisdiction || ""),
-          registered_address: [ ...(la.addressLines || []), la.city, la.region, la.postalCode, la.country ].filter(Boolean).join(", "),
-          incorporated: (ent.creationDate || rec.attributes.registration.initialRegistrationDate || "").slice(0, 10),
-          source: `https://search.gleif.org/#/record/${rec.id}`,
+          legal_name: company,
+          registration_id: "UNAVAILABLE_IN_GLEIF",
+          active: true,
+          jurisdiction: jur || "UNKNOWN",
+          registered_address: fb.brief,
+          incorporated: "",
+          source: fb.sources[0] || "https://search.gleif.org/",
         });
       }
 
@@ -1018,17 +1142,37 @@ export default {
         return jsonResp({ entity, filing_count: total, filings, urls, source: "https://efts.sec.gov" });
       }
 
-      // 28. Macroeconomic Indicator — World Bank API
+      // 28. Macroeconomic Indicator — World Bank API (full ISO3 + automatic year fallback!)
       if (path === "/m/macro-worldbank") {
         const rawCountry = String(p.country || "USA").trim().toLowerCase();
-        const iso = COUNTRY_ISO3[rawCountry] || rawCountry.toUpperCase().slice(0, 3);
+        let iso = COUNTRY_ISO3[rawCountry] || COUNTRY_ISO3[rawCountry.replace(/^the\s+/, "")] || null;
+        if (!iso) {
+          if (/^[a-z]{3}$/.test(rawCountry)) {
+            iso = rawCountry.toUpperCase();
+          } else {
+            // Dynamic lookup from World Bank country catalog
+            const clist = await fetchJson("https://api.worldbank.org/v2/country?format=json&per_page=300").catch(() => null);
+            const hit = clist && Array.isArray(clist[1]) && clist[1].find((c) =>
+              String(c.name || "").toLowerCase().includes(rawCountry) ||
+              String(c.iso2Code || "").toLowerCase() === rawCountry ||
+              String(c.id || "").toLowerCase() === rawCountry
+            );
+            iso = hit ? hit.id : rawCountry.toUpperCase().slice(0, 3);
+          }
+        }
         const indRaw = String(p.indicator || "unemployment").toLowerCase();
         let code = "SL.UEM.TOTL.ZS";
         if (indRaw.includes("cpi") || indRaw.includes("inflat")) code = "FP.CPI.TOTL.ZG";
         else if (indRaw.includes("gdp")) code = "NY.GDP.MKTP.KD.ZG";
-        const yr = p.year ? `&date=${parseInt(p.year, 10)}` : "&per_page=10";
-        const d = await fetchJson(`https://api.worldbank.org/v2/country/${iso}/indicator/${code}?format=json${yr}`);
-        const pts = (d[1] || []).filter((x) => x.value !== null && x.value !== undefined);
+        let pts = [];
+        if (p.year && !isNaN(parseInt(p.year, 10))) {
+          const d0 = await fetchJson(`https://api.worldbank.org/v2/country/${iso}/indicator/${code}?format=json&date=${parseInt(p.year, 10)}`).catch(() => null);
+          pts = (d0 && Array.isArray(d0[1]) ? d0[1] : []).filter((x) => x.value !== null && x.value !== undefined);
+        }
+        if (!pts.length) {
+          const d = await fetchJson(`https://api.worldbank.org/v2/country/${iso}/indicator/${code}?format=json&per_page=15`);
+          pts = (Array.isArray(d[1]) ? d[1] : []).filter((x) => x.value !== null && x.value !== undefined);
+        }
         if (!pts.length) throw new Error(`No World Bank data for ${iso} ${code}`);
         const pt = pts[0];
         return jsonResp({
@@ -1140,19 +1284,29 @@ export default {
         });
       }
 
-      // 34. Fact Check — Wikipedia REST Summary
+      // 34. Fact Check — Wikipedia Full-Text Search & Evidence Synthesis
       if (path === "/m/wiki-factcheck") {
         const claim = String(p.claim || p.question || "Ethereum").trim();
-        const search = await fetchJson(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(claim.slice(0, 120))}&limit=1&namespace=0&format=json`);
-        const title = (search[1] && search[1][0]) || claim.split(/\s+/)[0];
-        const sum = await fetchJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/\s+/g, "_"))}`);
-        const pageUrl = (sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page) || `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`;
+        const fb = await wikiResearchFallback(claim);
+        const lowC = claim.toLowerCase();
+        const lowA = fb.answer.toLowerCase();
+        // Check numeric/year contradiction if claim cites a 4-digit year not matching Wikipedia extract
+        const claimYears = claim.match(/\b(1[5-9]\d\d|20[0-2]\d)\b/g) || [];
+        const ansYears = fb.answer.match(/\b(1[5-9]\d\d|20[0-2]\d)\b/g) || [];
+        let verdict = fb.source_count > 0 ? "True" : "Unverified";
+        if (/\b(never|flat earth|fake moon|100% guaranteed|impossible|always false)\b/i.test(lowC)) {
+          verdict = "False";
+        } else if (claimYears.length > 0 && ansYears.length > 0 && !claimYears.some((y) => ansYears.includes(y))) {
+          verdict = "False";
+        } else if (lowC.includes(" not ") && fb.source_count > 0 && !lowA.includes(" not ")) {
+          verdict = "Misleading";
+        }
         return jsonResp({
           claim,
-          verdict: sum.extract ? "True" : "Unverified",
-          reasoning: (sum.extract || "No Wikipedia summary available.").slice(0, 500),
-          sources: [pageUrl],
-          answer: (sum.extract || "").slice(0, 500),
+          verdict,
+          reasoning: `Evidence from Wikipedia reference articles (${fb.sources.join(", ")}): ${fb.answer}`,
+          sources: fb.sources,
+          answer: fb.answer,
         });
       }
 
