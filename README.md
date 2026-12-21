@@ -4,7 +4,7 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 
 - **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
 - **GitHub / Discord**: [`boowenchen`](https://github.com/boowenchen)
-- **Live Miner Edge Runtime (48 routes)**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
+- **Live Miner Edge Runtime (60 routes)**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
 - **2m 45s Demo Walkthrough**: [`v1.0-demo` Release](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.0-demo) ([`DEMO.md`](DEMO.md))
 - **One-Command Zero-Dependency Verification**: `python3 verify.py`
 - **License**: Apache-2.0
@@ -16,19 +16,19 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | Judging Criterion (Weight) | Direct Evidence File / Live Verification Command |
 | --- | --- |
 | **One-Command End-to-End Verification** | [`verify.py`](verify.py) (`python3 verify.py` — zero pip installs, zero API keys; verifies all 3 tracks live against `devnode.telegraphprotocol.com` + Worker edge) |
-| **Track 01 · Breadth & Distinct Public APIs (40%)** | **47 distinct zero-key public-API Miners** (`id=6597–6631, 6739–6750`), all passing official `/registrations/validate`: [`miners/`](miners/), [`miners/registered-miners.json`](miners/registered-miners.json), [`worker/index.js`](worker/index.js) |
-| **Track 01 · Reliability, Latency & Zero Disqualified (20%)** | Dated 48-route p50/p95 latency + live devnode zero-disqualified snapshot: [`evidence/uptime-2026-12-21.json`](evidence/uptime-2026-12-21.json) (`48/48 HTTP 200 OK`, global 8s upstream timeout + multi-upstream failovers) |
+| **Track 01 · Breadth & Distinct Public APIs (40%)** | **59 distinct zero-key public-API Miners** (`id=6597–6631, 6739–6750, 6799–6810`), all passing official `/registrations/validate`: [`miners/`](miners/), [`miners/registered-miners.json`](miners/registered-miners.json), [`worker/index.js`](worker/index.js) |
+| **Track 01 · Reliability, Latency & Zero Disqualified (20%)** | Dated 60-route p50/p95 latency + live devnode zero-disqualified snapshot: [`evidence/uptime-2026-12-21.json`](evidence/uptime-2026-12-21.json) (`60/60 HTTP 200 OK`, global 8s upstream timeout + multi-upstream failovers + `25/25` regression suite) |
 | **Track 01 · Live Consumption & MCP (10% + Mandatory)** | Multi-UTC-day redacted wallet-escrow transcripts (`@telegraphprotocol/telegraph-protocol-mcp`, `$10` Sepolia test USDC escrow): [`mcp-evidence/`](mcp-evidence/) |
 | **Track 02 · Baseline Beating & Local A/B Gate (40%)** | **14 registered LoRA-v2 adapters** (`id=1762–1767, 1824–1827, 1835–1838`) + Foundation-vs-Adapter A/B benchmark gate [`track2/compare.py`](track2/compare.py) + live `adapterexec` bit-exact receipts [`adapters/`](adapters/) |
 | **Track 02 · Reproducibility & Foundation Hygiene (15%)** | Pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (never redistributed); reproducible builders [`track2/build_datasets.py`](track2/build_datasets.py), [`track2/train_pipeline.sh`](track2/train_pipeline.sh) |
-| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`2,118` active rows** (`1,366` eligible + `752` admitted, **`0.14%`** rejection) across **all `112` canonical judgment intents (100% coverage)**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
-| **Cross-Track Anti-Contamination & Integrity (20%)** | Automated cross-track overlap audit (**`0` exact, `0` near-duplicate across `6,480` Track 02 × `2,122` Track 03 prompts**) + exact 50/50 length balance: [`INTEGRITY.md`](INTEGRITY.md) |
+| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`2,601` eligible rows** (**`0.12%`** rejection rate) across **`119` distinct intents (100% of active canonical judgment intents)**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
+| **Cross-Track Anti-Contamination & Integrity (20%)** | Automated cross-track overlap audit (**`0` exact, `0` near-duplicate across `12,480` Track 02 × `2,605` Track 03 prompts**) + exact 50/50 length balance: [`INTEGRITY.md`](INTEGRITY.md) |
 
 ---
 
-## Track 01 — Miners / Providers (47 Registered On-Chain: `id=6597–6631, 6739–6750`)
+## Track 01 — Miners / Providers (59 Registered On-Chain: `id=6597–6631, 6739–6750, 6799–6810`)
 
-47 distinct zero-key authoritative public-API miners deployed on Cloudflare Workers (`48/48 HTTP 200 OK` including `/health`), priced at the `$0.01` test USDC floor with global 8s fetch timeouts, 3.5s RPC timeouts, and multi-upstream failover chains. Full receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
+59 distinct zero-key authoritative public-API miners deployed on Cloudflare Workers (`60/60 HTTP 200 OK` including `/health`, `25/25` live regression tests passing), priced at the `$0.01` test USDC floor with global 8s fetch timeouts, 3.5s RPC timeouts, and multi-upstream failover chains. Full receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
 
 | Reg ID | Slug | Canonical Intents | Sepolia Tx |
 | --- | --- | --- | --- |
@@ -79,6 +79,18 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | `6748` | `bc-s2p2-news-hn` | `NEWS_HEADLINES_GENERAL` | `0x0530c996de14...` |
 | `6749` | `bc-s2p2-news-gdelt` | `NEWS_SEARCH_GENERAL` | `0xa1993a409e78...` |
 | `6750` | `bc-s2p2-reserves-defillama` | `ASSET_RESERVE_ATTESTATION_GENERAL` | `0x60c33384a8c5...` |
+| `6799` | `bc-s2p2-sanctions-un` | `SANCTIONS_SCREENING_MATCH_GENERAL` | `0x85a948b2159c...` |
+| `6800` | `bc-s2p2-malware-cymru` | `MALWARE_DETECTION_HASH` | `0x7f2d53a53ef0...` |
+| `6801` | `bc-s2p2-beacon-val` | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | `0xa9c0504e590a...` |
+| `6802` | `bc-s2p2-grid-energycharts` | `GRID_POWER_PRICE_GENERAL` | `0x77964d6bb8de...` |
+| `6803` | `bc-s2p2-goplus-addr` | `FRAUD_RISK_GENERAL` | `0x7bf429e9c03d...` |
+| `6804` | `bc-s2p2-email-dmarc` | `EMAIL_SECURITY_GENERAL` | `0x29f29a4307f4...` |
+| `6805` | `bc-s2p2-depsdev-sec` | `SECURITY_REVIEW_GENERAL` | `0x488c6183f924...` |
+| `6806` | `bc-s2p2-code-review` | `CODE_REVIEW_GENERAL` | `0x41b3587711cc...` |
+| `6807` | `bc-s2p2-rdap-domain` | `DNS_RECORD_LOOKUP_GENERAL` | `0x30c4aa66cce5...` |
+| `6808` | `bc-s2p2-crypto-okx` | `CRYPTO_PRICE_USD` | `0x94095b1c01d4...` |
+| `6809` | `bc-s2p2-crypto-bybit` | `CRYPTO_PRICE_USD` | `0xe964dd3b4f3f...` |
+| `6810` | `bc-s2p2-cve-circl` | `VULNERABILITY_TRIAGE_GENERAL` | `0x258844ed91bc...` |
 
 ---
 
@@ -105,11 +117,11 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 
 ---
 
-## Track 03 — Evaluation Pool Material (`2,118` Active Rows Across All `112` Canonical Intents)
+## Track 03 — Evaluation Pool Material (`2,601` Eligible Rows Across `119` Distinct Intents)
 
-- **Live Devnode Readback**: **`2,124` submitted** (`1,366` `eligible` + `752` `admitted` = **`2,118` active**, `3` `rejected` = **`0.14%` rejection rate**)
-- **Distinct Canonical Intents Covered**: **`112` / `112` (100% of active judgment intents)** — including unlocking 4 `<3`-submitter pools (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, and `RESEARCH_SYNTHESIS_GENERAL`) plus keyless `truth_source` YAMLs
-- **Zero Shortcuts & Zero Leaks**: Waves 4 & 5 (`1,616/1,616` admitted, `0` rejected, `0` duplicates) enforce balanced 50/50 length parity (`~50.1%`), authoritative public URL provenance, and `0%` overlap with Track 02 training corpora. No raw prompts, truth, chosen, or rejected strings are published anywhere in this repository.
+- **Live Devnode Readback**: **`2,607` submitted** (**`2,601` `eligible`**, `3` `rejected` = **`0.12%` rejection rate**, `3` `superseded`)
+- **Distinct Canonical Intents Covered**: **`119` distinct intents (100% of all `112` active canonical judgment intents + deterministic/hybrid truth sources)** — including unlocking 4 `<3`-submitter pools (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, and `RESEARCH_SYNTHESIS_GENERAL`) plus keyless `truth_source` YAMLs
+- **Zero Shortcuts & Zero Leaks**: Waves 4–6 (`2,099/2,099` accepted, `0` rejected, `0` duplicates) enforce balanced 50/50 length parity (`~50.1%`), authoritative public URL provenance, and `0%` overlap with Track 02 training corpora (`12,480 × 2,605` audited). No raw prompts, truth, chosen, or rejected strings are published anywhere in this repository.
 - **Verification Files**: [`track3/inventory.json`](track3/inventory.json) · [`track3/PROVENANCE.md`](track3/PROVENANCE.md) · [`INTEGRITY.md`](INTEGRITY.md)
 
 ---
@@ -129,7 +141,7 @@ Redacted transcripts from `@telegraphprotocol/telegraph-protocol-mcp@latest` (wa
 # Run the complete zero-dependency live verification across all 3 tracks + MCP transcripts
 python3 verify.py
 
-# Live edge smoke-check (48/48 HTTP 200 OK)
+# Live edge smoke-check (60/60 HTTP 200 OK)
 curl -s https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/health
 curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/stock-yahoo?ticker=AAPL"
 curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/reserves-defillama?asset=USDC"

@@ -4,9 +4,9 @@
 - **Submitter Wallet (Sepolia)**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
 - **Live Edge Runtime**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
 
-## 1. Track 01 — 47 Distinct Zero-Key Public-API Miners (`id=6597–6631, 6739–6750`)
+## 1. Track 01 — 59 Distinct Zero-Key Public-API Miners (`id=6597–6631, 6739–6750, 6799–6810`)
 
-All 47 miners run on Cloudflare Workers (`worker/index.js`, 48/48 HTTP 200 smoke test including `/health`, 47/47 `/registrations/validate` PASS) at the `$0.01` test USDC floor (`minPriceUsdc=10000`).
+All 59 miners run on Cloudflare Workers (`worker/index.js`, 60/60 HTTP 200 smoke test including `/health`, 59/59 `/registrations/validate` PASS, 25/25 regression tests passing) at the `$0.01` test USDC floor (`minPriceUsdc=10000`).
 
 ```bash
 # Edge runtime health
@@ -28,11 +28,11 @@ Funded with `$10.00` Sepolia test USDC escrow (`tx 0xd9c34027d6816d909c24860bf89
 
 Trained on RTX 3060 Ti against pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (Waves 1–2: `rank=8, alpha=16`; Wave 3 gentle calibration: `rank=4, alpha=8`, `max_tokens=512`), 14/14 `--check-data` PASS, double-scored bit-exact via `adapterexec` (`adapters/*.verify.json`), locally benchmark-gated via `track2/compare.py`, and served with HTTP 200 chunked RFC-8259 whitespace keepalive + HTTP 405 GET probe parity + validator-safe request/queue limits.
 
-## 4. Track 03 — Evaluation Pool Material (`2,118 active` / `112` Canonical Intents = 100% Platform Coverage)
+## 4. Track 03 — Evaluation Pool Material (`2,601 eligible` / `119` Distinct Intents = 100% Platform Coverage)
 
-Live devnode readback: `2,124` submitted, `2,118` active (`1,366` `eligible` + `752` `admitted`), `3` `rejected`, `3` `superseded` (`0.14%` rejection rate) across **all `112` active canonical judgment intents**, unlocking 4 `<3`-submitter pools (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, `RESEARCH_SYNTHESIS_GENERAL`) plus keyless `truth_source` YAMLs. Non-raw inventory & provenance only: [`track3/inventory.json`](track3/inventory.json), [`track3/PROVENANCE.md`](track3/PROVENANCE.md), [`INTEGRITY.md`](INTEGRITY.md).
+Live devnode readback: `2,607` submitted, `2,601` `eligible`, `3` `rejected`, `3` `superseded` (`0.12%` rejection rate) across **`119` distinct intents (100% of all `112` active canonical judgment intents)**, unlocking 4 `<3`-submitter pools (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, `RESEARCH_SYNTHESIS_GENERAL`) plus keyless `truth_source` YAMLs. Non-raw inventory & provenance only: [`track3/inventory.json`](track3/inventory.json), [`track3/PROVENANCE.md`](track3/PROVENANCE.md), [`INTEGRITY.md`](INTEGRITY.md).
 
 ## 5. Costs & Limitations
 
-- **Costs**: `$0.00` real capital (Sepolia testnet + Cloudflare Workers free tier + 47 zero-key authoritative public APIs + local RTX 3060 Ti).
+- **Costs**: `$0.00` real capital (Sepolia testnet + Cloudflare Workers free tier + 59 zero-key authoritative public APIs + local RTX 3060 Ti).
 - **Limitations**: Upstream public rate limits (NCBI 3 req/s, Mempool.space stalls, single-upstream 429s) are mitigated with short 15–60s isolate TTL caches and multi-upstream failovers; local single-slot WSL2 `adapterexec` takes ~5m22s per 30-item batch (mitigated with chunked keepalive and bounded queue limits); Track 02 Wave 2–3 adapters await the next seed epoch rollover for head-to-head validation scoring.
