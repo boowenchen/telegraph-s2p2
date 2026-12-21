@@ -25,8 +25,11 @@ export FOUNDATION_MODEL_HASH="$(sha256sum foundation/foundation.json | awk '{pri
 export FOUNDATION_ENGINE_WASM_PATH="$(pwd)/foundation/foundation_engine.wasm"
 export FOUNDATION_ENGINE_WASM_HASH="$(sha256sum foundation/foundation_engine.wasm | awk '{print $1}')"
 
-# Auto-detect HF local cache dir for MiniCheck foundation model
+# Auto-detect official Telegraph foundation/training-base first (matches node & adapterexec weights!)
 HF_FOUNDATION="${TELEGRAPH_HF_FOUNDATION:-}"
+if [ -z "$HF_FOUNDATION" ] && [ -d "$BASELINE_DIR/foundation/training-base" ]; then
+  HF_FOUNDATION="$BASELINE_DIR/foundation/training-base"
+fi
 if [ -z "$HF_FOUNDATION" ]; then
   HF_FOUNDATION="$(python -c '
 import glob, os

@@ -1,0 +1,27 @@
+{
+  "mode": "pytorch_head_to_head_vs_incumbent",
+  "adapter": "SANCTIONS_SCREENING_MATCH.safetensors",
+  "samples": 32,
+  "lora_layers_merged": 48,
+  "head_loaded": true,
+  "rank": 4,
+  "alpha": 8.0,
+  "foundation_hash_verified": "ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726",
+  "foundation": {
+    "wins": 30,
+    "ties": 0,
+    "accuracy": 0.9375,
+    "avg_margin": 11.1244
+  },
+  "adapter_res": {
+    "wins": 32,
+    "ties": 0,
+    "accuracy": 1.0,
+    "avg_margin": 3.8724
+  },
+  "delta_accuracy": 0.0625,
+  "net_pair_gain": 2,
+  "min_delta_gate": 0.05,
+  "gate_passed": true,
+  "elapsed_sec": 12.2
+}

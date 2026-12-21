@@ -1,0 +1,27 @@
+{
+  "mode": "pytorch_head_to_head_vs_incumbent",
+  "adapter": "FRAUD_RISK.safetensors",
+  "samples": 18,
+  "lora_layers_merged": 48,
+  "head_loaded": true,
+  "rank": 4,
+  "alpha": 8.0,
+  "foundation_hash_verified": "ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726",
+  "foundation": {
+    "wins": 15,
+    "ties": 0,
+    "accuracy": 0.8333,
+    "avg_margin": 12.0914
+  },
+  "adapter_res": {
+    "wins": 18,
+    "ties": 0,
+    "accuracy": 1.0,
+    "avg_margin": 7.5991
+  },
+  "delta_accuracy": 0.1667,
+  "net_pair_gain": 3,
+  "min_delta_gate": 0.05,
+  "gate_passed": true,
+  "elapsed_sec": 6.7
+}

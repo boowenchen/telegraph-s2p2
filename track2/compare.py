@@ -31,9 +31,12 @@ import urllib.request
 
 OFFICIAL_FOUNDATION_HASH = "ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726"
 OFFICIAL_TOKENIZER_HASH = "8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4"
-EXPECTED_LORA_PREFIXES = tuple(
-    f"lora.{layer}.attn.{mod}" for layer in range(24) for mod in ("query", "value")
-)
+SUPPORTED_LORA_TARGETS = {
+    "attn.query": "attention.self.query_proj",
+    "attn.key": "attention.self.key_proj",
+    "attn.value": "attention.self.value_proj",
+    "attn.out": "attention.output.dense",
+}
 
 
 def sha256_file(path: str) -> str:
@@ -87,16 +90,30 @@ def inspect_adapter_header(safetensors_path: str):
         raise ValueError(f"Invalid LoRA metadata in {safetensors_path}: rank={rank}, alpha={alpha}")
 
     tensor_keys = {k for k in hdr.keys() if k != "__metadata__"}
+    # Discover declared LoRA targets from package keys (supports official subset of query/key/value/out)
+    declared_targets = set()
+    for k in tensor_keys:
+        if k.startswith("lora.") and (k.endswith(".A") or k.endswith(".B")):
+            parts = k.split(".", 2)
+            if len(parts) == 3:
+                tname = parts[2].rsplit(".", 1)[0]
+                if tname not in SUPPORTED_LORA_TARGETS:
+                    raise ValueError(f"Unsupported LoRA target in {safetensors_path}: {tname}")
+                declared_targets.add(tname)
+    if not declared_targets:
+        raise ValueError(f"No LoRA tensors found in {safetensors_path}")
+
     expected_keys = {"head.weight", "head.bias"}
-    for pref in EXPECTED_LORA_PREFIXES:
-        expected_keys.add(f"{pref}.A")
-        expected_keys.add(f"{pref}.B")
+    for layer in range(24):
+        for tname in sorted(declared_targets):
+            expected_keys.add(f"lora.{layer}.{tname}.A")
+            expected_keys.add(f"lora.{layer}.{tname}.B")
 
     missing = sorted(expected_keys - tensor_keys)
     extra = sorted(tensor_keys - expected_keys)
     if missing or extra:
         raise ValueError(f"Adapter tensor set mismatch: missing={missing[:6]} extra={extra[:6]}")
-    return meta, rank, alpha
+    return meta, rank, alpha, sorted(declared_targets)
 
 
 def score_pairs_pytorch(model, tokenizer, pairs, device, max_len=512, batch_size=8, raw_logit=True):
@@ -147,37 +164,34 @@ def apply_telegraph_lora_safetensors(model, safetensors_path: str):
     import torch
     from safetensors.torch import load_file
 
-    _, rank, alpha = inspect_adapter_header(safetensors_path)
+    _, rank, alpha, targets = inspect_adapter_header(safetensors_path)
     sd = load_file(safetensors_path)
     scale = alpha / rank
     param_map = dict(model.named_parameters())
-    proj_aliases = {
-        "attn.query": "attention.self.query_proj",
-        "attn.value": "attention.self.value_proj",
-    }
 
     merged = 0
-    for pref in EXPECTED_LORA_PREFIXES:
-        A = sd[f"{pref}.A"].float()
-        B = sd[f"{pref}.B"].float()
-        if A.shape[1] != rank or B.shape[0] != rank:
-            raise ValueError(f"Rank mismatch on {pref}: A={tuple(A.shape)} B={tuple(B.shape)} vs rank={rank}")
-        parts = pref.split(".", 2)
-        layer_idx = int(parts[1])
-        hf_sub = proj_aliases[parts[2]]
-        base_key = f"deberta.encoder.layer.{layer_idx}.{hf_sub}.weight"
-        if base_key not in param_map:
-            raise KeyError(f"Target DeBERTa parameter not found: {base_key}")
-        w = param_map[base_key]
-        delta = ((A @ B) * scale).T
-        if delta.shape != w.shape:
-            raise ValueError(f"Shape mismatch merging {pref} into {base_key}: delta={tuple(delta.shape)} vs w={tuple(w.shape)}")
-        with torch.no_grad():
-            w.add_(delta.to(w.device, dtype=w.dtype))
-        merged += 1
+    for layer_idx in range(24):
+        for tname in targets:
+            pref = f"lora.{layer_idx}.{tname}"
+            A = sd[f"{pref}.A"].float()
+            B = sd[f"{pref}.B"].float()
+            if A.shape[1] != rank or B.shape[0] != rank:
+                raise ValueError(f"Rank mismatch on {pref}: A={tuple(A.shape)} B={tuple(B.shape)} vs rank={rank}")
+            hf_sub = SUPPORTED_LORA_TARGETS[tname]
+            base_key = f"deberta.encoder.layer.{layer_idx}.{hf_sub}.weight"
+            if base_key not in param_map:
+                raise KeyError(f"Target DeBERTa parameter not found: {base_key}")
+            w = param_map[base_key]
+            delta = ((A @ B) * scale).T
+            if delta.shape != w.shape:
+                raise ValueError(f"Shape mismatch merging {pref} into {base_key}: delta={tuple(delta.shape)} vs w={tuple(w.shape)}")
+            with torch.no_grad():
+                w.add_(delta.to(w.device, dtype=w.dtype))
+            merged += 1
 
-    if merged != 48:
-        raise RuntimeError(f"Expected exactly 48 merged LoRA projections, got {merged}")
+    expected_merged = 24 * len(targets)
+    if merged != expected_merged:
+        raise RuntimeError(f"Expected {expected_merged} merged LoRA projections, got {merged}")
 
     if "head.weight" not in sd or "head.bias" not in sd:
         raise KeyError("Missing required classifier head.weight or head.bias in adapter package")
@@ -321,7 +335,7 @@ def main():
     ap.add_argument("--engine-wasm", default="", help="Path to foundation_engine.wasm (required with --adapterexec)")
     args = ap.parse_args()
 
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer, PreTrainedTokenizerFast
     import torch
 
     pairs = [json.loads(line) for line in open(args.eval_jsonl, encoding="utf-8") if line.strip()][: args.max_samples]
@@ -329,11 +343,31 @@ def main():
         raise ValueError(f"No evaluation pairs found in {args.eval_jsonl}")
 
     t0 = time.time()
-    tok = AutoTokenizer.from_pretrained(args.foundation)
+    # Load pinned official foundation tokenizer.json directly (matches Telegraph node & train_adapter.py)
+    tok = None
+    for cand in (
+        os.path.join(args.foundation, "tokenizer.json"),
+        os.path.join(os.path.dirname(os.path.abspath(args.foundation)), "tokenizer.json"),
+    ):
+        if os.path.isfile(cand):
+            got_tok_hash = sha256_file(cand)
+            if got_tok_hash != OFFICIAL_TOKENIZER_HASH:
+                raise ValueError(f"Tokenizer SHA-256 mismatch at {cand}: {got_tok_hash} != {OFFICIAL_TOKENIZER_HASH}")
+            tok = PreTrainedTokenizerFast(
+                tokenizer_file=cand,
+                unk_token="[UNK]",
+                sep_token="[SEP]",
+                pad_token="[PAD]",
+                cls_token="[CLS]",
+                mask_token="[MASK]",
+            )
+            break
+    if tok is None:
+        tok = AutoTokenizer.from_pretrained(args.foundation)
 
     # Always inspect candidate safetensors header upfront (fail-closed)
-    _, rank, alpha = inspect_adapter_header(args.adapter)
-    merged = 48
+    _, rank, alpha, targets = inspect_adapter_header(args.adapter)
+    merged = 24 * len(targets)
     head_loaded = True
 
     if args.adapterexec:
@@ -351,12 +385,25 @@ def main():
             del base_model
         a_scores = score_via_adapterexec(args.adapterexec, args.adapter, args.foundation_json, args.engine_wasm, tok, pairs)
     else:
-        mode = "pytorch_mapped_single_sequence"
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        model = AutoModelForSequenceClassification.from_pretrained(args.foundation).to(device)
-        f_scores = score_pairs_pytorch(model, tok, pairs, device)
-        merged, rank, alpha, head_loaded = apply_telegraph_lora_safetensors(model, args.adapter)
-        a_scores = score_pairs_pytorch(model, tok, pairs, device)
+        if args.baseline_adapter:
+            mode = "pytorch_head_to_head_vs_incumbent"
+            base_m = AutoModelForSequenceClassification.from_pretrained(args.foundation).to(device)
+            apply_telegraph_lora_safetensors(base_m, args.baseline_adapter)
+            f_scores = score_pairs_pytorch(base_m, tok, pairs, device)
+            del base_m
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            cand_m = AutoModelForSequenceClassification.from_pretrained(args.foundation).to(device)
+            merged, rank, alpha, head_loaded = apply_telegraph_lora_safetensors(cand_m, args.adapter)
+            a_scores = score_pairs_pytorch(cand_m, tok, pairs, device)
+            del cand_m
+        else:
+            mode = "pytorch_mapped_single_sequence"
+            model = AutoModelForSequenceClassification.from_pretrained(args.foundation).to(device)
+            f_scores = score_pairs_pytorch(model, tok, pairs, device)
+            merged, rank, alpha, head_loaded = apply_telegraph_lora_safetensors(model, args.adapter)
+            a_scores = score_pairs_pytorch(model, tok, pairs, device)
 
     fw, ft, n, f_acc, f_m = summarize(f_scores)
     aw, at, _, a_acc, a_m = summarize(a_scores)
