@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122257,
+  "slug": "bc-s2p2-crypto-okx",
+  "protocol": "generic",
+  "name": "OKX & Gemini Live Spot Crypto USD Oracle",
+  "description": "Real-time cryptocurrency USD spot pricing from OKX public spot ticker adjusted by USDT/USD with Gemini USD failover.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/crypto-okx",
+      "external_path": "/m/crypto-okx",
+      "method": "GET",
+      "description": "Real-time cryptocurrency USD spot pricing from OKX public spot ticker adjusted by USDT/USD with Gemini USD failover.",
+      "intents": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Asset symbol, e.g. BTC"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CRYPTO_PRICE_USD"
+    ],
+    "signal_mapping": {
+      "label_field": "price_usd"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "symbol": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "symbol"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CRYPTO_PRICE_USD": {
+      "endpoint": "/m/crypto-okx",
+      "input": {
+        "symbol": {
+          "from": "symbol"
+        }
+      },
+      "output": {
+        "price_usd": {
+          "path": "price_usd"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122254,
+  "slug": "bc-s2p2-depsdev-sec",
+  "protocol": "generic",
+  "name": "Google deps.dev & OSV.dev Security Review Miner",
+  "description": "Package advisory triage via OSV.dev and Google Open Source Insights (deps.dev), live web security header audit, and CWE static security scanning.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/depsdev-sec",
+      "external_path": "/m/depsdev-sec",
+      "method": "GET",
+      "description": "Package advisory triage via OSV.dev and Google Open Source Insights (deps.dev), live web security header audit, and CWE static security scanning.",
+      "intents": [
+        "SECURITY_REVIEW_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "target",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Code, package, contract or site to review"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "SECURITY_REVIEW_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "target": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "target"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "SECURITY_REVIEW_GENERAL": {
+      "endpoint": "/m/depsdev-sec",
+      "input": {
+        "target": {
+          "from": "target"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "vulnerability_count": {
+          "path": "vulnerability_count"
+        },
+        "issues": {
+          "path": "issues"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

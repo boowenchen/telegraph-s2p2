@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122252,
+  "slug": "bc-s2p2-goplus-addr",
+  "protocol": "generic",
+  "name": "GoPlus Address Security & Fraud Risk Scorer",
+  "description": "On-chain EVM address security intelligence via GoPlus API combined with threat DNS and payment fraud risk scoring.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/goplus-addr",
+      "external_path": "/m/goplus-addr",
+      "method": "GET",
+      "description": "On-chain EVM address security intelligence via GoPlus API combined with threat DNS and payment fraud risk scoring.",
+      "intents": [
+        "FRAUD_RISK_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "subject",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Entity, payment or account to assess"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "FRAUD_RISK_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "risk_level"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "subject": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "subject"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "FRAUD_RISK_GENERAL": {
+      "endpoint": "/m/goplus-addr",
+      "input": {
+        "subject": {
+          "from": "subject"
+        }
+      },
+      "output": {
+        "risk_level": {
+          "path": "risk_level"
+        },
+        "risk_score": {
+          "path": "risk_score"
+        },
+        "signals": {
+          "path": "signals"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

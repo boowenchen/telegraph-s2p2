@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122256,
+  "slug": "bc-s2p2-rdap-domain",
+  "protocol": "generic",
+  "name": "Cloudflare DoH & ICANN RDAP Domain Record Verifier",
+  "description": "Independent DNS record presence lookup via Cloudflare DNS-over-HTTPS enriched with ICANN RDAP registration status.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/rdap-domain",
+      "external_path": "/m/rdap-domain",
+      "method": "GET",
+      "description": "Independent DNS record presence lookup via Cloudflare DNS-over-HTTPS enriched with ICANN RDAP registration status.",
+      "intents": [
+        "DNS_RECORD_LOOKUP_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "name",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Domain name"
+            },
+            {
+              "name": "record_type",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "DNS record type"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "DNS_RECORD_LOOKUP_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "has_record"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "record_type": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "record_type"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "DNS_RECORD_LOOKUP_GENERAL": {
+      "endpoint": "/m/rdap-domain",
+      "input": {
+        "name": {
+          "from": "name"
+        },
+        "record_type": {
+          "from": "record_type"
+        }
+      },
+      "output": {
+        "has_record": {
+          "path": "has_record"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

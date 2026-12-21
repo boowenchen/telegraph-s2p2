@@ -528,5 +528,137 @@
     ],
     "sha256": "0x531a05fd777947aac0cf66b856ec99d8148f5f154d6458d53a3af67907988f78",
     "file": "miners/bc-s2p2-reserves-defillama.yaml"
+  },
+  {
+    "id": 2026122248,
+    "slug": "bc-s2p2-sanctions-un",
+    "route": "/m/sanctions-un",
+    "name": "UN Security Council Consolidated Sanctions Screener",
+    "intents": [
+      "SANCTIONS_SCREENING_MATCH_GENERAL"
+    ],
+    "sha256": "0xf04a92c176019c03af8f9e4437e8eb0f3fa37f3eeb4f711b7cd9e835fd0be021",
+    "file": "miners/bc-s2p2-sanctions-un.yaml"
+  },
+  {
+    "id": 2026122249,
+    "slug": "bc-s2p2-malware-cymru",
+    "route": "/m/malware-cymru",
+    "name": "CIRCL Hashlookup & Team Cymru Malware Detector",
+    "intents": [
+      "MALWARE_DETECTION_HASH"
+    ],
+    "sha256": "0x43252f9f7e1cb6057c57377cfbf54a9f9d7ae788353a677bafbac3e100da8391",
+    "file": "miners/bc-s2p2-malware-cymru.yaml"
+  },
+  {
+    "id": 2026122250,
+    "slug": "bc-s2p2-beacon-val",
+    "route": "/m/beacon-val",
+    "name": "Ethereum Beacon-Chain Validator Effective Balance Verifier",
+    "intents": [
+      "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+    ],
+    "sha256": "0xa1ec0f0304ba4984c5f8f3040e2b7ebf34a8de015380abae30c14658dec7805e",
+    "file": "miners/bc-s2p2-beacon-val.yaml"
+  },
+  {
+    "id": 2026122251,
+    "slug": "bc-s2p2-grid-energycharts",
+    "route": "/m/grid-energycharts",
+    "name": "CAISO OASIS & Energy-Charts Wholesale Grid LMP Feed",
+    "intents": [
+      "GRID_POWER_PRICE_GENERAL"
+    ],
+    "sha256": "0x475b35ae198916b952f4962f4fb6ff84a32619cf207726f4ba4b32f93483cbfd",
+    "file": "miners/bc-s2p2-grid-energycharts.yaml"
+  },
+  {
+    "id": 2026122252,
+    "slug": "bc-s2p2-goplus-addr",
+    "route": "/m/goplus-addr",
+    "name": "GoPlus Address Security & Fraud Risk Scorer",
+    "intents": [
+      "FRAUD_RISK_GENERAL"
+    ],
+    "sha256": "0x6740035aa09dc59ddc01a589b0c2e95d5388f6fec1de476d0265fa8c6a693f5d",
+    "file": "miners/bc-s2p2-goplus-addr.yaml"
+  },
+  {
+    "id": 2026122253,
+    "slug": "bc-s2p2-email-dmarc",
+    "route": "/m/email-dmarc",
+    "name": "Dedicated Email DNS, SPF & DMARC Security Auditor",
+    "intents": [
+      "EMAIL_SECURITY_GENERAL"
+    ],
+    "sha256": "0x8c7d835678a2575f39bb27b111199b44377522485a963adf45307d76bada6dce",
+    "file": "miners/bc-s2p2-email-dmarc.yaml"
+  },
+  {
+    "id": 2026122254,
+    "slug": "bc-s2p2-depsdev-sec",
+    "route": "/m/depsdev-sec",
+    "name": "Google deps.dev & OSV.dev Security Review Miner",
+    "intents": [
+      "SECURITY_REVIEW_GENERAL"
+    ],
+    "sha256": "0xcc4e193ea8c2c974a7a9ea7998832098c34e20d5d77bcc51f665b26585acf637",
+    "file": "miners/bc-s2p2-depsdev-sec.yaml"
+  },
+  {
+    "id": 2026122255,
+    "slug": "bc-s2p2-code-review",
+    "route": "/m/code-review",
+    "name": "Deterministic Multi-Language Static Code Reviewer",
+    "intents": [
+      "CODE_REVIEW_GENERAL"
+    ],
+    "sha256": "0x2d72df0ab764956f1009b82622ece342adc8f67b8fe06bc154b40a66f0c2ca5c",
+    "file": "miners/bc-s2p2-code-review.yaml"
+  },
+  {
+    "id": 2026122256,
+    "slug": "bc-s2p2-rdap-domain",
+    "route": "/m/rdap-domain",
+    "name": "Cloudflare DoH & ICANN RDAP Domain Record Verifier",
+    "intents": [
+      "DNS_RECORD_LOOKUP_GENERAL"
+    ],
+    "sha256": "0xc05c96b89cc4798a94c26f1a86ed213e6539f74afe68ede25e2aa3ca30d5b609",
+    "file": "miners/bc-s2p2-rdap-domain.yaml"
+  },
+  {
+    "id": 2026122257,
+    "slug": "bc-s2p2-crypto-okx",
+    "route": "/m/crypto-okx",
+    "name": "OKX & Gemini Live Spot Crypto USD Oracle",
+    "intents": [
+      "CRYPTO_PRICE_USD"
+    ],
+    "sha256": "0xadd69eb11a000a3232edabc83b9ac5d06f70c36bb5674e02924961beb34f4a13",
+    "file": "miners/bc-s2p2-crypto-okx.yaml"
+  },
+  {
+    "id": 2026122258,
+    "slug": "bc-s2p2-crypto-bybit",
+    "route": "/m/crypto-bybit",
+    "name": "Bitstamp & Bybit Direct Spot Crypto USD Oracle",
+    "intents": [
+      "CRYPTO_PRICE_USD"
+    ],
+    "sha256": "0xd3d5feaf3304fe39dfe674ea0020132ab70d643b65bfd726c44297a2d22a0657",
+    "file": "miners/bc-s2p2-crypto-bybit.yaml"
+  },
+  {
+    "id": 2026122259,
+    "slug": "bc-s2p2-cve-circl",
+    "route": "/m/cve-circl",
+    "name": "CIRCL, Red Hat & NVD Multi-Source CVE CVSS Triage",
+    "intents": [
+      "VULNERABILITY_TRIAGE_GENERAL"
+    ],
+    "sha256": "0x9d3b54783c266de46986b81151e942b1df3c179202cfdabc1749e64291e9df72",
+    "file": "miners/bc-s2p2-cve-circl.yaml"
   }
 ]

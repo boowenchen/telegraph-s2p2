@@ -6,7 +6,7 @@ Run with standard Python 3 (zero pip installs, zero API keys, zero private keys)
     python3 verify.py
 
 Fail-closed verification against Cloudflare Workers edge runtime, local artifacts, and devnode.telegraphprotocol.com:
-  1. Track 01 Miners: /health (routes >= 47) + sample live routes + devnode on-chain identity/status/YAML hash match
+  1. Track 01 Miners: /health (routes >= 59) + sample live routes + devnode on-chain identity/status/YAML hash match
   2. Track 02 Adapters: full pure-Python Ethereum Keccak-256 recomputation of every local `.safetensors` file
      matched against BOTH manifest and live devnode `wasm_hash`, plus registration/status breakdown
   3. Track 03 Eval Pool: live devnode admitted/eligible count & distinct canonical intents
@@ -140,8 +140,8 @@ def verify_track1():
         st, health = get_json(f"{WORKER}/health", timeout=15)
         routes_n = int(health.get("routes") or 0)
         print(f"  Worker /health: HTTP {st} -> status={health.get('status')} routes={routes_n}")
-        if st != 200 or health.get("status") != "ok" or routes_n < 47:
-            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=47)")
+        if st != 200 or health.get("status") != "ok" or routes_n < 59:
+            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=59)")
     except Exception as e:
         print(f"  Worker /health: UNREACHABLE ({e})")
         failures.append(f"Worker /health unreachable: {e}")
@@ -152,6 +152,8 @@ def verify_track1():
         "/m/btc-hashprice?block_height=870000",
         "/m/stock-yahoo?ticker=AAPL",
         "/m/reserves-defillama?asset=WBTC",
+        "/m/beacon-val?validator_index=0",
+        "/m/malware-cymru?indicator=275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
     ]
 
     def probe_ep(p):

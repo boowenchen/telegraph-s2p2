@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122250,
+  "slug": "bc-s2p2-beacon-val",
+  "protocol": "generic",
+  "name": "Ethereum Beacon-Chain Validator Effective Balance Verifier",
+  "description": "Live Ethereum Consensus Layer beacon-chain validator effective balance in gwei, status, and slashing verification.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/beacon-val",
+      "external_path": "/m/beacon-val",
+      "method": "GET",
+      "description": "Live Ethereum Consensus Layer beacon-chain validator effective balance in gwei, status, and slashing verification.",
+      "intents": [
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "validator_index",
+              "type": "integer",
+              "intents": [
+                "*"
+              ],
+              "description": "Ethereum beacon-chain validator index"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "effective_balance"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "validator_index": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "validator_index"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "VALIDATOR_PERFORMANCE_VERIFY_GENERAL": {
+      "endpoint": "/m/beacon-val",
+      "input": {
+        "validator_index": {
+          "from": "validator_index"
+        }
+      },
+      "output": {
+        "effective_balance": {
+          "path": "effective_balance"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

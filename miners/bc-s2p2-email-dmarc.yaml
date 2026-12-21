@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122253,
+  "slug": "bc-s2p2-email-dmarc",
+  "protocol": "generic",
+  "name": "Dedicated Email DNS, SPF & DMARC Security Auditor",
+  "description": "Authoritative DNS-over-HTTPS email security record lookup returning strict NOERROR status plus SPF and DMARC policy inspection.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/email-dmarc",
+      "external_path": "/m/email-dmarc",
+      "method": "GET",
+      "description": "Authoritative DNS-over-HTTPS email security record lookup returning strict NOERROR status plus SPF and DMARC policy inspection.",
+      "intents": [
+        "EMAIL_SECURITY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "domain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Email domain"
+            },
+            {
+              "name": "record_type",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "DNS record type to look up, e.g. MX or TXT"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "EMAIL_SECURITY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "lookup_ok"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "domain": {
+        "type": "string"
+      },
+      "record_type": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "domain",
+      "record_type"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "EMAIL_SECURITY_GENERAL": {
+      "endpoint": "/m/email-dmarc",
+      "input": {
+        "domain": {
+          "from": "domain"
+        },
+        "record_type": {
+          "from": "record_type"
+        }
+      },
+      "output": {
+        "lookup_ok": {
+          "path": "lookup_ok"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

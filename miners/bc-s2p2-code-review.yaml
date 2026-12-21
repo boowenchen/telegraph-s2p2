@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122255,
+  "slug": "bc-s2p2-code-review",
+  "protocol": "generic",
+  "name": "Deterministic Multi-Language Static Code Reviewer",
+  "description": "Automated security and correctness code review for snippets and public GitHub files with severity-ordered CWE/SWC findings.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/code-review",
+      "external_path": "/m/code-review",
+      "method": "GET",
+      "description": "Automated security and correctness code review for snippets and public GitHub files with severity-ordered CWE/SWC findings.",
+      "intents": [
+        "CODE_REVIEW_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "code",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The code to review, or a link to the change"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CODE_REVIEW_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "code": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "code"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CODE_REVIEW_GENERAL": {
+      "endpoint": "/m/code-review",
+      "input": {
+        "code": {
+          "from": "code"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "findings": {
+          "path": "findings"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

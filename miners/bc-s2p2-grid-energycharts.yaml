@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122251,
+  "slug": "bc-s2p2-grid-energycharts",
+  "protocol": "generic",
+  "name": "CAISO OASIS & Energy-Charts Wholesale Grid LMP Feed",
+  "description": "Live wholesale electricity locational marginal prices (USD/MWh) from official CAISO OASIS DAM and Fraunhofer ISE Energy-Charts.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/grid-energycharts",
+      "external_path": "/m/grid-energycharts",
+      "method": "GET",
+      "description": "Live wholesale electricity locational marginal prices (USD/MWh) from official CAISO OASIS DAM and Fraunhofer ISE Energy-Charts.",
+      "intents": [
+        "GRID_POWER_PRICE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "node_or_zone",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Pricing node or bidding zone"
+            },
+            {
+              "name": "interval_start",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Start of the settlement interval"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "GRID_POWER_PRICE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "lmp_usd_per_mwh"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "node_or_zone": {
+        "type": "string"
+      },
+      "interval_start": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "node_or_zone",
+      "interval_start"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "GRID_POWER_PRICE_GENERAL": {
+      "endpoint": "/m/grid-energycharts",
+      "input": {
+        "node_or_zone": {
+          "from": "node_or_zone"
+        },
+        "interval_start": {
+          "from": "interval_start"
+        }
+      },
+      "output": {
+        "lmp_usd_per_mwh": {
+          "path": "lmp_usd_per_mwh"
+        },
+        "node_or_zone": {
+          "path": "node_or_zone"
+        },
+        "market": {
+          "path": "market"
+        },
+        "interval_start": {
+          "path": "interval_start"
+        },
+        "currency": {
+          "path": "currency"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

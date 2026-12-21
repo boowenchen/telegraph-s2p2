@@ -1,6 +1,6 @@
 # Anti-Contamination & Data Integrity Audit (`boowenchen`)
 
-> **Audited at**: `2026-12-21T18:49:39Z`  
+> **Audited at**: `2026-12-21T19:44:31Z`  
 > **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`  
 > **Scope**: Cross-track isolation between Track 02 LoRA-v2 training corpora (`track2-data/`) and Track 03 Evaluation Pool submissions (`private-evalpool/`), plus public-repo hygiene audit.
 
@@ -13,7 +13,7 @@ Telegraph Protocol Season II Part 2 explicitly penalizes self-dealing or eval-po
 | Metric | Measured Value | Gate | Status |
 | --- | --- | --- | --- |
 | Track 02 training/val prompts audited | `12,480` across `19` files | Full corpus | PASS |
-| Track 03 local eval-pool prompts audited (Waves 1–4) | `2,122` across `128` files | Full corpus | PASS |
+| Track 03 local eval-pool prompts audited (Waves 1–4) | `2,605` across `155` files | Full corpus | PASS |
 | **Exact normalized prompt matches** | **`0`** (`0.000%`) | `== 0` | **PASS** |
 | **Near-duplicate matches (`Jaccard >= 0.70`)** | **`0`** (`0.000%`) | `== 0` | **PASS** |
 | **Maximum cross-track token Jaccard similarity** | **`0.4000`** | `< 0.70` | **PASS** |
@@ -25,7 +25,7 @@ Telegraph Protocol Season II Part 2 explicitly penalizes self-dealing or eval-po
 | Quality Dimension | Measured Value | Details |
 | --- | --- | --- |
 | Wave 4 length balance (`len(chosen) > len(rejected)`) | **`432/864` (`50.0%`)** | Exact 50/50 split (`9/18` per intent across all 48 Wave 4 intents) eliminating verbosity shortcuts |
-| Full corpus (Waves 1–4) preference pairs audited | `2,122` (`chosen>rejected`: `1259`, `rejected>chosen`: `841`, equal: `22`) | Every pair carries non-empty `truth` + authoritative public `http(s)` `provenance.source_url` |
+| Full corpus (Waves 1–4) preference pairs audited | `2,605` (`chosen>rejected`: `1501`, `rejected>chosen`: `1070`, equal: `34`) | Every pair carries non-empty `truth` + authoritative public `http(s)` `provenance.source_url` |
 | Forbidden `source_kind` (`llm`, `synthetic`, `generated`, `model`) | **`0`** | Enforced offline in `evalpool_uploader.py` prior to signing |
 | Raw eval-pool prompts/answers published in public repo | **`0`** | Only non-raw `row_hash` / `intent_id` / `status` metadata exists in `track3/inventory.json` |
 

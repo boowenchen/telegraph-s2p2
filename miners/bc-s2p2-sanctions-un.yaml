@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122248,
+  "slug": "bc-s2p2-sanctions-un",
+  "protocol": "generic",
+  "name": "UN Security Council Consolidated Sanctions Screener",
+  "description": "Live sanctions entity and individual screening against the official UN Security Council Consolidated XML list.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/sanctions-un",
+      "external_path": "/m/sanctions-un",
+      "method": "GET",
+      "description": "Live sanctions entity and individual screening against the official UN Security Council Consolidated XML list.",
+      "intents": [
+        "SANCTIONS_SCREENING_MATCH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "name",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Person or entity name"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "SANCTIONS_SCREENING_MATCH_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "matched"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "SANCTIONS_SCREENING_MATCH_GENERAL": {
+      "endpoint": "/m/sanctions-un",
+      "input": {
+        "name": {
+          "from": "name"
+        }
+      },
+      "output": {
+        "name": {
+          "path": "name"
+        },
+        "matched": {
+          "path": "matched"
+        },
+        "matches": {
+          "path": "matches"
+        },
+        "lists": {
+          "path": "lists"
+        },
+        "match_score": {
+          "path": "match_score"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}
