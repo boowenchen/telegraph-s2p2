@@ -78,8 +78,20 @@
         "gas_price_gwei": {
           "path": "gas_price_gwei"
         },
+        "base_fee_gwei": {
+          "path": "base_fee_gwei"
+        },
+        "priority_fee_gwei": {
+          "path": "priority_fee_gwei"
+        },
+        "unit": {
+          "path": "unit"
+        },
         "transfer_fee_usd": {
           "path": "transfer_fee_usd"
+        },
+        "summary": {
+          "path": "summary"
         },
         "as_of": {
           "path": "as_of"

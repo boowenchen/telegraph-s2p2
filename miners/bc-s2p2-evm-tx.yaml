@@ -90,6 +90,9 @@
         "tx_hash": {
           "path": "tx_hash"
         },
+        "chain": {
+          "path": "chain"
+        },
         "status": {
           "path": "status"
         },
@@ -104,6 +107,15 @@
         },
         "value_eth": {
           "path": "value_eth"
+        },
+        "gas_used": {
+          "path": "gas_used"
+        },
+        "fee_eth": {
+          "path": "fee_eth"
+        },
+        "summary": {
+          "path": "summary"
         }
       }
     }

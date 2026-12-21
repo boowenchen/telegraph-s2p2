@@ -781,27 +781,121 @@ export default {
         });
       }
 
-      // 14. EVM Transaction Lookup — PublicNode RPC
+      // 14. Multi-Chain Transaction Lookup (EVM auto-scan + Bitcoin Mempool/Blockstream + Solana RPC)
       if (path === "/m/evm-tx") {
-        const txHash = String(p.tx_hash || "").trim();
-        const chain = String(p.chain || "ethereum").toLowerCase();
-        const [tx, rcpt] = await Promise.all([
-          rpcCall(chain, "eth_getTransactionByHash", [txHash]),
-          rpcCall(chain, "eth_getTransactionReceipt", [txHash]),
-        ]);
-        if (!tx) return jsonResp({ tx_hash: txHash, status: "not_found", from: "", to: "", block_number: 0, value_eth: 0 });
+        let txHash = String(p.tx_hash || p.hash || "").trim();
+        const rawChain = String(p.chain || "").toLowerCase().trim();
+        // Extract clean hash if embedded in sentence
+        const m0x = txHash.match(/0x[0-9a-fA-F]{64}/);
+        const m64 = !m0x && txHash.match(/\b[0-9a-fA-F]{64}\b/);
+        if (m0x) txHash = m0x[0];
+        else if (m64) txHash = m64[0];
+
+        // Case A: Bitcoin tx (64 hex chars without 0x, or chain mentions btc/bitcoin)
+        if ((/^[0-9a-fA-F]{64}$/.test(txHash) && !txHash.startsWith("0x")) || rawChain.includes("btc") || rawChain.includes("bitcoin")) {
+          const h = txHash.replace(/^0x/, "");
+          let btx = null, bsrc = "";
+          for (const base of ["https://mempool.space/api", "https://blockstream.info/api"]) {
+            try {
+              btx = await fetchJson(`${base}/tx/${encodeURIComponent(h)}`, { timeoutMs: 4500 });
+              bsrc = base.includes("mempool") ? `https://mempool.space/tx/${h}` : `https://blockstream.info/tx/${h}`;
+              break;
+            } catch {}
+          }
+          if (btx) {
+            const outSats = (btx.vout || []).reduce((a, v) => a + (v.value || 0), 0);
+            const feeBtc = Number(((btx.fee || 0) / 1e8).toFixed(8));
+            const valBtc = Number((outSats / 1e8).toFixed(8));
+            const st = btx.status && btx.status.confirmed ? "confirmed" : "pending";
+            const blk = (btx.status && btx.status.block_height) || 0;
+            const frm = (btx.vin && btx.vin[0] && btx.vin[0].prevout && btx.vin[0].prevout.scriptpubkey_address) || "coinbase";
+            const toAddr = (btx.vout && btx.vout[0] && btx.vout[0].scriptpubkey_address) || "";
+            return jsonResp({
+              tx_hash: h, chain: "bitcoin", status: st, from: frm, to: toAddr,
+              block_number: blk, value_eth: valBtc, fee_eth: feeBtc, gas_used: btx.weight || btx.size || 0,
+              summary: `Bitcoin tx ${h.slice(0, 12)}... is ${st}${blk ? ` in block ${blk}` : ""}: total output ${valBtc} BTC, fee ${feeBtc} BTC (${frm} -> ${toAddr}).`,
+              source: bsrc,
+            });
+          }
+        }
+
+        // Case B: Solana tx (base58 80-90 chars or chain mentions sol)
+        if (rawChain.includes("sol") || (/^[1-9A-HJ-NP-Za-km-z]{70,96}$/.test(txHash) && !txHash.startsWith("0x"))) {
+          try {
+            const sr = await fetchJson("https://api.mainnet-beta.solana.com", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: [txHash, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }] }),
+              timeoutMs: 5000,
+            });
+            const res = sr.result;
+            if (res) {
+              const meta = res.meta || {};
+              const st = meta.err ? "reverted" : "confirmed";
+              const feeSol = Number(((meta.fee || 0) / 1e9).toFixed(9));
+              const keys = (res.transaction && res.transaction.message && res.transaction.message.accountKeys) || [];
+              const frm = keys[0] ? (keys[0].pubkey || keys[0]) : "";
+              const toAddr = keys[1] ? (keys[1].pubkey || keys[1]) : "";
+              const pre = (meta.preBalances && meta.preBalances[0]) || 0;
+              const post = (meta.postBalances && meta.postBalances[0]) || 0;
+              const valSol = Number((Math.max(0, pre - post - (meta.fee || 0)) / 1e9).toFixed(8));
+              return jsonResp({
+                tx_hash: txHash, chain: "solana", status: st, from: frm, to: toAddr,
+                block_number: res.slot || 0, value_eth: valSol, fee_eth: feeSol, gas_used: meta.computeUnitsConsumed || 0,
+                summary: `Solana tx ${txHash.slice(0, 12)}... is ${st} at slot ${res.slot || 0}: ${valSol} SOL, fee ${feeSol} SOL.`,
+                source: "https://api.mainnet-beta.solana.com",
+              });
+            }
+          } catch {}
+        }
+
+        // Case C: EVM tx (primary chain first, then auto-scan L2/alt-EVM chains if not found!)
+        const primary = rawChain.includes("arb") ? "arbitrum"
+          : rawChain.includes("opt") || rawChain === "op" ? "optimism"
+          : rawChain.includes("base") ? "base"
+          : rawChain.includes("poly") || rawChain.includes("matic") ? "polygon"
+          : rawChain.includes("bsc") || rawChain.includes("bnb") ? "bsc"
+          : rawChain.includes("avax") || rawChain.includes("aval") ? "avalanche"
+          : rawChain.includes("sep") ? "sepolia" : "ethereum";
+        const order = [primary, ...["ethereum", "base", "arbitrum", "optimism", "polygon", "bsc", "sepolia"].filter((c) => c !== primary)];
+        let tx = null, rcpt = null, foundChain = primary;
+        for (const ch of order) {
+          try {
+            const t = await rpcCall(ch, "eth_getTransactionByHash", [txHash]);
+            if (t) {
+              tx = t;
+              foundChain = ch;
+              rcpt = await rpcCall(ch, "eth_getTransactionReceipt", [txHash]).catch(() => null);
+              break;
+            }
+          } catch {}
+        }
+        if (!tx) {
+          return jsonResp({
+            tx_hash: txHash, chain: primary, status: "not_found", from: "", to: "", block_number: 0, value_eth: 0, gas_used: 0, fee_eth: 0,
+            summary: `Transaction ${txHash} was not found on ${primary} or scanned EVM networks.`,
+          });
+        }
         const status = !rcpt ? "pending" : rcpt.status === "0x1" ? "confirmed" : "reverted";
         const valEth = Number(BigInt(tx.value || "0x0")) / 1e18;
+        const gasUsed = rcpt ? parseInt(rcpt.gasUsed, 16) : 0;
+        const effPrice = rcpt && rcpt.effectiveGasPrice ? BigInt(rcpt.effectiveGasPrice) : BigInt(tx.gasPrice || "0x0");
+        const feeEth = Number(BigInt(gasUsed) * effPrice) / 1e18;
+        const blkNum = rcpt ? parseInt(rcpt.blockNumber, 16) : 0;
+        // Count ERC-20 Transfer logs (topic0 = 0xddf252ad...)
+        const transfers = ((rcpt && rcpt.logs) || []).filter((lg) => lg.topics && lg.topics[0] && lg.topics[0].toLowerCase() === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef").length;
         return jsonResp({
           tx_hash: txHash,
-          chain,
+          chain: foundChain,
           status,
           from: tx.from,
           to: tx.to || "",
-          block_number: rcpt ? parseInt(rcpt.blockNumber, 16) : 0,
+          block_number: blkNum,
           value_eth: Number(valEth.toFixed(8)),
-          gas_used: rcpt ? parseInt(rcpt.gasUsed, 16) : 0,
-          source: primaryRpc(chain),
+          gas_used: gasUsed,
+          fee_eth: Number(feeEth.toFixed(8)),
+          erc20_transfer_logs: transfers,
+          summary: `On ${foundChain}, tx ${txHash.slice(0, 12)}... is ${status} in block ${blkNum}: from ${tx.from} to ${tx.to || "contract creation"}, value ${valEth.toFixed(6)} native, gasUsed=${gasUsed}, fee=${feeEth.toFixed(6)} (${transfers} ERC-20 transfer logs).`,
+          source: primaryRpc(foundChain),
         });
       }
 
