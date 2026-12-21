@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122145,
+  "slug": "bc-s2p2-news-hn",
+  "protocol": "generic",
+  "name": "Hacker News Algolia & GDELT Live Headlines",
+  "description": "Real-time technology and global news headlines via Hacker News Algolia API with GDELT 2.0 failover.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/news-hn",
+      "external_path": "/m/news-hn",
+      "method": "GET",
+      "description": "Real-time technology and global news headlines via Hacker News Algolia API with GDELT 2.0 failover.",
+      "intents": [
+        "NEWS_HEADLINES_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "topic",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Topic or region"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "NEWS_HEADLINES_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "top_headline"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "topic": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "topic"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "NEWS_HEADLINES_GENERAL": {
+      "endpoint": "/m/news-hn",
+      "input": {
+        "topic": {
+          "from": "topic"
+        }
+      },
+      "output": {
+        "topic": {
+          "path": "topic"
+        },
+        "headlines": {
+          "path": "headlines"
+        },
+        "urls": {
+          "path": "urls"
+        },
+        "window": {
+          "path": "window"
+        },
+        "top_headline": {
+          "path": "top_headline"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

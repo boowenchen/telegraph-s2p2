@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122141,
+  "slug": "bc-s2p2-gecko-dex",
+  "protocol": "generic",
+  "name": "DexScreener & GeckoTerminal DEX Liquidity Depth",
+  "description": "Live multi-chain decentralized exchange pool liquidity in USD and 24h volume via DexScreener and GeckoTerminal.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/gecko-dex",
+      "external_path": "/m/gecko-dex",
+      "method": "GET",
+      "description": "Live multi-chain decentralized exchange pool liquidity in USD and 24h volume via DexScreener and GeckoTerminal.",
+      "intents": [
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "pool",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "DEX pool address or name"
+            },
+            {
+              "name": "chain",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Chain of the pool"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "liquidity_usd"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "pool": {
+        "type": "string"
+      },
+      "chain": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "pool",
+      "chain"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
+      "endpoint": "/m/gecko-dex",
+      "input": {
+        "pool": {
+          "from": "pool"
+        },
+        "chain": {
+          "from": "chain"
+        }
+      },
+      "output": {
+        "liquidity_usd": {
+          "path": "liquidity_usd"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122136,
+  "slug": "bc-s2p2-stock-yahoo",
+  "protocol": "generic",
+  "name": "Yahoo Finance & Stooq US Equity Price Oracle",
+  "description": "Real-time US equity share pricing from Yahoo Finance v8 chart API with Stooq CSV failover.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/stock-yahoo",
+      "external_path": "/m/stock-yahoo",
+      "method": "GET",
+      "description": "Real-time US equity share pricing from Yahoo Finance v8 chart API with Stooq CSV failover.",
+      "intents": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "ticker",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Stock ticker, e.g. AAPL"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "STOCK_PRICE_US_EQUITY"
+    ],
+    "signal_mapping": {
+      "label_field": "price_usd"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "ticker": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticker"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "STOCK_PRICE_US_EQUITY": {
+      "endpoint": "/m/stock-yahoo",
+      "input": {
+        "ticker": {
+          "from": "ticker"
+        }
+      },
+      "output": {
+        "price_usd": {
+          "path": "price_usd"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122138,
+  "slug": "bc-s2p2-vies-vat",
+  "protocol": "generic",
+  "name": "EU VIES VAT & GLEIF Vendor Verifier",
+  "description": "Official European Commission VIES VAT registration verification with GLEIF corporate entity failover.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/vies-vat",
+      "external_path": "/m/vies-vat",
+      "method": "GET",
+      "description": "Official European Commission VIES VAT registration verification with GLEIF corporate entity failover.",
+      "intents": [
+        "VENDOR_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "vendor",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Vendor or company"
+            },
+            {
+              "name": "vat_number",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "VAT or tax identifier"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "VENDOR_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "valid"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "vendor": {
+        "type": "string"
+      },
+      "vat_number": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "vendor",
+      "vat_number"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "VENDOR_VERIFY_GENERAL": {
+      "endpoint": "/m/vies-vat",
+      "input": {
+        "vendor": {
+          "from": "vendor"
+        },
+        "vat_number": {
+          "from": "vat_number"
+        }
+      },
+      "output": {
+        "vendor": {
+          "path": "vendor"
+        },
+        "vat_number": {
+          "path": "vat_number"
+        },
+        "valid": {
+          "path": "valid"
+        },
+        "registered_name": {
+          "path": "registered_name"
+        },
+        "registered_address": {
+          "path": "registered_address"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

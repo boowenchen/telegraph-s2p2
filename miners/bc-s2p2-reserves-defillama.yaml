@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122147,
+  "slug": "bc-s2p2-reserves-defillama",
+  "protocol": "generic",
+  "name": "DeFiLlama Stablecoin Reserve Attestation Feed",
+  "description": "Live stablecoin and tokenized asset circulating reserve tracking via DeFiLlama Stablecoins API and on-chain RPC.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/reserves-defillama",
+      "external_path": "/m/reserves-defillama",
+      "method": "GET",
+      "description": "Live stablecoin and tokenized asset circulating reserve tracking via DeFiLlama Stablecoins API and on-chain RPC.",
+      "intents": [
+        "ASSET_RESERVE_ATTESTATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "asset",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The tokenized asset: its symbol or contract address"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ASSET_RESERVE_ATTESTATION_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "attested_reserve"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "asset": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "asset"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "ASSET_RESERVE_ATTESTATION_GENERAL": {
+      "endpoint": "/m/reserves-defillama",
+      "input": {
+        "asset": {
+          "from": "asset"
+        }
+      },
+      "output": {
+        "attested_reserve": {
+          "path": "attested_reserve"
+        },
+        "asset": {
+          "path": "asset"
+        },
+        "block": {
+          "path": "block"
+        },
+        "source": {
+          "path": "source"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  }
+}

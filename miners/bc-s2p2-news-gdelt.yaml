@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122146,
+  "slug": "bc-s2p2-news-gdelt",
+  "protocol": "generic",
+  "name": "GDELT 2.0 Global News Search Miner",
+  "description": "Worldwide dated news coverage search and source aggregation via GDELT 2.0 Doc API with Algolia failover.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/news-gdelt",
+      "external_path": "/m/news-gdelt",
+      "method": "GET",
+      "description": "Worldwide dated news coverage search and source aggregation via GDELT 2.0 Doc API with Algolia failover.",
+      "intents": [
+        "NEWS_SEARCH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Topic, entity or event"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "NEWS_SEARCH_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "query": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "NEWS_SEARCH_GENERAL": {
+      "endpoint": "/m/news-gdelt",
+      "input": {
+        "query": {
+          "from": "query"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "result_count": {
+          "path": "result_count"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "brief"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122143,
+  "slug": "bc-s2p2-threat-feodo",
+  "protocol": "generic",
+  "name": "abuse.ch Threat Intelligence Indicator Verifier",
+  "description": "Live IPv4 and domain threat indicator reputation check via abuse.ch URLhaus Host API and Cloudflare Security DNS.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/threat-feodo",
+      "external_path": "/m/threat-feodo",
+      "method": "GET",
+      "description": "Live IPv4 and domain threat indicator reputation check via abuse.ch URLhaus Host API and Cloudflare Security DNS.",
+      "intents": [
+        "THREAT_INTELLIGENCE_INDICATOR"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "indicator",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "IP address, domain, hash, CVE or actor"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "THREAT_INTELLIGENCE_INDICATOR"
+    ],
+    "signal_mapping": {
+      "label_field": "malicious"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "indicator": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "indicator"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "THREAT_INTELLIGENCE_INDICATOR": {
+      "endpoint": "/m/threat-feodo",
+      "input": {
+        "indicator": {
+          "from": "indicator"
+        }
+      },
+      "output": {
+        "malicious": {
+          "path": "malicious"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122144,
+  "slug": "bc-s2p2-who-health",
+  "protocol": "generic",
+  "name": "WHO Global Health Observatory Research Miner",
+  "description": "Authoritative public health indicators and research synthesis via WHO GHO OData API and Wikipedia reference.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/who-health",
+      "external_path": "/m/who-health",
+      "method": "GET",
+      "description": "Authoritative public health indicators and research synthesis via WHO GHO OData API and Wikipedia reference.",
+      "intents": [
+        "RESEARCH_QUERY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The research question"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "question"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "RESEARCH_QUERY_GENERAL": {
+      "endpoint": "/m/who-health",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "source_count": {
+          "path": "source_count"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "brief"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

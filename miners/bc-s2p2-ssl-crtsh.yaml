@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122137,
+  "slug": "bc-s2p2-ssl-crtsh",
+  "protocol": "generic",
+  "name": "TLS Handshake & crt.sh Certificate Verifier",
+  "description": "Live HTTPS TLS validity and Certificate Transparency issuer/expiry verification via crt.sh.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/ssl-crtsh",
+      "external_path": "/m/ssl-crtsh",
+      "method": "GET",
+      "description": "Live HTTPS TLS validity and Certificate Transparency issuer/expiry verification via crt.sh.",
+      "intents": [
+        "SSL_VERIFICATION_CERT"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "host",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Hostname"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "SSL_VERIFICATION_CERT"
+    ],
+    "signal_mapping": {
+      "label_field": "certificate_valid"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "host": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "host"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "SSL_VERIFICATION_CERT": {
+      "endpoint": "/m/ssl-crtsh",
+      "input": {
+        "host": {
+          "from": "host"
+        }
+      },
+      "output": {
+        "certificate_valid": {
+          "path": "certificate_valid"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

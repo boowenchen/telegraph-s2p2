@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122142,
+  "slug": "bc-s2p2-urlhaus-phish",
+  "protocol": "generic",
+  "name": "abuse.ch URLhaus & Cloudflare Security URL Scanner",
+  "description": "Real-time malicious and phishing URL safety verdict combining abuse.ch URLhaus and Cloudflare 1.1.1.2 Security DNS.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/urlhaus-phish",
+      "external_path": "/m/urlhaus-phish",
+      "method": "GET",
+      "description": "Real-time malicious and phishing URL safety verdict combining abuse.ch URLhaus and Cloudflare 1.1.1.2 Security DNS.",
+      "intents": [
+        "URL_SCAN_VERDICT"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "url",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The URL"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "URL_SCAN_VERDICT"
+    ],
+    "signal_mapping": {
+      "label_field": "safe"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "URL_SCAN_VERDICT": {
+      "endpoint": "/m/urlhaus-phish",
+      "input": {
+        "url": {
+          "from": "url"
+        }
+      },
+      "output": {
+        "safe": {
+          "path": "safe"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

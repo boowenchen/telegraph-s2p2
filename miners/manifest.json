@@ -135,7 +135,7 @@
     "intents": [
       "GAS_PRICE_GENERAL"
     ],
-    "sha256": "0xc1bf140e69eb9fd6b1228fb58321f88d8e1f78e1dbceb662902986c3d83553e7",
+    "sha256": "0x2170cd4f8f5538dc207751863bcae12839be4ad2f934d69ae90e1316ca2e5f8c",
     "file": "miners/bc-s2p2-evm-gas.yaml"
   },
   {
@@ -157,7 +157,7 @@
     "intents": [
       "ONCHAIN_TX_LOOKUP_GENERAL"
     ],
-    "sha256": "0x2d492a50dcf67a431edca3c66b844847e7ca3b29885e6adf1347d767dc73fa47",
+    "sha256": "0x82d44cc603225b94ed65da07a97e714bf9561a91eeda82c3ccaffab26bd33778",
     "file": "miners/bc-s2p2-evm-tx.yaml"
   },
   {
@@ -338,7 +338,7 @@
     "intents": [
       "SENSOR_TELEMETRY_VERIFY_GENERAL"
     ],
-    "sha256": "0xc6da336df303da4a97c45528ebb70178a6446748d0b55e4142257b990a67e95d",
+    "sha256": "0xfbddae21546469af3a0d6913e2467fd60ebf2c369fd81bbc758d48787f5b6423",
     "file": "miners/bc-s2p2-sensor-usgs.yaml"
   },
   {
@@ -396,5 +396,137 @@
     ],
     "sha256": "0xae5ea618bf3bd3ce0b16b62035fff9af275a1c5e6e3e3ad594543ed12c1f798f",
     "file": "miners/bc-s2p2-invoice-reconcile.yaml"
+  },
+  {
+    "id": 2026122136,
+    "slug": "bc-s2p2-stock-yahoo",
+    "route": "/m/stock-yahoo",
+    "name": "Yahoo Finance & Stooq US Equity Price Oracle",
+    "intents": [
+      "STOCK_PRICE_US_EQUITY"
+    ],
+    "sha256": "0xf67790173e07de84f1116c731f5ad36e54ff64a620741b8698cd7dbb953e5cc1",
+    "file": "miners/bc-s2p2-stock-yahoo.yaml"
+  },
+  {
+    "id": 2026122137,
+    "slug": "bc-s2p2-ssl-crtsh",
+    "route": "/m/ssl-crtsh",
+    "name": "TLS Handshake & crt.sh Certificate Verifier",
+    "intents": [
+      "SSL_VERIFICATION_CERT"
+    ],
+    "sha256": "0x428479d18aea14bcf32805bd3887f5787595634cb5fe7bf41dceaa3719a89a69",
+    "file": "miners/bc-s2p2-ssl-crtsh.yaml"
+  },
+  {
+    "id": 2026122138,
+    "slug": "bc-s2p2-vies-vat",
+    "route": "/m/vies-vat",
+    "name": "EU VIES VAT & GLEIF Vendor Verifier",
+    "intents": [
+      "VENDOR_VERIFY_GENERAL"
+    ],
+    "sha256": "0xc4da796c9f4492f7c4e151525e5188322908942438b92c1b61fb85dd99ce9aad",
+    "file": "miners/bc-s2p2-vies-vat.yaml"
+  },
+  {
+    "id": 2026122139,
+    "slug": "bc-s2p2-fedreg-rules",
+    "route": "/m/fedreg-rules",
+    "name": "U.S. Federal Register Regulatory Monitor",
+    "intents": [
+      "REGULATORY_FILING_MONITOR_GENERAL"
+    ],
+    "sha256": "0xb086b38cec133be9b6d783dfa19c74097b22f5b89d5d9bf62a57b80377b2f453",
+    "file": "miners/bc-s2p2-fedreg-rules.yaml"
+  },
+  {
+    "id": 2026122140,
+    "slug": "bc-s2p2-arxiv-preprints",
+    "route": "/m/arxiv-preprints",
+    "name": "arXiv Official Preprint Academic Search",
+    "intents": [
+      "ACADEMIC_SEARCH_GENERAL"
+    ],
+    "sha256": "0xe39f814d4fc5dd66bbe44adc84928f59d00a6966445da820521e3363eb9d6d6f",
+    "file": "miners/bc-s2p2-arxiv-preprints.yaml"
+  },
+  {
+    "id": 2026122141,
+    "slug": "bc-s2p2-gecko-dex",
+    "route": "/m/gecko-dex",
+    "name": "DexScreener & GeckoTerminal DEX Liquidity Depth",
+    "intents": [
+      "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+    ],
+    "sha256": "0x5d85f1e67888573421d317b2a087ce703c5b5a66e0511474335984baffec650d",
+    "file": "miners/bc-s2p2-gecko-dex.yaml"
+  },
+  {
+    "id": 2026122142,
+    "slug": "bc-s2p2-urlhaus-phish",
+    "route": "/m/urlhaus-phish",
+    "name": "abuse.ch URLhaus & Cloudflare Security URL Scanner",
+    "intents": [
+      "URL_SCAN_VERDICT"
+    ],
+    "sha256": "0x5ac0c410681066572a92b0d93b4a838ed9e36b6cb841a7680b8952971abe2eb7",
+    "file": "miners/bc-s2p2-urlhaus-phish.yaml"
+  },
+  {
+    "id": 2026122143,
+    "slug": "bc-s2p2-threat-feodo",
+    "route": "/m/threat-feodo",
+    "name": "abuse.ch Threat Intelligence Indicator Verifier",
+    "intents": [
+      "THREAT_INTELLIGENCE_INDICATOR"
+    ],
+    "sha256": "0x26e8f8a0cd7f40258777a683b3691e1ca322f093321c076e5a25ec504f4b51ba",
+    "file": "miners/bc-s2p2-threat-feodo.yaml"
+  },
+  {
+    "id": 2026122144,
+    "slug": "bc-s2p2-who-health",
+    "route": "/m/who-health",
+    "name": "WHO Global Health Observatory Research Miner",
+    "intents": [
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "sha256": "0xd3473a98a3527b5d9c34a60eba813b0fccc1184b65e6e79dcc91e6d5983fedf9",
+    "file": "miners/bc-s2p2-who-health.yaml"
+  },
+  {
+    "id": 2026122145,
+    "slug": "bc-s2p2-news-hn",
+    "route": "/m/news-hn",
+    "name": "Hacker News Algolia & GDELT Live Headlines",
+    "intents": [
+      "NEWS_HEADLINES_GENERAL"
+    ],
+    "sha256": "0x25049ee0fa92ed536b2049e097702c1efe12eb0919de0d8bc1607273be1c2eea",
+    "file": "miners/bc-s2p2-news-hn.yaml"
+  },
+  {
+    "id": 2026122146,
+    "slug": "bc-s2p2-news-gdelt",
+    "route": "/m/news-gdelt",
+    "name": "GDELT 2.0 Global News Search Miner",
+    "intents": [
+      "NEWS_SEARCH_GENERAL"
+    ],
+    "sha256": "0x68e81af63b1338fb5bc5b78e6e067e332eaa57bee9f2721a749063714517b8b8",
+    "file": "miners/bc-s2p2-news-gdelt.yaml"
+  },
+  {
+    "id": 2026122147,
+    "slug": "bc-s2p2-reserves-defillama",
+    "route": "/m/reserves-defillama",
+    "name": "DeFiLlama Stablecoin Reserve Attestation Feed",
+    "intents": [
+      "ASSET_RESERVE_ATTESTATION_GENERAL"
+    ],
+    "sha256": "0x531a05fd777947aac0cf66b856ec99d8148f5f154d6458d53a3af67907988f78",
+    "file": "miners/bc-s2p2-reserves-defillama.yaml"
   }
 ]
