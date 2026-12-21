@@ -54,9 +54,9 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 
 ---
 
-## Track 02 — Evaluator Adapters (10 Registered On-Chain: `id=1762–1767, 1824–1827`)
+## Track 02 — Evaluator Adapters (14 Registered On-Chain: `id=1762–1767, 1824–1827, 1835–1838`)
 
-10 LoRA-v2 adapters (`rank=8, alpha=16, max_tokens=512`, pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`), trained on RTX 3060 Ti with symmetric shortcut-free `--check-data`-passing datasets (`81.3%–100.0%` held-out validation accuracy), bit-exact verified via live `adapterexec`, served behind chunked RFC-8259 keepalive HTTPS, and registered on Ethereum Sepolia (`registerWasm`). Full receipts: [`adapters/registered-adapters.json`](adapters/registered-adapters.json).
+14 LoRA-v2 adapters (pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), trained on RTX 3060 Ti with symmetric shortcut-free `--check-data`-passing datasets (Wave 1–2 `rank=8, alpha=16`; Wave 3 gentle-calibration `rank=4, alpha=8, lr=2e-5, epochs=1` targeting 4 zero-champion families), bit-exact verified via live `adapterexec`, served behind chunked RFC-8259 keepalive HTTPS, and registered on Ethereum Sepolia (`registerWasm`). Full receipts: [`adapters/registered-adapters.json`](adapters/registered-adapters.json).
 
 | Intent Family | Reg ID | Ethereum Keccak-256 | Size (bytes) | Sepolia Tx |
 | --- | --- | --- | --- | --- |
@@ -70,6 +70,10 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 | `IMAGE_CAPTIONING` | `1825` | `0x321fc11f7978...` | `3162928` | `0x5c59c0b89c9c...` |
 | `CODE_GENERATION` | `1826` | `0x03ce92b9eb29...` | `3162928` | `0xe0d176a0761a...` |
 | `LOAN_INTEREST_RATE_QUOTE` | `1827` | `0xc4a650abb90b...` | `3162936` | `0x135309f971d5...` |
+| `PORT_SCAN_AUDIT` | `1835` | `0x537bbd3f245a...` | `1589992` | `0xe31bdce61042...` |
+| `FARE_RULE_VERIFY` | `1836` | `0x51967b1a9f6d...` | `1589992` | `0xe0e501d9b4d3...` |
+| `WEATHER_FORECAST_VERIFY` | `1837` | `0x9c4b64187c7a...` | `1590000` | `0x18e337a1e06f...` |
+| `EVENT_OUTCOME_RESOLUTION` | `1838` | `0xf3c705d255aa...` | `1590000` | `0x93b73a4a011a...` |
 
 ---
 
