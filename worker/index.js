@@ -773,17 +773,36 @@ export default {
           const eth = Number(BigInt(balHex || "0x0")) / 1e18;
           return jsonResp({ address: addr, chain, balance: Number(eth.toFixed(8)), token_symbol: chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : "ETH", as_of: nowIso, source: primaryRpc(chain) });
         }
-        const d = await fetchJson(`https://blockstream.info/api/address/${encodeURIComponent(addr)}`);
-        const cs = d.chain_stats || {};
-        const balBtc = ((cs.funded_txo_sum || 0) - (cs.spent_txo_sum || 0)) / 1e8;
+        let d = null, btcSrc = "";
+        for (const base of ["https://mempool.space/api", "https://blockstream.info/api"]) {
+          try {
+            d = await fetchJson(`${base}/address/${encodeURIComponent(addr)}`, { timeoutMs: 4500 });
+            btcSrc = base.includes("mempool") ? `https://mempool.space/address/${addr}` : `https://blockstream.info/address/${addr}`;
+            break;
+          } catch {}
+        }
+        if (d) {
+          const cs = d.chain_stats || {};
+          const balBtc = ((cs.funded_txo_sum || 0) - (cs.spent_txo_sum || 0)) / 1e8;
+          return jsonResp({
+            address: addr,
+            chain: "bitcoin",
+            balance: Number(balBtc.toFixed(8)),
+            token_symbol: "BTC",
+            tx_count: cs.tx_count || 0,
+            as_of: nowIso,
+            source: btcSrc,
+          });
+        }
+        const bi = await fetchJson(`https://blockchain.info/rawaddr/${encodeURIComponent(addr)}?limit=0`, { timeoutMs: 5000 });
         return jsonResp({
           address: addr,
           chain: "bitcoin",
-          balance: Number(balBtc.toFixed(8)),
+          balance: Number(((bi.final_balance || 0) / 1e8).toFixed(8)),
           token_symbol: "BTC",
-          tx_count: cs.tx_count || 0,
+          tx_count: bi.n_tx || 0,
           as_of: nowIso,
-          source: `https://blockstream.info/address/${addr}`,
+          source: `https://www.blockchain.com/explorer/addresses/btc/${addr}`,
         });
       }
 
@@ -851,36 +870,128 @@ export default {
         const rawTok = String(p.token || "USDC").trim();
         const sym = rawTok.toUpperCase().split(/[\s/,()]+/)[0];
         const hasAddr = /0x[0-9a-fA-F]{40}/.test(rawTok);
+        const PAPRIKA_IDS = {
+          BTC: "btc-bitcoin", BITCOIN: "btc-bitcoin", ETH: "eth-ethereum", ETHEREUM: "eth-ethereum",
+          SOL: "sol-solana", SOLANA: "sol-solana", BNB: "bnb-binance-coin", XRP: "xrp-xrp",
+          ADA: "ada-cardano", DOGE: "doge-dogecoin", AVAX: "avax-avalanche", TRX: "trx-tron",
+          DOT: "dot-polkadot", TON: "ton-toncoin", SUI: "sui-sui", LTC: "ltc-litecoin",
+          BCH: "bch-bitcoin-cash", XLM: "xlm-stellar", NEAR: "near-near-protocol", ATOM: "atom-cosmos",
+          APT: "apt-aptos", FIL: "fil-filecoin", ICP: "icp-internet-computer", HBAR: "hbar-hedera-hashgraph",
+          ARB: "arb-arbitrum", OP: "op-optimism", MATIC: "pol-polygon-ecosystem-token", POL: "pol-polygon-ecosystem-token",
+          USDC: "usdc-usd-coin", USDT: "usdt-tether", DAI: "dai-dai", LINK: "link-chainlink", UNI: "uni-uniswap", AAVE: "aave-new",
+        };
         if (hasAddr || KNOWN_TOKENS[sym]) {
-          const info = parseChainAndAddr(rawTok, p.chain);
-          const [supHex, decHex] = await Promise.all([
-            rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x18160ddd" }, "latest"]),
-            info.dec !== undefined ? Promise.resolve("0x" + info.dec.toString(16)) : rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x313ce567" }, "latest"]),
-          ]);
-          const dec = parseInt(decHex || "0x12", 16);
-          const rawSup = BigInt(supHex || "0x0");
-          const whole = Number(rawSup) / Math.pow(10, dec);
-          return jsonResp({
-            token: rawTok,
-            contract: info.addr,
-            chain: info.chain,
-            decimals: dec,
-            total_supply: Number(whole.toFixed(4)),
-            as_of: nowIso,
-            source: primaryRpc(info.chain),
-          });
+          try {
+            const info = parseChainAndAddr(rawTok, p.chain);
+            const [supHex, decHex] = await Promise.all([
+              rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x18160ddd" }, "latest"]),
+              info.dec !== undefined ? Promise.resolve("0x" + info.dec.toString(16)) : rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x313ce567" }, "latest"]),
+            ]);
+            const dec = parseInt(decHex || "0x12", 16);
+            const rawSup = BigInt(supHex || "0x0");
+            const whole = Number(rawSup) / Math.pow(10, dec);
+            return jsonResp({
+              token: rawTok,
+              contract: info.addr,
+              chain: info.chain,
+              decimals: dec,
+              total_supply: Number(whole.toFixed(4)),
+              circulating_supply: Number(whole.toFixed(4)),
+              summary: `On-chain ERC-20 totalSupply() for ${rawTok} (${info.addr} on ${info.chain}) is ${whole.toLocaleString("en-US", { maximumFractionDigits: 4 })} tokens (${dec} decimals).`,
+              as_of: nowIso,
+              source: primaryRpc(info.chain),
+            });
+          } catch {}
         }
-        // Fallback: CoinGecko search + market_data total_supply for arbitrary symbols (BTC, ETH, SOL, etc.)
+        // Direct Solana RPC getSupply for SOL
+        if (sym === "SOL" || sym === "SOLANA") {
+          try {
+            const sr = await fetchJson("https://api.mainnet-beta.solana.com", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSupply", params: [{ excludeNonCirculatingAccountsList: true }] }),
+              timeoutMs: 4500,
+            });
+            const v = sr.result && sr.result.value;
+            if (v) {
+              const tot = Number(v.total) / 1e9;
+              const circ = Number(v.circulating) / 1e9;
+              return jsonResp({
+                token: "SOL",
+                name: "Solana",
+                chain: "solana",
+                total_supply: Number(tot.toFixed(4)),
+                circulating_supply: Number(circ.toFixed(4)),
+                summary: `Solana (SOL) on-chain getSupply: total supply ${tot.toLocaleString("en-US", { maximumFractionDigits: 2 })} SOL, circulating supply ${circ.toLocaleString("en-US", { maximumFractionDigits: 2 })} SOL.`,
+                as_of: nowIso,
+                source: "https://api.mainnet-beta.solana.com",
+              });
+            }
+          } catch {}
+        }
+        // Fallback 1: CoinLore top-100 zero-key API (no CF 429)
+        try {
+          const cl = await fetchJson("https://api.coinlore.net/api/tickers/?start=0&limit=100", { timeoutMs: 4500 });
+          const hit = (cl.data || []).find((c) => String(c.symbol || "").toUpperCase() === sym || String(c.name || "").toUpperCase() === sym);
+          if (hit) {
+            const tot = Number(hit.tsupply || hit.csupply || 0);
+            const circ = Number(hit.csupply || tot);
+            const maxs = Number(hit.msupply || 0);
+            return jsonResp({
+              token: hit.symbol,
+              name: hit.name,
+              chain: p.chain || "multi",
+              total_supply: Number(tot.toFixed(4)),
+              circulating_supply: Number(circ.toFixed(4)),
+              max_supply: maxs > 0 ? Number(maxs.toFixed(4)) : null,
+              summary: `${hit.name} (${hit.symbol}): total supply ${tot.toLocaleString("en-US")}, circulating supply ${circ.toLocaleString("en-US")}${maxs > 0 ? `, max supply ${maxs.toLocaleString("en-US")}` : ""}.`,
+              as_of: nowIso,
+              source: `https://www.coinlore.com/coin/${hit.nameid}`,
+            });
+          }
+        } catch {}
+        // Fallback 2: CoinPaprika (zero-key, CF-friendly)
+        let pid = PAPRIKA_IDS[sym];
+        if (!pid) {
+          try {
+            const sr = await fetchJson(`https://api.coinpaprika.com/v1/search?q=${encodeURIComponent(rawTok)}&c=currencies&limit=3`);
+            if (sr.currencies && sr.currencies[0]) pid = sr.currencies[0].id;
+          } catch {}
+        }
+        if (pid) {
+          try {
+            const tk = await fetchJson(`https://api.coinpaprika.com/v1/tickers/${encodeURIComponent(pid)}`);
+            const tot = Number(tk.total_supply || tk.circulating_supply || 0);
+            const circ = Number(tk.circulating_supply || tot);
+            const maxs = Number(tk.max_supply || 0);
+            return jsonResp({
+              token: tk.symbol || rawTok,
+              name: tk.name || rawTok,
+              chain: p.chain || "multi",
+              total_supply: Number(tot.toFixed(4)),
+              circulating_supply: Number(circ.toFixed(4)),
+              max_supply: maxs > 0 ? Number(maxs.toFixed(4)) : null,
+              summary: `${tk.name || rawTok} (${tk.symbol || sym}): total supply ${tot.toLocaleString("en-US")}, circulating supply ${circ.toLocaleString("en-US")}${maxs > 0 ? `, max supply ${maxs.toLocaleString("en-US")}` : ""}.`,
+              as_of: tk.last_updated || nowIso,
+              source: `https://coinpaprika.com/coin/${pid}/`,
+            });
+          } catch {}
+        }
+        // Fallback 2: CoinGecko
         const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(sym)}`);
         const coin = (cgSearch.coins || [])[0];
         if (!coin) throw new Error(`Unknown token ${rawTok}`);
         const cg = await fetchJson(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coin.id)}?localization=false&tickers=false&community_data=false&developer_data=false`);
         const md = cg.market_data || {};
         const sup = Number(md.total_supply ?? md.circulating_supply ?? 0);
+        const circ = Number(md.circulating_supply ?? sup);
         return jsonResp({
           token: rawTok,
           chain: p.chain || "multi",
           total_supply: Number(sup.toFixed(4)),
+          circulating_supply: Number(circ.toFixed(4)),
+          max_supply: md.max_supply ?? null,
+          summary: `${cg.name || rawTok}: total supply ${sup.toLocaleString("en-US")}, circulating supply ${circ.toLocaleString("en-US")}.`,
           as_of: nowIso,
           source: `https://www.coingecko.com/en/coins/${coin.id}`,
         });
