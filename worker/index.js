@@ -1617,7 +1617,8 @@ export default {
             source: pr.url,
           });
         }
-        const nums = (combined.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        const metricText = `${metricRaw} ${p.question || ""} ${p.prompt || ""}`.trim();
+        const nums = (metricText.match(/(?<![A-Za-z0-9])-?\d+(?:\.\d+)?/g) || []).map(Number);
         const reading = nums.length ? nums[0] : 0;
         const hasRange = /range|bound|min|max|between|calibrat/i.test(combined) && nums.length >= 3;
         const hasHmac = /hmac|sha256|sig|checksum|crc/i.test(combined);
