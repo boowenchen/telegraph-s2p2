@@ -31,7 +31,7 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 | `6609` | `bc-s2p2-btc-hashprice` | `MINING_HASHPRICE_VERIFY_GENERAL` | `0xf7a6cc7c027e...` |
 | `6610` | `bc-s2p2-evm-tx` | `ONCHAIN_TX_LOOKUP_GENERAL` | `0x26cd847daa2b...` |
 | `6611` | `bc-s2p2-btc-blockstream` | `WALLET_BALANCE_CHECK_GENERAL` | `0x6f783b08c4a7...` |
-| `6612` | `bc-s2p2-evm-balance` | `WALLET_BALANCE_CHECK_GENERAL, ONCHAIN_METRIC_VERIFY_GENERAL` | `0xfee2753170a4...` |
+| `6612` | `bc-s2p2-evm-balance` | `ONCHAIN_METRIC_VERIFY_GENERAL` | `0xfee2753170a4...` |
 | `6613` | `bc-s2p2-erc20-supply` | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | `0xaad3ad986656...` |
 | `6614` | `bc-s2p2-cve-nvd` | `CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL` | `0xec28e72b74ff...` |
 | `6615` | `bc-s2p2-vuln-osv` | `VULNERABILITY_TRIAGE_GENERAL` | `0x273d10e7ea41...` |
@@ -40,7 +40,7 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 | `6618` | `bc-s2p2-biomed-pubmed` | `ACADEMIC_SEARCH_GENERAL, RESEARCH_QUERY_GENERAL` | `0xa9c8abdfe7bc...` |
 | `6619` | `bc-s2p2-trials-ctgov` | `RESEARCH_QUERY_GENERAL` | `0x904de1bb7846...` |
 | `6620` | `bc-s2p2-fda-openfda` | `FACT_CHECK_GENERAL, RESEARCH_QUERY_GENERAL` | `0x7efd6e3b0e07...` |
-| `6621` | `bc-s2p2-chem-pubchem` | `RESEARCH_QUERY_GENERAL, FACT_CHECK_GENERAL` | `0x7fd95af7c8e0...` |
+| `6621` | `bc-s2p2-chem-pubchem` | `RESEARCH_QUERY_GENERAL` | `0x7fd95af7c8e0...` |
 | `6622` | `bc-s2p2-corp-gleif` | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | `0x5ccc536c520a...` |
 | `6623` | `bc-s2p2-sec-edgar` | `REGULATORY_FILING_MONITOR_GENERAL` | `0xa21e4845b205...` |
 | `6624` | `bc-s2p2-macro-worldbank` | `MACRO_ECONOMIC_INDICATOR_GENERAL` | `0x132f18ead0b6...` |
@@ -69,15 +69,38 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 
 ---
 
-## Track 03 — Evaluation Pool Material (502 Admitted Across 42 Intents)
+## Track 03 — Evaluation Pool Material (502 Eligible Across 39 Canonical Intents)
 
-- **Total submitted**: `508` (`502` admitted, `<0.6%` rejected)
-- **Distinct canonical intents**: `42` (including unlocking `<3`-submitter pools `CREDIT_SCORE_VERIFY_GENERAL` and `EMBEDDING_GENERATION_GENERAL` plus keyless `truth_source` YAMLs)
-- **Non-raw inventory**: [`track3/inventory.json`](track3/inventory.json) (zero raw prompts/truth/chosen/rejected published)
+- **Total submitted**: `508` (`502` `eligible`, `3` `rejected`, `3` `superseded` — `0.59%` rejection rate)
+- **Distinct canonical intents with eligible rows**: `39` (including unlocking `<3`-submitter pools `CREDIT_SCORE_VERIFY_GENERAL` and `EMBEDDING_GENERATION_GENERAL` plus keyless `truth_source` YAMLs)
+- **Non-raw inventory**: [`track3/inventory.json`](track3/inventory.json) (live readback from `devnode.telegraphprotocol.com`; zero raw prompts, truth, chosen, or rejected fields published)
 
 ---
 
 ## Telegraph MCP & Live Consumption Evidence
 
-Redacted logs from `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.3`, wallet-escrow mode funded via `$10` Sepolia test USDC escrow tx `0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`):
-- Day 1 (`2026-12-20 UTC`): [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) (5 paid `telegraph_ask` queries across 5 intents + `telegraph_account` before/after reconciliation).
+Redacted logs from `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.3`, wallet-escrow mode funded via `$10` Sepolia test USDC escrow tx `0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`), spanning **2 distinct UTC dates**:
+
+- **Day 1 (`2026-12-20 UTC`)**: [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` before/after reconciliation, `telegraph_find_intents`, `telegraph_ranking`, and 5 paid ranked `telegraph_ask` queries across 5 distinct intents).
+- **Day 2 (`2026-12-21 UTC`)**: [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` before/after reconciliation, `telegraph_find_miners` listing 14 active `bc-s2p2-*` miners, 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` queries hitting `6597` `FX_NOW_EUR`, `6599` `CRYPTO_PRICE_USD`, and `6604` `TVL_LOOKUP_GENERAL`).
+
+---
+
+## Reproducibility & Verification
+
+```bash
+# 1. Health & live smoke-check of the Cloudflare Workers edge runtime (36/36 HTTP 200)
+curl -s https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/health
+curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/fx-frankfurter?from=USD&to=EUR&amount=100"
+
+# 2. Verify live on-chain Miner & Adapter status on Devnode
+curl -s https://devnode.telegraphprotocol.com/api/miners/6597
+curl -s https://devnode.telegraphprotocol.com/api/adapters/1762
+
+# 3. Verify live Eval Pool eligible row count (non-raw)
+curl -s "https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B&limit=1000"
+
+# 4. Reproduce Track 02 LoRA-v2 datasets & training pipeline (requires telegraph-wasm-baseline + pinned foundation ec915083...)
+python3 track2/build_datasets.py
+bash track2/train_pipeline.sh
+```
