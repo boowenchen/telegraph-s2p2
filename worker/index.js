@@ -298,24 +298,90 @@ function primaryRpc(chain) {
   return urls[0];
 }
 
+function normalizeEvmChain(raw) {
+  const s = String(raw || "ethereum").toLowerCase().trim();
+  if (s.includes("arb")) return "arbitrum";
+  if (s.includes("base")) return "base";
+  if (s.includes("opt") || s === "op") return "optimism";
+  if (s.includes("poly") || s.includes("matic") || s === "pol") return "polygon";
+  if (s.includes("bsc") || s.includes("bnb")) return "bsc";
+  if (s.includes("avax") || s.includes("aval")) return "avalanche";
+  if (s.includes("sep")) return "sepolia";
+  return "ethereum";
+}
+
+function parseRpcHexBigInt(val, label) {
+  if (typeof val !== "string" || !/^0x[0-9a-fA-F]+$/.test(val)) {
+    throw new Error(`Invalid RPC hex response for ${label}: ${String(val)}`);
+  }
+  return BigInt(val);
+}
+
+const CHAIN_TOKENS = {
+  base: {
+    USDC: { addr: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", dec: 6 },
+    WETH: { addr: "0x4200000000000000000000000000000000000006", dec: 18 },
+    CBBTC: { addr: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", dec: 8 },
+    DAI: { addr: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb", dec: 18 },
+  },
+  arbitrum: {
+    USDC: { addr: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", dec: 6 },
+    USDT: { addr: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", dec: 6 },
+    WETH: { addr: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", dec: 18 },
+    ARB: { addr: "0x912CE59144191C1204E64559FE8253a0e49E6548", dec: 18 },
+    WBTC: { addr: "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f", dec: 8 },
+  },
+  optimism: {
+    USDC: { addr: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", dec: 6 },
+    USDT: { addr: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", dec: 6 },
+    WETH: { addr: "0x4200000000000000000000000000000000000006", dec: 18 },
+    OP: { addr: "0x4200000000000000000000000000000000000042", dec: 18 },
+  },
+  polygon: {
+    USDC: { addr: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", dec: 6 },
+    USDT: { addr: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", dec: 6 },
+    WETH: { addr: "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619", dec: 18 },
+  },
+  bsc: {
+    USDC: { addr: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", dec: 18 },
+    USDT: { addr: "0x55d398326f99059fF775485246999027B3197955", dec: 18 },
+  },
+  avalanche: {
+    USDC: { addr: "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", dec: 6 },
+    USDT: { addr: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7", dec: 6 },
+  },
+};
+
 function parseChainAndAddr(rawToken, rawChain) {
   const s = String(rawToken || "USDC").trim();
-  const c = String(rawChain || "ethereum").toLowerCase();
+  const hasExplicitChain = Boolean(rawChain && String(rawChain).trim());
+  const c = normalizeEvmChain(rawChain || "ethereum");
   const addrMatch = s.match(/0x[0-9a-fA-F]{40}/);
   if (addrMatch) {
     let chain = c;
-    if (s.toLowerCase().includes("base")) chain = "base";
-    else if (s.toLowerCase().includes("arb")) chain = "arbitrum";
-    else if (s.toLowerCase().includes("poly") || s.toLowerCase().includes("matic")) chain = "polygon";
-    else if (s.toLowerCase().includes("bsc") || s.toLowerCase().includes("bnb")) chain = "bsc";
-    else if (s.toLowerCase().includes("opt")) chain = "optimism";
-    return { addr: addrMatch[0], chain, symbol: s.toUpperCase() };
+    const lowS = s.toLowerCase();
+    if (lowS.includes("base")) chain = "base";
+    else if (lowS.includes("arb")) chain = "arbitrum";
+    else if (lowS.includes("poly") || lowS.includes("matic")) chain = "polygon";
+    else if (lowS.includes("bsc") || lowS.includes("bnb")) chain = "bsc";
+    else if (lowS.includes("opt")) chain = "optimism";
+    else if (lowS.includes("avax") || lowS.includes("aval")) chain = "avalanche";
+    return { addr: addrMatch[0], chain, symbol: s.toUpperCase(), known: true };
   }
   const sym = s.toUpperCase().split(/[\s/,]+/)[0];
-  if (KNOWN_TOKENS[sym]) {
-    return { addr: KNOWN_TOKENS[sym].addr, chain: rawChain ? c : KNOWN_TOKENS[sym].chain, symbol: sym, dec: KNOWN_TOKENS[sym].dec, known: true };
+  if (hasExplicitChain) {
+    if (CHAIN_TOKENS[c] && CHAIN_TOKENS[c][sym]) {
+      return { addr: CHAIN_TOKENS[c][sym].addr, chain: c, symbol: sym, dec: CHAIN_TOKENS[c][sym].dec, known: true };
+    }
+    if (KNOWN_TOKENS[sym] && KNOWN_TOKENS[sym].chain === c) {
+      return { addr: KNOWN_TOKENS[sym].addr, chain: c, symbol: sym, dec: KNOWN_TOKENS[sym].dec, known: true };
+    }
+    return { addr: null, chain: c, symbol: sym, known: false };
   }
-  return { addr: null, chain: rawChain ? c : "ethereum", symbol: sym, known: false };
+  if (KNOWN_TOKENS[sym]) {
+    return { addr: KNOWN_TOKENS[sym].addr, chain: KNOWN_TOKENS[sym].chain, symbol: sym, dec: KNOWN_TOKENS[sym].dec, known: true };
+  }
+  return { addr: null, chain: c, symbol: sym, known: false };
 }
 
 async function wikiResearchFallback(q) {
@@ -531,7 +597,7 @@ export default {
           const dt = new Date(date);
           date = isNaN(dt.getTime()) ? "2026-11-01" : dt.toISOString().slice(0, 10);
         }
-        let tmax = null, tmin = null, prec = 0, wcode = 0, src = "https://archive-api.open-meteo.com";
+        let tmax = null, tmin = null, prec = null, wcode = null, src = "https://archive-api.open-meteo.com";
         try {
           const d = await fetchJson(`https://archive-api.open-meteo.com/v1/archive?latitude=${geo.lat}&longitude=${geo.lon}&start_date=${date}&end_date=${date}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=UTC`);
           if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_max[0] !== null && d.daily.temperature_2m_max[0] !== undefined) {
@@ -540,8 +606,9 @@ export default {
             if (Number.isFinite(vMax) && vMin !== null && Number.isFinite(vMin)) {
               tmax = vMax;
               tmin = vMin;
-              prec = Number(d.daily.precipitation_sum[0] ?? 0);
-              wcode = d.daily.weather_code[0] ?? 0;
+              const rawPrec = d.daily.precipitation_sum ? d.daily.precipitation_sum[0] : null;
+              prec = rawPrec !== null && rawPrec !== undefined && Number.isFinite(Number(rawPrec)) ? Number(rawPrec) : null;
+              wcode = d.daily.weather_code ? d.daily.weather_code[0] : null;
             }
           }
         } catch {}
@@ -557,11 +624,12 @@ export default {
           if (!Number.isFinite(tmax) || !Number.isFinite(tmin)) {
             throw new Error(`Invalid temperature observation for ${geo.name} on ${date}`);
           }
-          prec = Number((d2.daily.precipitation_sum && d2.daily.precipitation_sum[0]) ?? 0);
-          wcode = (d2.daily.weather_code && d2.daily.weather_code[0]) ?? 0;
+          const rawPrec = d2.daily.precipitation_sum ? d2.daily.precipitation_sum[0] : null;
+          prec = rawPrec !== null && rawPrec !== undefined && Number.isFinite(Number(rawPrec)) ? Number(rawPrec) : null;
+          wcode = d2.daily.weather_code ? d2.daily.weather_code[0] : null;
           src = "https://api.open-meteo.com";
         }
-        const cond = wmoDesc(wcode);
+        const cond = wcode !== null && wcode !== undefined ? wmoDesc(wcode) : "Unknown";
         const claim = String(p.claim || p.forecast || p.question || p.prompt || "").trim();
         let verdict = "observed", delta_c = null;
         if (claim) {
@@ -571,10 +639,12 @@ export default {
             if (tempM[2].toUpperCase() === "F") predC = (predC - 32) * 5 / 9;
             delta_c = Number((tmax - predC).toFixed(2));
             verdict = Math.abs(delta_c) <= 2.5 ? "verified" : "inaccurate";
-          } else if (/rain|shower|storm|wet|precip/i.test(claim)) {
-            verdict = prec > 0.2 ? "verified" : "inaccurate";
-          } else if (/dry|clear|sunny|no rain/i.test(claim)) {
+          } else if (/\bno\s+rain\b|\bno\s+precip|\bdry\b|\bclear\b|\bsunny\b/i.test(claim)) {
+            if (prec === null) throw new Error(`Missing precipitation observation for ${geo.name} on ${date}`);
             verdict = prec <= 0.2 ? "verified" : "inaccurate";
+          } else if (/\brain|\bshower|\bstorm|\bwet\b|\bprecip/i.test(claim)) {
+            if (prec === null) throw new Error(`Missing precipitation observation for ${geo.name} on ${date}`);
+            verdict = prec > 0.2 ? "verified" : "inaccurate";
           }
         }
         const verdictText = delta_c !== null
@@ -589,7 +659,7 @@ export default {
           condition: cond,
           verdict,
           delta_c,
-          summary: `Copernicus ERA5 / Open-Meteo observed weather for ${geo.name} on ${date}: max ${tmax}°C, min ${tmin}°C, precipitation ${prec} mm, condition ${cond}.${verdictText}`,
+          summary: `Copernicus ERA5 / Open-Meteo observed weather for ${geo.name} on ${date}: max ${tmax}°C, min ${tmin}°C, precipitation ${prec !== null ? `${prec} mm` : "N/A"}, condition ${cond}.${verdictText}`,
           source: src,
         });
       }
@@ -751,7 +821,16 @@ export default {
             fees = await fetchJson("https://mempool.space/api/v1/fees/recommended", { timeoutMs: 4500 });
           } catch {
             const bs = await fetchJson("https://blockstream.info/api/fee-estimates", { timeoutMs: 4500 });
-            fees = { fastestFee: Math.ceil(bs["1"] || bs["2"] || 10), halfHourFee: Math.ceil(bs["3"] || 8), hourFee: Math.ceil(bs["6"] || 5), economyFee: Math.ceil(bs["12"] || 3) };
+            const f1 = bs && (bs["1"] ?? bs["2"]);
+            if (f1 === undefined || f1 === null || !Number.isFinite(Number(f1))) {
+              throw new Error("Blockstream fee-estimates returned no valid 1-2 block fee rate");
+            }
+            fees = {
+              fastestFee: Math.ceil(Number(f1)),
+              halfHourFee: bs["3"] !== undefined ? Math.ceil(Number(bs["3"])) : Math.ceil(Number(f1)),
+              hourFee: bs["6"] !== undefined ? Math.ceil(Number(bs["6"])) : Math.ceil(Number(f1)),
+              economyFee: bs["12"] !== undefined ? Math.ceil(Number(bs["12"])) : Math.ceil(Number(f1)),
+            };
             src = "https://blockstream.info/api/fee-estimates";
           }
           const cb = await fetchJson("https://api.coinbase.com/v2/exchange-rates?currency=BTC").catch(() => null);
@@ -835,21 +914,21 @@ export default {
 
       // 13. Bitcoin Mining Hashprice — Blockstream / Mempool.space / Blockchain.info exact block math
       if (path === "/m/btc-hashprice") {
-        const rawH = String(p.block_height || "").trim();
-        let height = /^\d+$/.test(rawH) ? parseInt(rawH, 10) : 0;
+        const rawH = String(p.block_height ?? "").trim();
+        let height = /^\d+$/.test(rawH) ? parseInt(rawH, 10) : null;
         const fastFetch = async (url, asJson = true) => {
           const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(5000) });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return asJson ? await r.json() : (await r.text()).trim();
         };
-        if (!height) {
+        if (height === null) {
           for (const tipUrl of ["https://blockstream.info/api/blocks/tip/height", "https://mempool.space/api/blocks/tip/height"]) {
             try {
               const t = await fastFetch(tipUrl, false);
               if (/^\d+$/.test(t)) { height = parseInt(t, 10); break; }
             } catch {}
           }
-          if (!height) height = 870000;
+          if (height === null) throw new Error("Failed to fetch latest Bitcoin tip height");
         }
         let bhash = "", diff = 0, rewardSats = 0, source = "";
         for (const base of ["https://blockstream.info/api", "https://mempool.space/api"]) {
@@ -858,22 +937,18 @@ export default {
             const blkUrl = base.includes("mempool") ? `${base}/v1/block/${bhash}` : `${base}/block/${bhash}`;
             const blk = await fastFetch(blkUrl, true);
             diff = Number(blk.difficulty || 0);
-            const subsidy = height >= 840000 ? 312500000 : height >= 630000 ? 625000000 : 1250000000;
             rewardSats = Number((blk.extras && blk.extras.reward) || 0);
             if (!rewardSats) {
-              // Fetch coinbase tx to get exact subsidy + fees
               const tx0 = await fastFetch(`${base}/block/${bhash}/txs/0`, true).catch(() => null);
               if (Array.isArray(tx0) && tx0[0] && Array.isArray(tx0[0].vout)) {
                 rewardSats = tx0[0].vout.reduce((s, v) => s + Number(v.value || 0), 0);
               }
-              if (!rewardSats) rewardSats = subsidy;
             }
             source = base.includes("mempool") ? `https://mempool.space/block/${bhash}` : `https://blockstream.info/block/${bhash}`;
-            if (diff > 0) break;
+            if (diff > 0 && rewardSats > 0) break;
           } catch {}
         }
-        if (!diff) {
-          // Real block fallback: Blockchain.info exact block height endpoint (computes exact difficulty from nBits + actual tx fees)
+        if (!diff || !rewardSats) {
           try {
             const bi = await fastFetch(`https://blockchain.info/block-height/${height}?format=json`, true);
             const blk = (bi.blocks || []).find((b) => b.main_chain) || (bi.blocks || [])[0];
@@ -885,14 +960,17 @@ export default {
               const target = mant * Math.pow(2, 8 * (exp - 3));
               const maxTarget = 0x00ffff * Math.pow(2, 8 * (0x1d - 3));
               if (target > 0) diff = maxTarget / target;
-              const subsidy = height >= 840000 ? 312500000 : height >= 630000 ? 625000000 : 1250000000;
-              rewardSats = subsidy + Number(blk.fee || 0);
+              const halvings = Math.floor(height / 210000);
+              const subsidy = halvings >= 64 ? 0 : Math.floor(5000000000 / Math.pow(2, halvings));
+              if (blk.fee !== undefined && blk.fee !== null && Number.isFinite(Number(blk.fee))) {
+                rewardSats = subsidy + Number(blk.fee);
+              }
               source = `https://www.blockchain.com/explorer/blocks/btc/${height}`;
             }
           } catch {}
         }
-        if (!diff) {
-          throw new Error(`Failed to fetch Bitcoin block ${height} difficulty and reward from Blockstream/Mempool/Blockchain.info`);
+        if (!diff || !rewardSats) {
+          throw new Error(`Failed to fetch Bitcoin block ${height} exact difficulty and coinbase reward`);
         }
         const hashrateEh = (diff * 4294967296) / 600 / 1e18;
         const hpSats = (rewardSats * 144) / (hashrateEh * 1000);
@@ -915,9 +993,9 @@ export default {
           block_hash: bhash,
           difficulty: diff,
           reward_sats: rewardSats,
-          hashrate_eh_s: Number(hashrateEh.toFixed(4)),
-          hashprice_sats_per_ph_day: Number(hpSats.toFixed(2)),
-          hashprice_usd_per_ph_day: Number(hpUsd.toFixed(4)),
+          hashrate_eh_s: Number(hashrateEh.toFixed(6)),
+          hashprice_sats_per_ph_day: Number(hpSats.toFixed(6)),
+          hashprice_usd_per_ph_day: Number(hpUsd.toFixed(6)),
           btc_usd: btcUsd,
           source,
         });
@@ -1072,8 +1150,8 @@ export default {
         }
         let addr = String(p.address || "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa").trim();
         const chainRaw = String(p.chain || "").toLowerCase();
-        if (addr.startsWith("0x") || addr.endsWith(".eth") || ["ethereum","eth","base","arbitrum","optimism","polygon","bsc","bnb","avalanche"].some((c) => chainRaw.includes(c))) {
-          const chain = chainRaw.includes("arb") ? "arbitrum" : chainRaw.includes("base") ? "base" : chainRaw.includes("opt") ? "optimism" : chainRaw.includes("poly") ? "polygon" : chainRaw.includes("bsc") || chainRaw.includes("bnb") ? "bsc" : chainRaw.includes("avax") ? "avalanche" : "ethereum";
+        if (addr.startsWith("0x") || addr.endsWith(".eth") || ["ethereum","eth","base","arbitrum","arb","optimism","polygon","matic","pol","bsc","bnb","avalanche","avax","sepolia"].some((c) => chainRaw.includes(c))) {
+          const chain = normalizeEvmChain(chainRaw || "ethereum");
           if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
             const ens = await fetchJson(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(addr)}`).catch(() => null);
             if (ens && ens.address) addr = ens.address;
@@ -1081,14 +1159,14 @@ export default {
           const tokRaw = String(p.token || "").trim();
           if (tokRaw && !["eth", "matic", "pol", "bnb", "avax", "native"].includes(tokRaw.toLowerCase())) {
             const tinfo = parseChainAndAddr(tokRaw, chain);
-            if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}"; provide contract address or known token symbol` }, 400);
+            if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}" on chain "${chain}"; provide contract address or known token symbol` }, 400);
             const padAddr = addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
             const [balHex, decHex] = await Promise.all([
               rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x70a08231" + padAddr }, "latest"]),
               tinfo.dec !== undefined ? Promise.resolve("0x" + tinfo.dec.toString(16)) : rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x313ce567" }, "latest"]),
             ]);
-            const dec = parseInt(decHex || "0x12", 16);
-            const rawBal = BigInt(balHex || "0x0");
+            const rawBal = parseRpcHexBigInt(balHex, "erc20_balanceOf");
+            const dec = Number(parseRpcHexBigInt(decHex, "erc20_decimals"));
             const whole = Number(rawBal) / Math.pow(10, dec);
             return jsonResp({
               address: addr,
@@ -1101,7 +1179,7 @@ export default {
             });
           }
           const balHex = await rpcCall(chain, "eth_getBalance", [addr, "latest"]);
-          const eth = Number(BigInt(balHex || "0x0")) / 1e18;
+          const eth = Number(parseRpcHexBigInt(balHex, "eth_getBalance")) / 1e18;
           return jsonResp({ address: addr, chain, balance: Number(eth.toFixed(8)), token_symbol: chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : chain === "avalanche" ? "AVAX" : "ETH", as_of: nowIso, source: primaryRpc(chain) });
         }
         let d = null, btcSrc = "";
@@ -1140,7 +1218,7 @@ export default {
       // 16. EVM Wallet Balance (Native + ERC-20 + ENS Resolution) & Historical Block Metric
       if (path === "/m/evm-balance") {
         let addr = String(p.address || "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045").trim();
-        const chain = String(p.chain || "ethereum").toLowerCase();
+        const chain = normalizeEvmChain(p.chain || "ethereum");
         if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
           // Resolve ENS (.eth) via ensideas public resolver
           try {
@@ -1156,14 +1234,14 @@ export default {
         const tokRaw = String(p.token || "").trim();
         if (tokRaw && !["eth", "matic", "pol", "bnb", "avax", "native"].includes(tokRaw.toLowerCase())) {
           const tinfo = parseChainAndAddr(tokRaw, chain);
-          if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}"; provide contract address or known token symbol` }, 400);
+          if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}" on chain "${chain}"; provide contract address or known token symbol` }, 400);
           const padAddr = addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
           const [balHex, decHex] = await Promise.all([
             rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x70a08231" + padAddr }, blockTag]),
             tinfo.dec !== undefined ? Promise.resolve("0x" + tinfo.dec.toString(16)) : rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x313ce567" }, "latest"]),
           ]);
-          const dec = parseInt(decHex || "0x12", 16);
-          const rawBal = BigInt(balHex || "0x0");
+          const rawBal = parseRpcHexBigInt(balHex, "erc20_balanceOf");
+          const dec = Number(parseRpcHexBigInt(decHex, "erc20_decimals"));
           const whole = Number(rawBal) / Math.pow(10, dec);
           return jsonResp({
             address: addr,
@@ -1180,9 +1258,9 @@ export default {
           rpcCall(chain, "eth_getBalance", [addr, blockTag]),
           rpcCall(chain, "eth_getTransactionCount", [addr, blockTag]),
         ]);
-        const wei = BigInt(balHex || "0x0");
+        const wei = parseRpcHexBigInt(balHex, "eth_getBalance");
+        const nonce = Number(parseRpcHexBigInt(nonceHex, "eth_getTransactionCount"));
         const eth = Number(wei) / 1e18;
-        // Preserve 6 decimal places in Gwei without BigInt integer truncation (500,000,000 wei -> 0.5 Gwei)
         const gweiMicro = (wei * 1000000n) / 1000000000n;
         const gwei = Number(gweiMicro) / 1e6;
         const symMap = { ethereum: "ETH", base: "ETH", arbitrum: "ETH", optimism: "ETH", polygon: "POL", bsc: "BNB", avalanche: "AVAX" };
@@ -1192,7 +1270,7 @@ export default {
           block: p.block ? String(p.block) : "latest",
           balance: Number(eth.toFixed(8)),
           balance_gwei: gwei,
-          tx_count: parseInt(nonceHex || "0x0", 16),
+          tx_count: nonce,
           token_symbol: symMap[chain] || "ETH",
           as_of: nowIso,
           source: primaryRpc(chain),
@@ -1648,8 +1726,11 @@ export default {
         for (const u of gleifUrls) {
           try {
             const d = await fetchJson(u);
+            if (!d || (!Array.isArray(d.data) && !(d.data && typeof d.data === "object" && d.data.attributes))) {
+              continue;
+            }
             gleifSucceeded = true;
-            const arr = Array.isArray(d.data) ? d.data : (d.data ? [d.data] : []);
+            const arr = Array.isArray(d.data) ? d.data : [d.data];
             if (arr.length > 0) {
               // Prefer ACTIVE record matching jurisdiction or shortest legalName (parent company over 401k plan)
               arr.sort((a, b) => {
@@ -1822,7 +1903,7 @@ export default {
             const arr = nyf.refRates || [];
             const want = low.includes("effr") || low.includes("fed") ? "EFFR" : low.includes("obfr") ? "OBFR" : low.includes("bgcr") ? "BGCR" : low.includes("tgcr") ? "TGCR" : "SOFR";
             const hit = arr.find((x) => x.type === want);
-            if (hit && hit.percentRate !== undefined && Number.isFinite(Number(hit.percentRate))) {
+            if (hit && hit.percentRate !== null && hit.percentRate !== undefined && hit.percentRate !== "" && Number.isFinite(Number(hit.percentRate))) {
               return jsonResp({
                 rate: `${hit.type} (${rateName})`,
                 rate_pct: Number(hit.percentRate),
@@ -1832,13 +1913,23 @@ export default {
             }
           } catch {}
         }
-        // 2) Mortgage & Benchmark Tenors: Freddie Mac PMMS Official CSV (15Y/30Y mortgage) + FRED CSV failover
-        const fredSeries = /\b15[\s-]*(?:yr|year)\b/.test(low) ? "MORTGAGE15US"
-          : (/\b30[\s-]*(?:yr|year)\b/.test(low) || low.includes("mortgage")) ? "MORTGAGE30US"
-          : low.includes("prime") ? "DPRIME"
-          : (/\b10[\s-]*(?:yr|year)\b/.test(low) || low.includes("dgs10")) ? "DGS10"
-          : /\b2[\s-]*(?:yr|year)\b/.test(low) ? "DGS2"
-          : low.includes("fed") ? "FEDFUNDS" : null;
+        // 2) Classify instrument BEFORE tenor so "30-year Treasury" never routes to mortgage, and "15Y mortgage" routes to 15Y!
+        const isTreasury = /treasury|t-bill|t-note|t-bond|dgs\d+|ust\b/.test(low);
+        const isMortgage = low.includes("mortgage") || low.includes("pmms");
+        const has15 = /\b15[\s-]*(?:y|yr|year)s?\b/.test(low);
+        const has30 = /\b30[\s-]*(?:y|yr|year)s?\b/.test(low);
+        const has10 = /\b10[\s-]*(?:y|yr|year)s?\b/.test(low) || low.includes("dgs10");
+        const has2 = /\b2[\s-]*(?:y|yr|year)s?\b/.test(low) || low.includes("dgs2");
+        const fredSeries = isTreasury
+          ? (has30 ? "DGS30" : has10 ? "DGS10" : has2 ? "DGS2" : null)
+          : isMortgage
+            ? (has15 ? "MORTGAGE15US" : "MORTGAGE30US")
+            : has15 ? "MORTGAGE15US"
+            : has30 ? "MORTGAGE30US"
+            : low.includes("prime") ? "DPRIME"
+            : has10 ? "DGS10"
+            : has2 ? "DGS2"
+            : low.includes("fed") ? "FEDFUNDS" : null;
         if (fredSeries === "MORTGAGE15US" || fredSeries === "MORTGAGE30US") {
           try {
             let pmms = cacheGet("t:freddiemac_pmms");
@@ -1858,6 +1949,36 @@ export default {
                   record_date: cols[0].trim(),
                   source: "https://www.freddiemac.com/pmms",
                 });
+              }
+            }
+          } catch {}
+        }
+        if (fredSeries === "DGS2" || fredSeries === "DGS10" || fredSeries === "DGS30") {
+          try {
+            let yCsv = cacheGet("t:treasury_yc");
+            if (yCsv === null) {
+              const yr = new Date().getUTCFullYear();
+              yCsv = await fetchText(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${yr}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${yr}&page&_format=csv`, { timeoutMs: 6000 });
+              cacheSet("t:treasury_yc", yCsv, 300000);
+            }
+            const lines = yCsv.trim().split(/\r?\n/);
+            if (lines.length >= 2) {
+              const hdrs = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
+              const wantCol = fredSeries === "DGS30" ? "30 Yr" : fredSeries === "DGS10" ? "10 Yr" : "2 Yr";
+              const idx = hdrs.indexOf(wantCol);
+              if (idx > 0) {
+                for (let i = 1; i < lines.length; i++) {
+                  const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
+                  const val = parseFloat(cols[idx]);
+                  if (Number.isFinite(val)) {
+                    return jsonResp({
+                      rate: `${rateName} (US Treasury ${wantCol} Yield / ${fredSeries})`,
+                      rate_pct: val,
+                      record_date: cols[0],
+                      source: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+                    });
+                  }
+                }
               }
             }
           } catch {}
@@ -2104,14 +2225,20 @@ export default {
           return neg ? -cents : cents;
         };
         const numsIn = (s) => {
-          // Match full amounts with optional thousands separators without splitting 4+ digit plain numbers (e.g. 1234.56)
-          const matches = s.match(/(?<![\d.])-(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])|(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])/g) || [];
+          // Strip ISO dates (YYYY-MM-DD) and alphanumeric reference codes (e.g. INV-77, PO-1042) before extracting amounts
+          const cleaned = s
+            .replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ")
+            .replace(/\b[A-Za-z]+-\d[\w-]*\b/g, " ");
+          const matches = cleaned.match(/(?<![\d.\w])-(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])|(?<![\d.\w])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])/g) || [];
           return matches.map(parseDecimalToCents);
         };
         const invCents = numsIn(inv);
         const ledCents = numsIn(led);
-        const invTotal = invCents.length ? invCents[invCents.length - 1] : 0;
-        const ledTotal = ledCents.length ? ledCents[ledCents.length - 1] : 0;
+        if (!invCents.length || !ledCents.length) {
+          return jsonResp({ error: "Both invoice and ledger inputs must contain a parseable numeric amount" }, 400);
+        }
+        const invTotal = invCents[invCents.length - 1];
+        const ledTotal = ledCents[ledCents.length - 1];
         const diffCents = ledTotal - invTotal;
         const reconciled = diffCents === 0;
         return jsonResp({
@@ -2152,7 +2279,7 @@ export default {
             const cVal = parseFloat(cols[6]);
             if (Number.isFinite(cVal) && cVal >= 0.01) {
               price = cVal;
-              prevClose = parseFloat(cols[3]) || cVal;
+              prevClose = null; // Stooq latest quote provides open/high/low/close, not previous_close
               srcUrl = `https://stooq.com/q/?s=${stSym}`;
             }
           }
@@ -2175,7 +2302,7 @@ export default {
       if (path === "/m/ssl-crtsh") {
         let host = String(p.host || p.domain || "ethereum.org").trim().toLowerCase();
         host = host.replace(/^https?:\/\//, "").split("/")[0].split(":")[0].trim();
-        let tlsOk = false, tlsChecked = false, httpStatus = 0, issuer = "", notAfter = "", ctCount = 0, ctActive = false, ctChecked = false;
+        let tlsOk = false, tlsTimedOut = false, httpStatus = 0, issuer = "", notAfter = "", ctCount = 0, ctActive = false, ctChecked = false;
         try {
           const ac = new AbortController();
           const tid = setTimeout(() => ac.abort(), 4500);
@@ -2183,10 +2310,15 @@ export default {
           clearTimeout(tid);
           httpStatus = r.status;
           tlsOk = true;
-          tlsChecked = true;
-        } catch {
-          tlsChecked = true;
+        } catch (e) {
+          const emsg = String(e && (e.name || e.message || e)).toLowerCase();
+          if (emsg.includes("abort") || emsg.includes("timeout")) {
+            tlsTimedOut = true;
+          }
           tlsOk = false;
+        }
+        if (tlsTimedOut) {
+          throw new Error(`Live TLS handshake timed out for ${host}; unable to verify certificate state`);
         }
         try {
           const ct = await cachedFetchJson(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json`, { timeoutMs: 5000 }, 60000);
@@ -2265,28 +2397,48 @@ export default {
         });
       }
 
-      // 39. U.S. Federal Register Regulatory Filings & Rules Monitor (honors period date filters + 30s cache)
+      // 39. U.S. Federal Register Regulatory Filings & Rules Monitor (honors date ranges, YYYY-MM, Q1-Q4 YYYY, calendar months + 30s cache)
       if (path === "/m/fedreg-rules") {
         const entity = String(p.entity || p.query || "SEC").trim();
         const period = String(p.period || "recent").trim();
         const lowPer = period.toLowerCase();
         let dateQuery = "";
         const rangeM = period.match(/\b(20\d{2}-\d{2}-\d{2})\s*(?:to|-|\.\.)\s*(20\d{2}-\d{2}-\d{2})\b/);
+        const ymM = period.match(/\b((?:19|20)\d{2})-(\d{2})\b/);
+        const qM = period.match(/\bq([1-4])\s*((?:19|20)\d{2})\b|\b((?:19|20)\d{2})\s*q([1-4])\b/i);
         const yrM = period.match(/\b(19\d{2}|20\d{2})\b/);
         if (rangeM) {
           dateQuery = `&conditions[publication_date][gte]=${rangeM[1]}&conditions[publication_date][lte]=${rangeM[2]}`;
+        } else if (ymM) {
+          const y = parseInt(ymM[1], 10), m = parseInt(ymM[2], 10);
+          if (m < 1 || m > 12) return jsonResp({ error: `Invalid month in period "${period}"` }, 400);
+          const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+          dateQuery = `&conditions[publication_date][gte]=${ymM[1]}-${ymM[2]}-01&conditions[publication_date][lte]=${lastDay}`;
+        } else if (qM) {
+          const q = parseInt(qM[1] || qM[4], 10);
+          const y = parseInt(qM[2] || qM[3], 10);
+          const startM = String((q - 1) * 3 + 1).padStart(2, "0");
+          const endDay = new Date(Date.UTC(y, q * 3, 0)).toISOString().slice(0, 10);
+          dateQuery = `&conditions[publication_date][gte]=${y}-${startM}-01&conditions[publication_date][lte]=${endDay}`;
         } else if (yrM) {
           dateQuery = `&conditions[publication_date][gte]=${yrM[1]}-01-01&conditions[publication_date][lte]=${yrM[1]}-12-31`;
-        } else {
+        } else if (!["recent", "latest", "all", ""].includes(lowPer)) {
           const daysM = lowPer.match(/(\d+)\s*day/);
           const monthsM = lowPer.match(/(\d+)\s*month/);
-          let days = 0;
-          if (daysM) days = parseInt(daysM[1], 10);
-          else if (monthsM) days = parseInt(monthsM[1], 10) * 30;
-          else if (lowPer.includes("year")) days = 365;
-          if (days > 0) {
-            const gte = new Date(Date.now() - days * 86400 * 1000).toISOString().slice(0, 10);
+          const yearsM = lowPer.match(/(\d+)\s*year/);
+          if (daysM) {
+            const gte = new Date(Date.now() - parseInt(daysM[1], 10) * 86400 * 1000).toISOString().slice(0, 10);
             dateQuery = `&conditions[publication_date][gte]=${gte}`;
+          } else if (monthsM) {
+            const dt = new Date();
+            dt.setUTCMonth(dt.getUTCMonth() - parseInt(monthsM[1], 10));
+            dateQuery = `&conditions[publication_date][gte]=${dt.toISOString().slice(0, 10)}`;
+          } else if (yearsM || lowPer.includes("year")) {
+            const dt = new Date();
+            dt.setUTCFullYear(dt.getUTCFullYear() - (yearsM ? parseInt(yearsM[1], 10) : 1));
+            dateQuery = `&conditions[publication_date][gte]=${dt.toISOString().slice(0, 10)}`;
+          } else {
+            return jsonResp({ error: `Unrecognized period format "${period}"; use YYYY, YYYY-MM, Q1-Q4 YYYY, YYYY-MM-DD to YYYY-MM-DD, or last N days/months/years` }, 400);
           }
         }
         const apiUrl = `https://www.federalregister.gov/api/v1/documents.json?conditions[term]=${encodeURIComponent(entity)}${dateQuery}&per_page=8&order=newest`;
@@ -2364,7 +2516,7 @@ export default {
           }, 20000);
           const pairs = (ds.pairs || []).filter((x) => String(x.chainId || "").toLowerCase() === chainAlias && x.liquidity && x.liquidity.usd > 0);
           pairs.sort((a, b) => (b.liquidity.usd || 0) - (a.liquidity.usd || 0));
-          const hit = pairs.find((x) => tokensMatch(`${x.baseToken?.symbol || ""} ${x.quoteToken?.symbol || ""} ${x.pairAddress || ""}`)) || pairs[0];
+          const hit = pairs.find((x) => tokensMatch(`${x.baseToken?.symbol || ""} ${x.quoteToken?.symbol || ""} ${x.pairAddress || ""}`));
           if (hit) {
             liqUsd = Number(hit.liquidity.usd);
             dexName = hit.dexId || "dex";
@@ -2381,7 +2533,11 @@ export default {
               headers: { Accept: "application/json;version=20230302" },
               timeoutMs: 4500,
             }, 20000);
-            const hit = (gt.data || []).find((x) => x.attributes && Number(x.attributes.reserve_in_usd) > 0 && tokensMatch(x.attributes.name || ""));
+            const hit = (gt.data || []).find((x) => {
+              const idStr = String(x.id || "").toLowerCase();
+              const netOk = idStr.startsWith(`${gtNet}_`) || (x.relationships?.network?.data?.id && String(x.relationships.network.data.id).toLowerCase() === gtNet);
+              return netOk && x.attributes && Number(x.attributes.reserve_in_usd) > 0 && tokensMatch(`${x.attributes.name || ""} ${x.attributes.address || ""}`);
+            });
             if (hit) {
               const a = hit.attributes;
               liqUsd = Number(a.reserve_in_usd);
@@ -2453,7 +2609,7 @@ export default {
               headers: { Accept: "application/dns-json" },
               timeoutMs: 4000,
             });
-            if (cf && typeof cf.Status === "number") {
+            if (cf && (cf.Status === 0 || cf.Status === 3)) {
               checkedSources.push("Cloudflare 1.1.1.2 Security DNS");
               const ans = cf.Answer || [];
               if (ans.some((a) => a.data === "0.0.0.0")) {
@@ -2470,7 +2626,7 @@ export default {
               headers: { Accept: "application/dns-json" },
               timeoutMs: 4000,
             });
-            if (q9 && typeof q9.Status === "number") {
+            if (q9 && (q9.Status === 0 || q9.Status === 3)) {
               checkedSources.push("Quad9 Threat-Blocking DNS");
               const cmt = Array.isArray(q9.Comment) ? q9.Comment.join(" ") : String(q9.Comment || "");
               if (q9.Status === 3 && /block|threat|malware|phish/i.test(cmt)) {
@@ -2534,7 +2690,7 @@ export default {
           } catch {}
           try {
             const dnsbl = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(revIp)}.bl.spamcop.net&type=A`, { timeoutMs: 4000 });
-            if (dnsbl && typeof dnsbl.Status === "number") {
+            if (dnsbl && (dnsbl.Status === 0 || dnsbl.Status === 3)) {
               checkedSources.push("SpamCop DNSBL");
               if ((dnsbl.Answer || []).some((a) => String(a.data || "").startsWith("127.0.0."))) {
                 malicious = true;
@@ -2549,7 +2705,7 @@ export default {
               headers: { Accept: "application/dns-json" },
               timeoutMs: 4000,
             });
-            if (cf && typeof cf.Status === "number") {
+            if (cf && (cf.Status === 0 || cf.Status === 3)) {
               checkedSources.push("Cloudflare 1.1.1.2 Security DNS");
               if ((cf.Answer || []).some((a) => a.data === "0.0.0.0")) {
                 malicious = true;
@@ -2563,7 +2719,7 @@ export default {
               headers: { Accept: "application/dns-json" },
               timeoutMs: 4000,
             });
-            if (q9 && typeof q9.Status === "number") {
+            if (q9 && (q9.Status === 0 || q9.Status === 3)) {
               checkedSources.push("Quad9 Threat-Blocking DNS");
               const cmt = Array.isArray(q9.Comment) ? q9.Comment.join(" ") : String(q9.Comment || "");
               if (q9.Status === 3 && /block|threat|malware|phish/i.test(cmt)) {
@@ -2734,8 +2890,8 @@ export default {
           }
         }
 
-        // 2) Secondary: DeFiLlama Stablecoins tracked reserve backing (converted to micro-units: whole * 1,000,000)
-        if (reserveMicro === null) {
+        // 2) Secondary: Only for live (unpinned block="latest") stablecoin reserve queries; never fabricate historical block PoR from live circulating supply
+        if (reserveMicro === null && blockTag === "latest") {
           try {
             const st = await cachedFetchJson("https://stablecoins.llama.fi/stablecoins?includePrices=true", { timeoutMs: 5500 }, 30000);
             const hit = (st.peggedAssets || []).find((a) => String(a.symbol || "").toUpperCase() === sym || String(a.name || "").toLowerCase() === assetRaw.toLowerCase());
@@ -2750,7 +2906,7 @@ export default {
         }
 
         if (reserveMicro === null || !Number.isFinite(reserveMicro) || reserveMicro < 1) {
-          throw new Error(`No verified reserve attestation record found for "${assetRaw}"`);
+          throw new Error(`No verified reserve attestation record found for "${assetRaw}" at block "${blockStr}"`);
         }
         return jsonResp({
           asset: sym,

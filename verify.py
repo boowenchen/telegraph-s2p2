@@ -5,18 +5,19 @@ Telegraph Protocol Season II · Part 2 — One-Command Zero-Dependency Live Veri
 Run with standard Python 3 (zero pip installs, zero API keys, zero private keys):
     python3 verify.py
 
-Verifies live against Cloudflare Workers edge runtime & devnode.telegraphprotocol.com:
-  1. Track 01 Miners: /health + sample live routes + devnode on-chain active/unknown/disqualified status
-  2. Track 02 Adapters: devnode registration status, champion wins, file-size & manifest hash match
+Fail-closed verification against Cloudflare Workers edge runtime, local artifacts, and devnode.telegraphprotocol.com:
+  1. Track 01 Miners: /health (routes >= 47) + sample live routes + devnode on-chain identity/status/YAML hash match
+  2. Track 02 Adapters: full pure-Python Ethereum Keccak-256 recomputation of every local `.safetensors` file
+     matched against BOTH manifest and live devnode `wasm_hash`, plus registration/status breakdown
   3. Track 03 Eval Pool: live devnode admitted/eligible count & distinct canonical intents
   4. Telegraph MCP Evidence: verifies multi-day UTC redacted wallet-escrow transcripts
-
-Exits with code 0 only if all live checks succeed without unreachable/mismatch failures; otherwise exits 1.
 """
 import glob
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -24,8 +25,106 @@ from concurrent.futures import ThreadPoolExecutor
 WALLET = "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B"
 WORKER = "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev"
 DEVNODE = "https://devnode.telegraphprotocol.com"
-UA = "Mozilla/5.0 TelegraphVerify/1.1"
+UA = "Mozilla/5.0 TelegraphVerify/1.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+# --- Pure-Python zero-dependency Ethereum Keccak-256 (original Keccak padding 0x01) ---
+_KECCAK_RC = [
+    0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
+    0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
+    0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A,
+    0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
+    0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
+    0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008,
+]
+_KECCAK_ROT = [
+    [0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61],
+    [28, 55, 25, 21, 56], [27, 20, 39, 8, 14],
+]
+_M64 = (1 << 64) - 1
+
+
+def _keccak_f1600(st):
+    for rc in _KECCAK_RC:
+        c = [st[x] ^ st[x + 5] ^ st[x + 10] ^ st[x + 15] ^ st[x + 20] for x in range(5)]
+        d = [c[(x - 1) % 5] ^ (((c[(x + 1) % 5] << 1) | (c[(x + 1) % 5] >> 63)) & _M64) for x in range(5)]
+        for i in range(25):
+            st[i] ^= d[i % 5]
+        b = [0] * 25
+        for x in range(5):
+            for y in range(5):
+                r = _KECCAK_ROT[x][y]
+                v = st[x + 5 * y]
+                b[y + 5 * ((2 * x + 3 * y) % 5)] = ((v << r) | (v >> (64 - r))) & _M64 if r else v
+        for x in range(5):
+            for y in range(5):
+                st[x + 5 * y] = b[x + 5 * y] ^ ((~b[((x + 1) % 5) + 5 * y] & _M64) & b[((x + 2) % 5) + 5 * y])
+        st[0] ^= rc
+
+
+def keccak256_file(path: str) -> str:
+    # Fast path 1: optional installed crypto libraries
+    try:
+        from Crypto.Hash import keccak as _pycrypto_keccak  # type: ignore
+        k = _pycrypto_keccak.new(digest_bits=256)
+        with open(path, "rb") as f:
+            for ch in iter(lambda: f.read(1 << 20), b""):
+                k.update(ch)
+        return k.hexdigest()
+    except Exception:
+        pass
+    try:
+        from eth_hash.auto import keccak as _eth_keccak  # type: ignore
+        return _eth_keccak(open(path, "rb").read()).hex()
+    except Exception:
+        pass
+    # Fast path 2: Foundry `cast keccak` binary (if installed on PATH or ~/.foundry/bin)
+    cast_bin = shutil.which("cast") or os.path.expanduser("~/.foundry/bin/cast")
+    if not os.path.isfile(cast_bin) and os.path.isfile(cast_bin + ".exe"):
+        cast_bin = cast_bin + ".exe"
+    if cast_bin and os.path.isfile(cast_bin):
+        try:
+            with open(path, "rb") as f:
+                r = subprocess.run([cast_bin, "keccak"], stdin=f, capture_output=True, timeout=30)
+            if r.returncode == 0:
+                h = r.stdout.decode("utf-8", "replace").strip().lower().removeprefix("0x")
+                if len(h) == 64:
+                    return h
+        except Exception:
+            pass
+    # Zero-dependency pure-Python Ethereum Keccak-256 fallback
+    rate = 136
+    st = [0] * 25
+    buf = bytearray()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(1 << 16)
+            if not chunk:
+                break
+            buf.extend(chunk)
+            off = 0
+            n = len(buf)
+            while off + rate <= n:
+                blk = buf[off : off + rate]
+                for i in range(17):
+                    st[i] ^= int.from_bytes(blk[8 * i : 8 * i + 8], "little")
+                _keccak_f1600(st)
+                off += rate
+            if off:
+                del buf[:off]
+    # Keccak-256 domain separator 0x01 ... 0x80
+    buf.append(0x01)
+    while len(buf) < rate:
+        buf.append(0x00)
+    buf[-1] |= 0x80
+    for i in range(17):
+        st[i] ^= int.from_bytes(buf[8 * i : 8 * i + 8], "little")
+    _keccak_f1600(st)
+    out = bytearray()
+    for i in range(4):
+        out.extend(st[i].to_bytes(8, "little"))
+    return out.hex()
 
 
 def get_json(url, timeout=20):
@@ -39,9 +138,10 @@ def verify_track1():
     failures = []
     try:
         st, health = get_json(f"{WORKER}/health", timeout=15)
-        print(f"  Worker /health: HTTP {st} -> status={health.get('status')} routes={health.get('routes')}")
-        if st != 200 or health.get("status") != "ok":
-            failures.append(f"Worker /health unhealthy: {st}")
+        routes_n = int(health.get("routes") or 0)
+        print(f"  Worker /health: HTTP {st} -> status={health.get('status')} routes={routes_n}")
+        if st != 200 or health.get("status") != "ok" or routes_n < 47:
+            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=47)")
     except Exception as e:
         print(f"  Worker /health: UNREACHABLE ({e})")
         failures.append(f"Worker /health unreachable: {e}")
@@ -79,38 +179,42 @@ def verify_track1():
         slug, mid, exp_hash = it
         try:
             _, d = get_json(f"{DEVNODE}/api/miners/{mid}", timeout=15)
-            m = d.get("miner") or {}
-            st_val = m.get("activation_status") or "unknown"
+            m = d.get("miner")
+            if not isinstance(m, dict) or not m.get("activation_status"):
+                return (slug, mid, "invalid_payload", None, False, False)
+            st_val = str(m["activation_status"])
             dq = (st_val == "disqualified") or bool(m.get("disqualified"))
             live_hash = (m.get("yaml_hash") or "").lower().removeprefix("0x")
             exp_clean = (exp_hash or "").lower().removeprefix("0x")
-            hash_ok = (not exp_clean) or (not live_hash) or (live_hash == exp_clean)
+            hash_ok = bool(live_hash) and bool(exp_clean) and (live_hash == exp_clean)
             return (slug, mid, st_val, dq, True, hash_ok)
         except Exception:
             return (slug, mid, "unreachable", None, False, False)
 
     counts = {}
     disq = 0
-    unreachable = 0
+    unverified = 0
     hash_mismatch = 0
     with ThreadPoolExecutor(max_workers=12) as ex:
-        for slug, mid, s, dq, reachable, hash_ok in ex.map(fetch_m, items):
+        for slug, mid, s, dq, verified, hash_ok in ex.map(fetch_m, items):
             counts[s] = counts.get(s, 0) + 1
-            if not reachable:
-                unreachable += 1
+            if not verified:
+                unverified += 1
             else:
                 if dq:
                     disq += 1
                 if not hash_ok:
                     hash_mismatch += 1
 
-    disq_label = "UNKNOWN (all unreachable)" if unreachable == len(items) else str(disq)
+    disq_label = "UNKNOWN (unverified)" if unverified == len(items) else str(disq)
     print(
         f"  Devnode registered miners ({len(items)}): {counts} | "
-        f"disqualified={disq_label} | unreachable={unreachable} | yaml_hash_mismatches={hash_mismatch}"
+        f"disqualified={disq_label} | unverified={unverified} | yaml_hash_mismatches={hash_mismatch}"
     )
-    if unreachable > 0:
-        failures.append(f"Track 01 devnode unreachable for {unreachable}/{len(items)} miners")
+    if unverified > 0:
+        failures.append(f"Track 01 devnode unverified/invalid for {unverified}/{len(items)} miners")
+    if counts.get("active", 0) == 0:
+        failures.append("Track 01 has 0 active miners")
     if disq > 0:
         failures.append(f"Track 01 disqualified miners detected: {disq}")
     if hash_mismatch > 0:
@@ -119,7 +223,7 @@ def verify_track1():
 
 
 def verify_track2():
-    print("\n=== [Track 02] Evaluator Adapters (LoRA-v2) ===")
+    print("\n=== [Track 02] Evaluator Adapters (LoRA-v2, Real Keccak-256 Check) ===")
     failures = []
     reg_path = os.path.join(HERE, "adapters", "registered-adapters.json")
     if not os.path.exists(reg_path):
@@ -135,43 +239,49 @@ def verify_track2():
         exp_keccak = (info.get("keccak256") or "").lower().removeprefix("0x")
         exp_size = info.get("size_bytes")
         local_fp = os.path.join(HERE, "adapters", f"{fam}.safetensors")
-        local_ok = os.path.isfile(local_fp) and (exp_size is None or os.path.getsize(local_fp) == exp_size)
+        local_hash_ok = False
+        if os.path.isfile(local_fp) and (exp_size is None or os.path.getsize(local_fp) == exp_size) and exp_keccak:
+            local_hash_ok = keccak256_file(local_fp).lower() == exp_keccak
         try:
             _, d = get_json(f"{DEVNODE}/api/wasm/{aid}", timeout=15)
-            a = d.get("wasm") or d
-            s = a.get("activation_status") or a.get("status") or "unknown"
+            a = d.get("wasm") if isinstance(d.get("wasm"), dict) else d
+            s = a.get("activation_status") or a.get("status")
+            if not s:
+                return (fam, aid, "invalid_payload", None, False, local_hash_ok, False)
             live_hash = (a.get("wasm_hash") or a.get("hash") or "").lower().removeprefix("0x")
-            hash_match = bool(live_hash) and (live_hash == exp_keccak)
-            return (fam, aid, s, a.get("score"), True, local_ok, hash_match)
+            hash_match = bool(live_hash) and bool(exp_keccak) and (live_hash == exp_keccak)
+            return (fam, aid, str(s), a.get("score"), True, local_hash_ok, hash_match)
         except Exception:
-            return (fam, aid, "unreachable", None, False, local_ok, False)
+            return (fam, aid, "unreachable", None, False, local_hash_ok, False)
 
     counts = {}
-    unreachable = 0
+    unverified = 0
     local_bad = 0
     hash_bad = 0
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for fam, aid, s, sc, reachable, local_ok, hash_match in ex.map(fetch_a, items):
+        for fam, aid, s, sc, verified, local_hash_ok, hash_match in ex.map(fetch_a, items):
             counts[s] = counts.get(s, 0) + 1
-            if not reachable:
-                unreachable += 1
+            if not verified:
+                unverified += 1
             elif not hash_match:
                 hash_bad += 1
-            if not local_ok:
+            if not local_hash_ok:
                 local_bad += 1
             if s == "active":
-                print(f"  [CHAMPION ACTIVE] #{aid} {fam} score={sc} keccak_match={hash_match}")
+                print(f"  [CHAMPION ACTIVE] #{aid} {fam} score={sc} keccak_verified={local_hash_ok and hash_match}")
 
     print(
         f"  Devnode registered adapters ({len(items)}): {counts} | "
-        f"unreachable={unreachable} | local_file_bad={local_bad} | onchain_keccak_mismatch={hash_bad}"
+        f"unverified={unverified} | local_keccak_mismatch={local_bad} | onchain_keccak_mismatch={hash_bad}"
     )
-    if unreachable > 0:
-        failures.append(f"Track 02 devnode unreachable for {unreachable}/{len(items)} adapters")
+    if unverified > 0:
+        failures.append(f"Track 02 devnode unverified/invalid for {unverified}/{len(items)} adapters")
     if local_bad > 0:
-        failures.append(f"Track 02 local safetensors missing/size mismatch: {local_bad}")
+        failures.append(f"Track 02 local safetensors missing or Keccak-256 mismatch: {local_bad}")
     if hash_bad > 0:
         failures.append(f"Track 02 on-chain Keccak-256 hash mismatch: {hash_bad}")
+    if counts.get("active", 0) + counts.get("pending", 0) == 0:
+        failures.append("Track 02 has 0 active or pending adapters (all rejected/unverified)")
     return failures
 
 
@@ -209,8 +319,8 @@ def verify_track3():
         f"  Live devnode rows: total={len(rows)} | eligible+admitted={active_rows} "
         f"| rejected={rej} ({rej_pct:.2f}%) | distinct_intents={len(intents)}"
     )
-    if active_rows == 0:
-        failures.append("Track 03 returned 0 active rows")
+    if active_rows == 0 or len(intents) == 0:
+        failures.append("Track 03 returned 0 active rows or 0 intents")
     return failures
 
 
