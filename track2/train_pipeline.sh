@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd ~/telegraph-s2p2/telegraph-wasm-baseline
-. .venv/bin/activate
-export PATH="$HOME/go125/go/bin:$PATH"
-mkdir -p data dist runs /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist
-cp /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-data/*.jsonl data/
+BASELINE_DIR="${TELEGRAPH_BASELINE_DIR:-$HOME/telegraph-wasm-baseline}"
+DATA_SRC="${TELEGRAPH_TRACK2_DATA_DIR:-$(pwd)/track2/data}"
+DIST_OUT="${TELEGRAPH_TRACK2_DIST_DIR:-$(pwd)/adapters}"
+cd "$BASELINE_DIR"
+[ -f .venv/bin/activate ] && . .venv/bin/activate
+mkdir -p data dist runs "$DIST_OUT"
+cp "$DATA_SRC"/*.jsonl data/
 
 INTENTS=(
   ROUTE_ETA
@@ -61,8 +63,8 @@ for intent in "${INTENTS[@]}"; do
     --foundation-onnx foundation/foundation.json \
     --score
 
-  cp "dist/${intent}.safetensors" /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/
-  cp dist/${intent}*json /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/ 2>/dev/null || true
+  cp "dist/${intent}.safetensors" "$DIST_OUT/"
+  cp dist/${intent}*json "$DIST_OUT/" 2>/dev/null || true
   echo "[$(date -u +%H:%M:%SZ)] DONE: $intent"
 done
 

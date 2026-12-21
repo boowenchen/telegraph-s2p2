@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd ~/telegraph-s2p2/telegraph-wasm-baseline
-. .venv/bin/activate
-export PATH="$HOME/go125/go/bin:$PATH"
-mkdir -p data dist runs /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist
+BASELINE_DIR="${TELEGRAPH_BASELINE_DIR:-$HOME/telegraph-wasm-baseline}"
+DATA_SRC="${TELEGRAPH_TRACK2_DATA_DIR:-$(pwd)/track2/data}"
+DIST_OUT="${TELEGRAPH_TRACK2_DIST_DIR:-$(pwd)/adapters}"
+cd "$BASELINE_DIR"
+[ -f .venv/bin/activate ] && . .venv/bin/activate
+mkdir -p data dist runs "$DIST_OUT"
 
 INTENTS=(
   PLAGIARISM_DETECTION
@@ -13,7 +15,7 @@ INTENTS=(
 )
 
 for intent in "${INTENTS[@]}"; do
-  cp "/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-data/${intent}.jsonl" "data/${intent}.jsonl"
+  cp "$DATA_SRC/${intent}.jsonl" "data/${intent}.jsonl"
 done
 
 export FOUNDATION_MODEL_PATH="$(pwd)/foundation/foundation.json"
@@ -102,8 +104,8 @@ for intent in "${INTENTS[@]}"; do
     verify_bit_exact "$intent" "dist/${intent}.safetensors"
   fi
 
-  cp "dist/${intent}.safetensors" /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/
-  cp "dist/${intent}.verify.json" /mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/
+  cp "dist/${intent}.safetensors" "$DIST_OUT/"
+  cp "dist/${intent}.verify.json" "$DIST_OUT/"
   echo "[$(date -u +%H:%M:%SZ)] DONE & COPIED: $intent"
 done
 

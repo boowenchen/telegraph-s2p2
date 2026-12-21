@@ -1,7 +1,42 @@
-// Telegraph Protocol S2 Part 2 — 35 Distinct Authoritative Public-API Miners
+// Telegraph Protocol S2 Part 2 — 47 Distinct Authoritative Public-API Miners
 // Hosted on Cloudflare Workers (zero-cost edge runtime, no private keys, no paid upstream APIs)
 
 const UA = "TelegraphS2P2Miners/1.0 (https://github.com/boowenchen/telegraph-s2p2; contact@sidecoo.com)";
+
+// Short-lived in-isolate TTL cache (30s) to cushion single-upstream rate limits without stale data
+const MEM_CACHE = new Map();
+function cacheGet(key) {
+  const hit = MEM_CACHE.get(key);
+  if (!hit) return null;
+  if (Date.now() > hit.exp) {
+    MEM_CACHE.delete(key);
+    return null;
+  }
+  return hit.val;
+}
+function cacheSet(key, val, ttlMs = 30000) {
+  if (MEM_CACHE.size >= 256) {
+    const firstKey = MEM_CACHE.keys().next().value;
+    if (firstKey !== undefined) MEM_CACHE.delete(firstKey);
+  }
+  MEM_CACHE.set(key, { val, exp: Date.now() + ttlMs });
+}
+async function cachedFetchJson(url, opts = {}, ttlMs = 30000) {
+  const key = `j:${url}`;
+  const hit = cacheGet(key);
+  if (hit !== null) return hit;
+  const val = await fetchJson(url, opts);
+  cacheSet(key, val, ttlMs);
+  return val;
+}
+
+// Verified Ethereum mainnet Chainlink Proof-of-Reserve feeds (8 decimals standard on-chain)
+const CHAINLINK_POR_FEEDS = {
+  WBTC: { addr: "0xa81FE04086865e63E12dD3776978E49DEEa2ea4e", chain: "ethereum", dec: 8, name: "Wrapped Bitcoin (Chainlink PoR)" },
+  TUSD: { addr: "0xBE456fd14720C3aCCc30A2013Bffd782c9Cb75D5", chain: "ethereum", dec: 8, name: "TrueUSD (Chainlink PoR)" },
+  PAXG: { addr: "0x9944D86CEB9160aF5C5feB251FD671923323f8C3", chain: "ethereum", dec: 8, name: "Paxos Gold (Chainlink PoR)" },
+  CBBTC: { addr: "0x2665701293fCbEB223D11A08D826563EDcCE423A", chain: "ethereum", dec: 8, name: "Coinbase Wrapped BTC (Chainlink PoR)" },
+};
 
 const ETH_RPCS = {
   ethereum: [
@@ -278,9 +313,9 @@ function parseChainAndAddr(rawToken, rawChain) {
   }
   const sym = s.toUpperCase().split(/[\s/,]+/)[0];
   if (KNOWN_TOKENS[sym]) {
-    return { addr: KNOWN_TOKENS[sym].addr, chain: rawChain ? c : KNOWN_TOKENS[sym].chain, symbol: sym, dec: KNOWN_TOKENS[sym].dec };
+    return { addr: KNOWN_TOKENS[sym].addr, chain: rawChain ? c : KNOWN_TOKENS[sym].chain, symbol: sym, dec: KNOWN_TOKENS[sym].dec, known: true };
   }
-  return { addr: KNOWN_TOKENS.USDC.addr, chain: "ethereum", symbol: sym };
+  return { addr: null, chain: rawChain ? c : "ethereum", symbol: sym, known: false };
 }
 
 async function wikiResearchFallback(q) {
@@ -324,7 +359,7 @@ export default {
     }
 
     if (path === "/" || path === "/health") {
-      return jsonResp({ status: "ok", service: "telegraph-s2p2-miners", routes: 35, as_of: new Date().toISOString() });
+      return jsonResp({ status: "ok", service: "telegraph-s2p2-miners", routes: 47, as_of: new Date().toISOString() });
     }
 
     let body = null;
@@ -335,61 +370,126 @@ export default {
     const nowIso = new Date().toISOString();
 
     try {
-      // 1. FX Frankfurter (ECB)
+      // 1. FX Frankfurter (ECB) with short cache & Open ExchangeRate-API failover
       if (path === "/m/fx-frankfurter") {
         const from = String(p.from_currency || p.base || "USD").toUpperCase().slice(0, 3);
         const to = String(p.to_currency || p.currency || p.to || "EUR").toUpperCase().slice(0, 3);
         const amount = parseFloat(p.amount || "100");
-        const d = await fetchJson(`https://api.frankfurter.app/latest?from=${from}&to=${to}`);
-        const rate = Number(d.rates[to]);
+        let rate = null, asOf = nowIso, src = "https://api.frankfurter.app";
+        try {
+          const d = await cachedFetchJson(`https://api.frankfurter.app/latest?from=${from}&to=${to}`, {}, 30000);
+          if (d && d.rates && d.rates[to] !== undefined) {
+            rate = Number(d.rates[to]);
+            asOf = d.date || nowIso;
+          }
+        } catch {}
+        if (rate === null || !Number.isFinite(rate) || rate <= 0) {
+          const d2 = await cachedFetchJson(`https://open.er-api.com/v6/latest/${from}`, {}, 30000);
+          if (d2 && d2.rates && d2.rates[to] !== undefined) {
+            rate = Number(d2.rates[to]);
+            asOf = d2.time_last_update_utc || nowIso;
+            src = "https://open.er-api.com";
+          }
+        }
+        if (rate === null || !Number.isFinite(rate) || rate <= 0) throw new Error(`FX rate unavailable for ${from}/${to}`);
         return jsonResp({
           base: from, currency: to, rate,
           from_currency: from, to_currency: to, amount,
           converted_amount: Number((rate * amount).toFixed(6)),
-          as_of: d.date, source: "https://api.frankfurter.app",
+          as_of: asOf, source: src,
         });
       }
 
-      // 2. FX Open ExchangeRate-API (2nd independent FX source)
+      // 2. FX Open ExchangeRate-API (2nd independent FX source) with cache & Frankfurter failover
       if (path === "/m/fx-erapi") {
         const from = String(p.from_currency || p.base || "USD").toUpperCase().slice(0, 3);
         const to = String(p.to_currency || p.currency || p.to || "EUR").toUpperCase().slice(0, 3);
         const amount = parseFloat(p.amount || "100");
-        const d = await fetchJson(`https://open.er-api.com/v6/latest/${from}`);
-        const rate = Number(d.rates[to]);
+        let rate = null, asOf = nowIso, src = "https://open.er-api.com";
+        try {
+          const d = await cachedFetchJson(`https://open.er-api.com/v6/latest/${from}`, {}, 30000);
+          if (d && d.rates && d.rates[to] !== undefined) {
+            rate = Number(d.rates[to]);
+            asOf = d.time_last_update_utc || nowIso;
+          }
+        } catch {}
+        if (rate === null || !Number.isFinite(rate) || rate <= 0) {
+          const d2 = await cachedFetchJson(`https://api.frankfurter.app/latest?from=${from}&to=${to}`, {}, 30000);
+          if (d2 && d2.rates && d2.rates[to] !== undefined) {
+            rate = Number(d2.rates[to]);
+            asOf = d2.date || nowIso;
+            src = "https://api.frankfurter.app";
+          }
+        }
+        if (rate === null || !Number.isFinite(rate) || rate <= 0) throw new Error(`FX rate unavailable for ${from}/${to}`);
         return jsonResp({
           base: from, currency: to, rate,
           from_currency: from, to_currency: to, amount,
           converted_amount: Number((rate * amount).toFixed(6)),
-          as_of: d.time_last_update_utc || nowIso, source: "https://open.er-api.com",
+          as_of: asOf, source: src,
         });
       }
 
-      // 3. Crypto Spot — Coinbase
+      // 3. Crypto Spot — Coinbase with short cache & Kraken failover
       if (path === "/m/crypto-coinbase") {
         const sym = String(p.symbol || "BTC").toUpperCase().replace(/[^A-Z0-9]/g, "");
-        const d = await fetchJson(`https://api.coinbase.com/v2/exchange-rates?currency=${sym}`);
-        const price = parseFloat(d.data.rates.USD);
-        return jsonResp({ symbol: sym, price_usd: price, as_of: nowIso, source: "https://api.coinbase.com" });
+        let price = null, src = "https://api.coinbase.com";
+        try {
+          const d = await cachedFetchJson(`https://api.coinbase.com/v2/exchange-rates?currency=${sym}`, {}, 15000);
+          const v = parseFloat(d?.data?.rates?.USD);
+          if (Number.isFinite(v) && v > 0) price = v;
+        } catch {}
+        if (price === null) {
+          const kMap = { BTC: "XBTUSD", ETH: "ETHUSD", SOL: "SOLUSD", LINK: "LINKUSD", DOGE: "XDGUSD", XRP: "XRPUSD", ADA: "ADAUSD", AVAX: "AVAXUSD", DOT: "DOTUSD", MATIC: "POLUSD", POL: "POLUSD", UNI: "UNIUSD", AAVE: "AAVEUSD", LTC: "LTCUSD" };
+          const pair = kMap[sym] || `${sym}USD`;
+          const dk = await cachedFetchJson(`https://api.kraken.com/0/public/Ticker?pair=${pair}`, {}, 15000);
+          const k = Object.keys(dk.result || {})[0];
+          const v = k ? parseFloat(dk.result[k].c[0]) : NaN;
+          if (Number.isFinite(v) && v > 0) { price = v; src = "https://api.kraken.com"; }
+        }
+        if (price === null) throw new Error(`Spot price unavailable for ${sym}`);
+        return jsonResp({ symbol: sym, price_usd: price, as_of: nowIso, source: src });
       }
 
-      // 4. Crypto Spot — Kraken
+      // 4. Crypto Spot — Kraken with short cache & Coinbase failover
       if (path === "/m/crypto-kraken") {
         const sym = String(p.symbol || "BTC").toUpperCase().replace(/[^A-Z0-9]/g, "");
         const kMap = { BTC: "XBTUSD", ETH: "ETHUSD", SOL: "SOLUSD", LINK: "LINKUSD", DOGE: "XDGUSD", XRP: "XRPUSD", ADA: "ADAUSD", AVAX: "AVAXUSD", DOT: "DOTUSD", MATIC: "POLUSD", POL: "POLUSD", UNI: "UNIUSD", AAVE: "AAVEUSD", LTC: "LTCUSD" };
         const pair = kMap[sym] || `${sym}USD`;
-        const d = await fetchJson(`https://api.kraken.com/0/public/Ticker?pair=${pair}`);
-        const k = Object.keys(d.result || {})[0];
-        if (!k) throw new Error(`Kraken pair ${pair} not found`);
-        const price = parseFloat(d.result[k].c[0]);
-        return jsonResp({ symbol: sym, pair: k, price_usd: price, as_of: nowIso, source: "https://api.kraken.com" });
+        let price = null, kPair = pair, src = "https://api.kraken.com";
+        try {
+          const d = await cachedFetchJson(`https://api.kraken.com/0/public/Ticker?pair=${pair}`, {}, 15000);
+          const k = Object.keys(d.result || {})[0];
+          if (k) {
+            const v = parseFloat(d.result[k].c[0]);
+            if (Number.isFinite(v) && v > 0) { price = v; kPair = k; }
+          }
+        } catch {}
+        if (price === null) {
+          const dc = await cachedFetchJson(`https://api.coinbase.com/v2/exchange-rates?currency=${sym}`, {}, 15000);
+          const v = parseFloat(dc?.data?.rates?.USD);
+          if (Number.isFinite(v) && v > 0) { price = v; src = "https://api.coinbase.com"; }
+        }
+        if (price === null) throw new Error(`Kraken pair ${pair} not found`);
+        return jsonResp({ symbol: sym, pair: kPair, price_usd: price, as_of: nowIso, source: src });
       }
 
-      // 5. Crypto Spot — Binance.US
+      // 5. Crypto Spot — Binance.US with short cache & Coinbase failover
       if (path === "/m/crypto-binanceus") {
         const sym = String(p.symbol || "BTC").toUpperCase().replace(/[^A-Z0-9]/g, "");
-        const d = await fetchJson(`https://api.binance.us/api/v3/ticker/price?symbol=${sym}USD`);
-        return jsonResp({ symbol: sym, price_usd: parseFloat(d.price), as_of: nowIso, source: "https://api.binance.us" });
+        let price = null, src = "https://api.binance.us";
+        try {
+          const d = await cachedFetchJson(`https://api.binance.us/api/v3/ticker/price?symbol=${sym}USD`, {}, 15000);
+          const v = parseFloat(d?.price);
+          if (Number.isFinite(v) && v > 0) price = v;
+        } catch {}
+        if (price === null) {
+          const dc = await cachedFetchJson(`https://api.coinbase.com/v2/exchange-rates?currency=${sym}`, {}, 15000);
+          const v = parseFloat(dc?.data?.rates?.USD);
+          if (Number.isFinite(v) && v > 0) { price = v; src = "https://api.coinbase.com"; }
+        }
+        if (price === null) throw new Error(`Spot price unavailable for ${sym}`);
+        return jsonResp({ symbol: sym, price_usd: price, as_of: nowIso, source: src });
       }
 
       // 6. Weather Current & Forecast — Open-Meteo (honors window_hours!)
@@ -434,19 +534,31 @@ export default {
         let tmax = null, tmin = null, prec = 0, wcode = 0, src = "https://archive-api.open-meteo.com";
         try {
           const d = await fetchJson(`https://archive-api.open-meteo.com/v1/archive?latitude=${geo.lat}&longitude=${geo.lon}&start_date=${date}&end_date=${date}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=UTC`);
-          if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_max[0] !== null) {
-            tmax = Number(d.daily.temperature_2m_max[0]);
-            tmin = Number(d.daily.temperature_2m_min[0]);
-            prec = Number(d.daily.precipitation_sum[0] ?? 0);
-            wcode = d.daily.weather_code[0] ?? 0;
+          if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_max[0] !== null && d.daily.temperature_2m_max[0] !== undefined) {
+            const vMax = Number(d.daily.temperature_2m_max[0]);
+            const vMin = d.daily.temperature_2m_min && d.daily.temperature_2m_min[0] !== null && d.daily.temperature_2m_min[0] !== undefined ? Number(d.daily.temperature_2m_min[0]) : null;
+            if (Number.isFinite(vMax) && vMin !== null && Number.isFinite(vMin)) {
+              tmax = vMax;
+              tmin = vMin;
+              prec = Number(d.daily.precipitation_sum[0] ?? 0);
+              wcode = d.daily.weather_code[0] ?? 0;
+            }
           }
         } catch {}
         if (tmax === null) {
           const d2 = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&start_date=${date}&end_date=${date}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=UTC`);
-          tmax = Number(d2.daily.temperature_2m_max[0]);
-          tmin = Number(d2.daily.temperature_2m_min[0]);
-          prec = Number(d2.daily.precipitation_sum[0] ?? 0);
-          wcode = d2.daily.weather_code[0] ?? 0;
+          const rawMax = d2.daily && d2.daily.temperature_2m_max ? d2.daily.temperature_2m_max[0] : null;
+          const rawMin = d2.daily && d2.daily.temperature_2m_min ? d2.daily.temperature_2m_min[0] : null;
+          if (rawMax === null || rawMax === undefined || rawMin === null || rawMin === undefined) {
+            throw new Error(`No temperature observation available for ${geo.name} on ${date}`);
+          }
+          tmax = Number(rawMax);
+          tmin = Number(rawMin);
+          if (!Number.isFinite(tmax) || !Number.isFinite(tmin)) {
+            throw new Error(`Invalid temperature observation for ${geo.name} on ${date}`);
+          }
+          prec = Number((d2.daily.precipitation_sum && d2.daily.precipitation_sum[0]) ?? 0);
+          wcode = (d2.daily.weather_code && d2.daily.weather_code[0]) ?? 0;
           src = "https://api.open-meteo.com";
         }
         const cond = wmoDesc(wcode);
@@ -510,7 +622,7 @@ export default {
         const proj = String(p.project || "aave-v3").toLowerCase().replace(/\s+/g, "-");
         const sym = String(p.symbol || "USDC").toUpperCase();
         const chain = String(p.chain || "Ethereum").toLowerCase();
-        const d = await fetchJson("https://yields.llama.fi/pools");
+        const d = await cachedFetchJson("https://yields.llama.fi/pools", {}, 30000);
         const matches = (d.data || []).filter((x) => {
           const pm = String(x.project || "").toLowerCase();
           const sm = String(x.symbol || "").toUpperCase();
@@ -537,6 +649,7 @@ export default {
       if (path === "/m/goplus-holders") {
         const chainIds = { ethereum: "1", eth: "1", bsc: "56", bnb: "56", polygon: "137", arbitrum: "42161", base: "8453", optimism: "10", avalanche: "43114" };
         const info = parseChainAndAddr(p.token, p.chain);
+        if (!info.addr) return jsonResp({ error: `Unknown token symbol "${p.token}"; provide a contract address or known token symbol` }, 400);
         const cid = chainIds[info.chain] || "1";
         try {
           const d = await fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${cid}?contract_addresses=${info.addr.toLowerCase()}`);
@@ -642,18 +755,19 @@ export default {
             src = "https://blockstream.info/api/fee-estimates";
           }
           const cb = await fetchJson("https://api.coinbase.com/v2/exchange-rates?currency=BTC").catch(() => null);
-          const btcUsd = cb ? parseFloat(cb.data.rates.USD) : 90000;
-          const fastSatVb = Number(fees.fastestFee || 10);
-          const txUsd = Number(((fastSatVb * 140) / 1e8 * btcUsd).toFixed(4));
+          const btcUsd = cb && cb.data && cb.data.rates && cb.data.rates.USD ? parseFloat(cb.data.rates.USD) : null;
+          const fastSatVb = Number(fees.fastestFee);
+          if (!Number.isFinite(fastSatVb) || fastSatVb <= 0) throw new Error("Invalid Bitcoin mempool fee estimate");
+          const txUsd = btcUsd ? Number(((fastSatVb * 140) / 1e8 * btcUsd).toFixed(4)) : null;
           return jsonResp({
             chain: "bitcoin",
-            gas_price_gwei: fastSatVb,
+            fee_rate: fastSatVb,
             unit: "sat/vB",
             fastest_sat_vb: fastSatVb,
             half_hour_sat_vb: Number(fees.halfHourFee || fastSatVb),
             hour_sat_vb: Number(fees.hourFee || fastSatVb),
             transfer_fee_usd: txUsd,
-            summary: `Bitcoin mempool fees: fastest ${fastSatVb} sat/vB, 30-min ${fees.halfHourFee} sat/vB, 1-hour ${fees.hourFee} sat/vB (~$${txUsd} for 140 vB SegWit tx).`,
+            summary: `Bitcoin mempool fees: fastest ${fastSatVb} sat/vB, 30-min ${fees.halfHourFee} sat/vB, 1-hour ${fees.hourFee} sat/vB${txUsd !== null ? ` (~$${txUsd} for 140 vB SegWit tx)` : ""}.`,
             as_of: nowIso,
             source: src,
           });
@@ -664,23 +778,24 @@ export default {
               method: "POST", headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getRecentPrioritizationFees", params: [] }),
               timeoutMs: 4500,
-            }).catch(() => null),
+            }),
             fetchJson("https://api.coinbase.com/v2/exchange-rates?currency=SOL").catch(() => null),
           ]);
           const arr = (feesR && feesR.result) || [];
+          if (!arr.length) throw new Error("Solana prioritization fee RPC returned empty list");
           const vals = arr.map((x) => Number(x.prioritizationFee || 0)).sort((a, b) => a - b);
-          const medMicro = vals.length ? vals[Math.floor(vals.length / 2)] : 1000;
-          const solUsd = cb ? parseFloat(cb.data.rates.USD) : 150;
+          const medMicro = vals[Math.floor(vals.length / 2)];
+          const solUsd = cb && cb.data && cb.data.rates && cb.data.rates.USD ? parseFloat(cb.data.rates.USD) : null;
           const baseSol = 0.000005 + (medMicro * 200000) / 1e15;
-          const feeUsd = Number((baseSol * solUsd).toFixed(6));
+          const feeUsd = solUsd ? Number((baseSol * solUsd).toFixed(6)) : null;
           return jsonResp({
             chain: "solana",
-            gas_price_gwei: medMicro,
+            fee_rate: medMicro,
             unit: "microLamports/CU",
             base_fee_lamports: 5000,
             median_priority_microlamports: medMicro,
             transfer_fee_usd: feeUsd,
-            summary: `Solana base fee 5,000 lamports (0.000005 SOL) + median priority fee ${medMicro} microLamports/CU (~$${feeUsd} USD).`,
+            summary: `Solana base fee 5,000 lamports (0.000005 SOL) + median priority fee ${medMicro} microLamports/CU${feeUsd !== null ? ` (~$${feeUsd} USD)` : ""}.`,
             as_of: nowIso,
             source: "https://api.mainnet-beta.solana.com",
           });
@@ -702,17 +817,17 @@ export default {
         const gwei = Number(BigInt(gasHex)) / 1e9;
         const baseGwei = blk && blk.baseFeePerGas ? Number(BigInt(blk.baseFeePerGas)) / 1e9 : gwei;
         const prioGwei = prioHex ? Number(BigInt(prioHex)) / 1e9 : Math.max(0, gwei - baseGwei);
-        const defaultPx = nativeSym === "ETH" ? 3000 : nativeSym === "BNB" ? 600 : nativeSym === "AVAX" ? 30 : 0.5;
-        const nativeUsd = cb && cb.data && cb.data.rates && cb.data.rates.USD ? parseFloat(cb.data.rates.USD) : defaultPx;
-        const feeUsd = Number(((gwei * 21000) / 1e9 * nativeUsd).toFixed(6));
+        const nativeUsd = cb && cb.data && cb.data.rates && cb.data.rates.USD ? parseFloat(cb.data.rates.USD) : null;
+        const feeUsd = nativeUsd ? Number(((gwei * 21000) / 1e9 * nativeUsd).toFixed(6)) : null;
         return jsonResp({
           chain,
           native_token: nativeSym,
+          unit: "gwei",
           gas_price_gwei: Number(gwei.toFixed(6)),
           base_fee_gwei: Number(baseGwei.toFixed(6)),
           priority_fee_gwei: Number(prioGwei.toFixed(6)),
           transfer_fee_usd: feeUsd,
-          summary: `${chain} live gas price: ${gwei.toFixed(4)} Gwei (base ${baseGwei.toFixed(4)} Gwei, priority ${prioGwei.toFixed(4)} Gwei); standard 21,000-gas transfer ~$${feeUsd} USD.`,
+          summary: `${chain} live gas price: ${gwei.toFixed(4)} Gwei (base ${baseGwei.toFixed(4)} Gwei, priority ${prioGwei.toFixed(4)} Gwei)${feeUsd !== null ? `; standard 21,000-gas transfer ~$${feeUsd} USD` : ""}.`,
           as_of: nowIso,
           source: primaryRpc(chain),
         });
@@ -758,15 +873,42 @@ export default {
           } catch {}
         }
         if (!diff) {
-          const st = await fastFetch("https://api.blockchain.info/stats", true).catch(() => null);
-          diff = Number((st && st.difficulty) || 101646841608568);
-          rewardSats = 315000000;
-          source = "https://api.blockchain.info/stats";
+          // Real block fallback: Blockchain.info exact block height endpoint (computes exact difficulty from nBits + actual tx fees)
+          try {
+            const bi = await fastFetch(`https://blockchain.info/block-height/${height}?format=json`, true);
+            const blk = (bi.blocks || []).find((b) => b.main_chain) || (bi.blocks || [])[0];
+            if (blk && blk.bits) {
+              bhash = blk.hash || bhash;
+              const bits = Number(blk.bits);
+              const exp = (bits >>> 24) & 0xff;
+              const mant = bits & 0x007fffff;
+              const target = mant * Math.pow(2, 8 * (exp - 3));
+              const maxTarget = 0x00ffff * Math.pow(2, 8 * (0x1d - 3));
+              if (target > 0) diff = maxTarget / target;
+              const subsidy = height >= 840000 ? 312500000 : height >= 630000 ? 625000000 : 1250000000;
+              rewardSats = subsidy + Number(blk.fee || 0);
+              source = `https://www.blockchain.com/explorer/blocks/btc/${height}`;
+            }
+          } catch {}
+        }
+        if (!diff) {
+          throw new Error(`Failed to fetch Bitcoin block ${height} difficulty and reward from Blockstream/Mempool/Blockchain.info`);
         }
         const hashrateEh = (diff * 4294967296) / 600 / 1e18;
         const hpSats = (rewardSats * 144) / (hashrateEh * 1000);
-        const cb = await fastFetch("https://api.coinbase.com/v2/exchange-rates?currency=BTC", true).catch(() => null);
-        const btcUsd = cb ? parseFloat(cb.data.rates.USD) : 90000;
+        let btcUsd = null;
+        try {
+          const cb = await fastFetch("https://api.coinbase.com/v2/exchange-rates?currency=BTC", true);
+          const v = parseFloat(cb?.data?.rates?.USD);
+          if (Number.isFinite(v) && v > 0) btcUsd = v;
+        } catch {}
+        if (btcUsd === null) {
+          const kr = await fastFetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD", true).catch(() => null);
+          const k = kr && kr.result ? Object.keys(kr.result)[0] : null;
+          const v = k ? parseFloat(kr.result[k].c[0]) : NaN;
+          if (Number.isFinite(v) && v > 0) btcUsd = v;
+        }
+        if (btcUsd === null) throw new Error("Failed to fetch live BTC/USD spot price for hashprice");
         const hpUsd = (hpSats / 1e8) * btcUsd;
         return jsonResp({
           block_height: height,
@@ -794,13 +936,18 @@ export default {
         // Case A: Bitcoin tx (64 hex chars without 0x, or chain mentions btc/bitcoin)
         if ((/^[0-9a-fA-F]{64}$/.test(txHash) && !txHash.startsWith("0x")) || rawChain.includes("btc") || rawChain.includes("bitcoin")) {
           const h = txHash.replace(/^0x/, "");
-          let btx = null, bsrc = "";
+          let btx = null, bsrc = "", saw404 = false, hadErr = false;
           for (const base of ["https://mempool.space/api", "https://blockstream.info/api"]) {
             try {
-              btx = await fetchJson(`${base}/tx/${encodeURIComponent(h)}`, { timeoutMs: 4500 });
+              const r = await fetch(`${base}/tx/${encodeURIComponent(h)}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(4500) });
+              if (r.status === 404) { saw404 = true; continue; }
+              if (!r.ok) { hadErr = true; continue; }
+              btx = await r.json();
               bsrc = base.includes("mempool") ? `https://mempool.space/tx/${h}` : `https://blockstream.info/tx/${h}`;
               break;
-            } catch {}
+            } catch {
+              hadErr = true;
+            }
           }
           if (btx) {
             const outSats = (btx.vout || []).reduce((a, v) => a + (v.value || 0), 0);
@@ -817,6 +964,14 @@ export default {
               source: bsrc,
             });
           }
+          if (saw404) {
+            return jsonResp({
+              tx_hash: h, chain: "bitcoin", status: "not_found", from: "", to: "", block_number: 0, value_eth: 0, gas_used: 0, fee_eth: 0,
+              summary: `Bitcoin transaction ${h} was not found on Mempool.space or Blockstream.`,
+              source: "https://mempool.space",
+            });
+          }
+          throw new Error(`Bitcoin transaction lookup failed upstream (${hadErr ? "upstream_unavailable" : "unknown"})`);
         }
 
         // Case B: Solana tx (base58 80-90 chars or chain mentions sol)
@@ -918,14 +1073,36 @@ export default {
         let addr = String(p.address || "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa").trim();
         const chainRaw = String(p.chain || "").toLowerCase();
         if (addr.startsWith("0x") || addr.endsWith(".eth") || ["ethereum","eth","base","arbitrum","optimism","polygon","bsc","bnb","avalanche"].some((c) => chainRaw.includes(c))) {
-          const chain = chainRaw.includes("arb") ? "arbitrum" : chainRaw.includes("base") ? "base" : chainRaw.includes("opt") ? "optimism" : chainRaw.includes("poly") ? "polygon" : chainRaw.includes("bsc") || chainRaw.includes("bnb") ? "bsc" : "ethereum";
+          const chain = chainRaw.includes("arb") ? "arbitrum" : chainRaw.includes("base") ? "base" : chainRaw.includes("opt") ? "optimism" : chainRaw.includes("poly") ? "polygon" : chainRaw.includes("bsc") || chainRaw.includes("bnb") ? "bsc" : chainRaw.includes("avax") ? "avalanche" : "ethereum";
           if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
             const ens = await fetchJson(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(addr)}`).catch(() => null);
             if (ens && ens.address) addr = ens.address;
           }
+          const tokRaw = String(p.token || "").trim();
+          if (tokRaw && !["eth", "matic", "pol", "bnb", "avax", "native"].includes(tokRaw.toLowerCase())) {
+            const tinfo = parseChainAndAddr(tokRaw, chain);
+            if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}"; provide contract address or known token symbol` }, 400);
+            const padAddr = addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+            const [balHex, decHex] = await Promise.all([
+              rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x70a08231" + padAddr }, "latest"]),
+              tinfo.dec !== undefined ? Promise.resolve("0x" + tinfo.dec.toString(16)) : rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x313ce567" }, "latest"]),
+            ]);
+            const dec = parseInt(decHex || "0x12", 16);
+            const rawBal = BigInt(balHex || "0x0");
+            const whole = Number(rawBal) / Math.pow(10, dec);
+            return jsonResp({
+              address: addr,
+              chain: tinfo.chain,
+              token: tinfo.addr,
+              balance: Number(whole.toFixed(6)),
+              token_symbol: tinfo.symbol,
+              as_of: nowIso,
+              source: primaryRpc(tinfo.chain),
+            });
+          }
           const balHex = await rpcCall(chain, "eth_getBalance", [addr, "latest"]);
           const eth = Number(BigInt(balHex || "0x0")) / 1e18;
-          return jsonResp({ address: addr, chain, balance: Number(eth.toFixed(8)), token_symbol: chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : "ETH", as_of: nowIso, source: primaryRpc(chain) });
+          return jsonResp({ address: addr, chain, balance: Number(eth.toFixed(8)), token_symbol: chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : chain === "avalanche" ? "AVAX" : "ETH", as_of: nowIso, source: primaryRpc(chain) });
         }
         let d = null, btcSrc = "";
         for (const base of ["https://mempool.space/api", "https://blockstream.info/api"]) {
@@ -979,6 +1156,7 @@ export default {
         const tokRaw = String(p.token || "").trim();
         if (tokRaw && !["eth", "matic", "pol", "bnb", "avax", "native"].includes(tokRaw.toLowerCase())) {
           const tinfo = parseChainAndAddr(tokRaw, chain);
+          if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}"; provide contract address or known token symbol` }, 400);
           const padAddr = addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
           const [balHex, decHex] = await Promise.all([
             rpcCall(tinfo.chain, "eth_call", [{ to: tinfo.addr, data: "0x70a08231" + padAddr }, blockTag]),
@@ -1004,7 +1182,9 @@ export default {
         ]);
         const wei = BigInt(balHex || "0x0");
         const eth = Number(wei) / 1e18;
-        const gwei = Number(wei / 1000000000n);
+        // Preserve 6 decimal places in Gwei without BigInt integer truncation (500,000,000 wei -> 0.5 Gwei)
+        const gweiMicro = (wei * 1000000n) / 1000000000n;
+        const gwei = Number(gweiMicro) / 1e6;
         const symMap = { ethereum: "ETH", base: "ETH", arbitrum: "ETH", optimism: "ETH", polygon: "POL", bsc: "BNB", avalanche: "AVAX" };
         return jsonResp({
           address: addr,
@@ -1464,10 +1644,11 @@ export default {
         if (/^[A-Z0-9]{20}$/i.test(company)) {
           gleifUrls.unshift(`https://api.gleif.org/api/v1/lei-records/${encodeURIComponent(company.toUpperCase())}`);
         }
-        let rec = null;
+        let rec = null, gleifSucceeded = false;
         for (const u of gleifUrls) {
           try {
             const d = await fetchJson(u);
+            gleifSucceeded = true;
             const arr = Array.isArray(d.data) ? d.data : (d.data ? [d.data] : []);
             if (arr.length > 0) {
               // Prefer ACTIVE record matching jurisdiction or shortest legalName (parent company over 401k plan)
@@ -1495,16 +1676,18 @@ export default {
             source: `https://search.gleif.org/#/record/${rec.id}`,
           });
         }
-        // Fallback: SEC EDGAR company_tickers or Wikipedia summary
-        const fb = await wikiResearchFallback(`${company} ${jur} corporation`);
+        if (!gleifSucceeded) {
+          throw new Error(`GLEIF LEI API unavailable for "${company}"`);
+        }
         return jsonResp({
           legal_name: company,
-          registration_id: "UNAVAILABLE_IN_GLEIF",
-          active: true,
+          registration_id: "NOT_FOUND_IN_GLEIF",
+          active: false,
+          verified: false,
           jurisdiction: jur || "UNKNOWN",
-          registered_address: fb.brief,
+          registered_address: "No matching GLEIF LEI record found",
           incorporated: "",
-          source: fb.sources[0] || "https://search.gleif.org/",
+          source: "https://search.gleif.org/",
         });
       }
 
@@ -1635,11 +1818,11 @@ export default {
         // 1) NY Fed Official Reference Rates (SOFR, EFFR, OBFR, BGCR, TGCR)
         if (/sofr|effr|fed\s*fund|obfr|bgcr|tgcr/.test(low)) {
           try {
-            const nyf = await fetchJson("https://markets.newyorkfed.org/api/rates/all/latest.json");
+            const nyf = await cachedFetchJson("https://markets.newyorkfed.org/api/rates/all/latest.json", {}, 60000);
             const arr = nyf.refRates || [];
             const want = low.includes("effr") || low.includes("fed") ? "EFFR" : low.includes("obfr") ? "OBFR" : low.includes("bgcr") ? "BGCR" : low.includes("tgcr") ? "TGCR" : "SOFR";
-            const hit = arr.find((x) => x.type === want) || arr[0];
-            if (hit && hit.percentRate !== undefined) {
+            const hit = arr.find((x) => x.type === want);
+            if (hit && hit.percentRate !== undefined && Number.isFinite(Number(hit.percentRate))) {
               return jsonResp({
                 rate: `${hit.type} (${rateName})`,
                 rate_pct: Number(hit.percentRate),
@@ -1649,34 +1832,68 @@ export default {
             }
           } catch {}
         }
-        // 2) FRED Official CSV (30Y Mortgage, 15Y Mortgage, Prime, 10Y Treasury, Fed Funds)
-        const fredSeries = low.includes("30") || low.includes("mortgage") ? "MORTGAGE30US"
-          : low.includes("15") ? "MORTGAGE15US"
+        // 2) Mortgage & Benchmark Tenors: Freddie Mac PMMS Official CSV (15Y/30Y mortgage) + FRED CSV failover
+        const fredSeries = /\b15[\s-]*(?:yr|year)\b/.test(low) ? "MORTGAGE15US"
+          : (/\b30[\s-]*(?:yr|year)\b/.test(low) || low.includes("mortgage")) ? "MORTGAGE30US"
           : low.includes("prime") ? "DPRIME"
-          : low.includes("10") || low.includes("dgs10") ? "DGS10"
-          : low.includes("2-year") || low.includes("2 year") ? "DGS2"
+          : (/\b10[\s-]*(?:yr|year)\b/.test(low) || low.includes("dgs10")) ? "DGS10"
+          : /\b2[\s-]*(?:yr|year)\b/.test(low) ? "DGS2"
           : low.includes("fed") ? "FEDFUNDS" : null;
-        if (fredSeries) {
+        if (fredSeries === "MORTGAGE15US" || fredSeries === "MORTGAGE30US") {
           try {
-            const csv = await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${fredSeries}`);
-            const lines = csv.trim().split(/\r?\n/).reverse();
+            let pmms = cacheGet("t:freddiemac_pmms");
+            if (pmms === null) {
+              pmms = await fetchText("https://www.freddiemac.com/pmms/docs/PMMS_history.csv", { timeoutMs: 6000 });
+              cacheSet("t:freddiemac_pmms", pmms, 300000);
+            }
+            const colIdx = fredSeries === "MORTGAGE15US" ? 3 : 1; // date,pmms30,pmms30p,pmms15,...
+            const lines = pmms.trim().split(/\r?\n/).reverse();
             for (const ln of lines) {
-              const [dt, val] = ln.split(",");
-              if (val && val !== "." && !isNaN(parseFloat(val))) {
+              const cols = ln.split(",");
+              const val = cols[colIdx] ? cols[colIdx].trim() : "";
+              if (val && !isNaN(parseFloat(val))) {
                 return jsonResp({
-                  rate: `${rateName} (FRED ${fredSeries})`,
+                  rate: `${rateName} (Freddie Mac PMMS / ${fredSeries})`,
                   rate_pct: parseFloat(val),
-                  record_date: dt,
-                  source: `https://fred.stlouisfed.org/series/${fredSeries}`,
+                  record_date: cols[0].trim(),
+                  source: "https://www.freddiemac.com/pmms",
                 });
               }
             }
           } catch {}
         }
-        // 3) Fallback: US Treasury Fiscal Data Average Interest Rates
-        const d = await fetchJson("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date&page[size]=20");
-        const rows = d.data || [];
-        const hit = rows.find((r) => String(r.security_desc || "").toLowerCase().includes(low)) || rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury notes")) || rows[0];
+        if (fredSeries) {
+          const fredKey = `t:fred:${fredSeries}`;
+          let csv = cacheGet(fredKey);
+          if (csv === null) {
+            const cosd = new Date(Date.now() - 400 * 86400 * 1000).toISOString().slice(0, 10);
+            csv = await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${fredSeries}&cosd=${cosd}`, { timeoutMs: 6500 });
+            cacheSet(fredKey, csv, 60000);
+          }
+          const lines = csv.trim().split(/\r?\n/).reverse();
+          for (const ln of lines) {
+            const [dt, val] = ln.split(",");
+            if (val && val !== "." && !isNaN(parseFloat(val))) {
+              return jsonResp({
+                rate: `${rateName} (FRED ${fredSeries})`,
+                rate_pct: parseFloat(val),
+                record_date: dt,
+                source: `https://fred.stlouisfed.org/series/${fredSeries}`,
+              });
+            }
+          }
+          throw new Error(`FRED series ${fredSeries} returned no valid rate observation for "${rateName}"`);
+        }
+        // 3) Fallback: US Treasury Fiscal Data Average Interest Rates (only for treasury/bill/note/bond/tips queries)
+        const d = await cachedFetchJson("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date&page[size]=25", {}, 60000);
+        const rows = Array.isArray(d.data) ? d.data : [];
+        const hit = rows.find((r) => String(r.security_desc || "").toLowerCase().includes(low))
+          || (low.includes("treasury") || low.includes("note") ? rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury notes")) : null)
+          || (low.includes("bill") ? rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury bills")) : null)
+          || (low.includes("bond") ? rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury bonds")) : null);
+        if (!hit || hit.avg_interest_rate_amt === undefined) {
+          throw new Error(`No authoritative interest rate match found for "${rateName}"`);
+        }
         return jsonResp({
           rate: hit.security_desc,
           rate_pct: parseFloat(hit.avg_interest_rate_amt),
@@ -1876,7 +2093,21 @@ export default {
       if (path === "/m/invoice-reconcile") {
         const inv = String(p.invoice || "");
         const led = String(p.ledger || "");
-        const numsIn = (s) => (s.match(/-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?/g) || []).map((x) => Math.round(parseFloat(x.replace(/,/g, "")) * 100));
+        const parseDecimalToCents = (tok) => {
+          const clean = tok.replace(/,/g, "");
+          const neg = clean.startsWith("-");
+          const body = neg ? clean.slice(1) : clean;
+          const [intPart, fracPart = ""] = body.split(".");
+          const padded = (fracPart + "00").slice(0, 2);
+          const third = fracPart.length > 2 ? parseInt(fracPart[2], 10) : 0;
+          let cents = parseInt(intPart || "0", 10) * 100 + parseInt(padded, 10) + (third >= 5 ? 1 : 0);
+          return neg ? -cents : cents;
+        };
+        const numsIn = (s) => {
+          // Match full amounts with optional thousands separators without splitting 4+ digit plain numbers (e.g. 1234.56)
+          const matches = s.match(/(?<![\d.])-(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])|(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])/g) || [];
+          return matches.map(parseDecimalToCents);
+        };
         const invCents = numsIn(inv);
         const ledCents = numsIn(led);
         const invTotal = invCents.length ? invCents[invCents.length - 1] : 0;
@@ -1899,11 +2130,13 @@ export default {
         const rawT = String(p.ticker || p.symbol || "AAPL").trim().toUpperCase().replace(/[^A-Z0-9.\-^]/g, "") || "AAPL";
         let price = null, prevClose = null, cur = "USD", mktState = "REGULAR", exch = "US", srcUrl = "";
         try {
-          const y = await fetchJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(rawT)}?interval=1d&range=5d`, { timeoutMs: 5000 });
+          const y = await cachedFetchJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(rawT)}?interval=1d&range=5d`, { timeoutMs: 5000 }, 20000);
           const meta = y && y.chart && y.chart.result && y.chart.result[0] && y.chart.result[0].meta;
-          if (meta && meta.regularMarketPrice !== undefined) {
-            price = Number(meta.regularMarketPrice);
-            prevClose = Number(meta.chartPreviousClose ?? meta.previousClose ?? price);
+          const rawPx = meta ? meta.regularMarketPrice : null;
+          if (rawPx !== null && rawPx !== undefined && Number.isFinite(Number(rawPx)) && Number(rawPx) >= 0.01) {
+            price = Number(rawPx);
+            const rawPrev = meta.chartPreviousClose ?? meta.previousClose;
+            prevClose = rawPrev !== null && rawPrev !== undefined && Number.isFinite(Number(rawPrev)) ? Number(rawPrev) : price;
             cur = meta.currency || "USD";
             mktState = meta.marketState || "REGULAR";
             exch = meta.exchangeName || "US";
@@ -1917,14 +2150,14 @@ export default {
           if (lines.length >= 2) {
             const cols = lines[1].split(",");
             const cVal = parseFloat(cols[6]);
-            if (!isNaN(cVal) && cVal > 0) {
+            if (Number.isFinite(cVal) && cVal >= 0.01) {
               price = cVal;
               prevClose = parseFloat(cols[3]) || cVal;
               srcUrl = `https://stooq.com/q/?s=${stSym}`;
             }
           }
         }
-        if (price === null) throw new Error(`No equity price found for ${rawT}`);
+        if (price === null || !Number.isFinite(price) || price < 0.01) throw new Error(`No valid equity price (>= $0.01) found for ${rawT}`);
         return jsonResp({
           ticker: rawT,
           price_usd: Number(price.toFixed(4)),
@@ -1942,7 +2175,7 @@ export default {
       if (path === "/m/ssl-crtsh") {
         let host = String(p.host || p.domain || "ethereum.org").trim().toLowerCase();
         host = host.replace(/^https?:\/\//, "").split("/")[0].split(":")[0].trim();
-        let tlsOk = false, httpStatus = 0, issuer = "", notAfter = "", ctCount = 0;
+        let tlsOk = false, tlsChecked = false, httpStatus = 0, issuer = "", notAfter = "", ctCount = 0, ctActive = false, ctChecked = false;
         try {
           const ac = new AbortController();
           const tid = setTimeout(() => ac.abort(), 4500);
@@ -1950,27 +2183,36 @@ export default {
           clearTimeout(tid);
           httpStatus = r.status;
           tlsOk = true;
-        } catch {}
+          tlsChecked = true;
+        } catch {
+          tlsChecked = true;
+          tlsOk = false;
+        }
         try {
-          const ct = await fetchJson(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json`, { timeoutMs: 5000 });
+          const ct = await cachedFetchJson(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json`, { timeoutMs: 5000 }, 60000);
+          ctChecked = true;
           if (Array.isArray(ct) && ct.length > 0) {
             ctCount = ct.length;
             const nowMs = Date.now();
             const activeCerts = ct.filter((c) => c.not_after && Date.parse(c.not_after + "Z") > nowMs);
+            ctActive = activeCerts.length > 0;
             const newest = activeCerts[0] || ct[0];
             issuer = String(newest.issuer_name || "").slice(0, 140);
             notAfter = String(newest.not_after || "");
-            if (!tlsOk && activeCerts.length > 0) tlsOk = true;
           }
         } catch {}
+        // Never promote a failed live TLS handshake to certificate_valid=true based solely on historical CT logs
         return jsonResp({
           host,
           certificate_valid: Boolean(tlsOk),
+          live_tls_ok: Boolean(tlsOk),
+          ct_active_record_found: ctActive,
+          ct_checked: ctChecked,
           http_status: httpStatus,
-          issuer: issuer || "Verified via live TLS handshake",
+          issuer: issuer || (tlsOk ? "Verified via live TLS handshake" : "Live TLS handshake failed"),
           not_after: notAfter || null,
           ct_records: ctCount,
-          summary: `TLS/SSL certificate for ${host} is ${tlsOk ? "VALID" : "INVALID/UNREACHABLE"}${notAfter ? ` (not_after=${notAfter}, issuer=${issuer.slice(0, 80)})` : ""}.`,
+          summary: `Live TLS/SSL handshake for ${host}: ${tlsOk ? "VALID" : "FAILED/UNREACHABLE"}${notAfter ? ` (latest CT not_after=${notAfter}, issuer=${issuer.slice(0, 80)})` : ""}.`,
           as_of: nowIso,
           source: `https://crt.sh/?q=${encodeURIComponent(host)}`,
         });
@@ -2023,11 +2265,32 @@ export default {
         });
       }
 
-      // 39. U.S. Federal Register Regulatory Filings & Rules Monitor
+      // 39. U.S. Federal Register Regulatory Filings & Rules Monitor (honors period date filters + 30s cache)
       if (path === "/m/fedreg-rules") {
         const entity = String(p.entity || p.query || "SEC").trim();
         const period = String(p.period || "recent").trim();
-        const fr = await fetchJson(`https://www.federalregister.gov/api/v1/documents.json?conditions[term]=${encodeURIComponent(entity)}&per_page=8&order=newest`, { timeoutMs: 5500 });
+        const lowPer = period.toLowerCase();
+        let dateQuery = "";
+        const rangeM = period.match(/\b(20\d{2}-\d{2}-\d{2})\s*(?:to|-|\.\.)\s*(20\d{2}-\d{2}-\d{2})\b/);
+        const yrM = period.match(/\b(19\d{2}|20\d{2})\b/);
+        if (rangeM) {
+          dateQuery = `&conditions[publication_date][gte]=${rangeM[1]}&conditions[publication_date][lte]=${rangeM[2]}`;
+        } else if (yrM) {
+          dateQuery = `&conditions[publication_date][gte]=${yrM[1]}-01-01&conditions[publication_date][lte]=${yrM[1]}-12-31`;
+        } else {
+          const daysM = lowPer.match(/(\d+)\s*day/);
+          const monthsM = lowPer.match(/(\d+)\s*month/);
+          let days = 0;
+          if (daysM) days = parseInt(daysM[1], 10);
+          else if (monthsM) days = parseInt(monthsM[1], 10) * 30;
+          else if (lowPer.includes("year")) days = 365;
+          if (days > 0) {
+            const gte = new Date(Date.now() - days * 86400 * 1000).toISOString().slice(0, 10);
+            dateQuery = `&conditions[publication_date][gte]=${gte}`;
+          }
+        }
+        const apiUrl = `https://www.federalregister.gov/api/v1/documents.json?conditions[term]=${encodeURIComponent(entity)}${dateQuery}&per_page=8&order=newest`;
+        const fr = await cachedFetchJson(apiUrl, { timeoutMs: 5500 }, 30000);
         const docs = fr.results || [];
         const filings = docs.slice(0, 6).map((d) => `${d.publication_date || ""} [${d.type || "Notice"}] ${d.title || ""}`.trim());
         const urls = docs.slice(0, 6).map((d) => d.html_url).filter(Boolean);
@@ -2081,23 +2344,32 @@ export default {
         });
       }
 
-      // 41. DEX Liquidity Depth Verifier — DexScreener + GeckoTerminal + DeFiLlama Pools failover
+      // 41. DEX Liquidity Depth Verifier — DexScreener + GeckoTerminal + DeFiLlama Pools failover (strict chain & pair match!)
       if (path === "/m/gecko-dex") {
         const pool = String(p.pool || p.pair || "USDC WETH").trim();
         const chain = String(p.chain || "ethereum").trim().toLowerCase();
-        let liqUsd = null, dexName = "", pairAddr = "", priceUsd = null, vol24h = null, srcUrl = "";
-        const chainAlias = chain === "eth" ? "ethereum" : chain === "arb" ? "arbitrum" : chain === "op" ? "optimism" : chain === "matic" ? "polygon" : chain;
+        let liqUsd = null, dexName = "", pairAddr = "", priceUsd = null, vol24h = null, srcUrl = "", matchedChain = "";
+        const chainAlias = chain === "eth" ? "ethereum" : chain === "arb" ? "arbitrum" : chain === "op" ? "optimism" : chain === "matic" || chain === "pol" ? "polygon" : chain;
+        const gtNetMap = { ethereum: "eth", arbitrum: "arbitrum", optimism: "optimism", base: "base", polygon: "polygon_pos", bsc: "bsc", solana: "solana", avalanche: "avax" };
+        const gtNet = gtNetMap[chainAlias] || chainAlias;
+        const toks = pool.toUpperCase().split(/[\s\/\-_]+/).filter(Boolean);
+        const tokensMatch = (text) => {
+          const up = String(text || "").toUpperCase();
+          return toks.every((t) => up.includes(t) || (t === "ETH" && up.includes("WETH")) || (t === "WETH" && up.includes("ETH")));
+        };
         try {
-          const ds = await fetchJson(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(pool)}`, {
+          const ds = await cachedFetchJson(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(pool)}`, {
             headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
             timeoutMs: 5500,
-          });
-          const pairs = ds.pairs || [];
-          const hit = pairs.find((x) => String(x.chainId || "").toLowerCase() === chainAlias && x.liquidity && x.liquidity.usd > 0) || pairs.find((x) => x.liquidity && x.liquidity.usd > 0);
+          }, 20000);
+          const pairs = (ds.pairs || []).filter((x) => String(x.chainId || "").toLowerCase() === chainAlias && x.liquidity && x.liquidity.usd > 0);
+          pairs.sort((a, b) => (b.liquidity.usd || 0) - (a.liquidity.usd || 0));
+          const hit = pairs.find((x) => tokensMatch(`${x.baseToken?.symbol || ""} ${x.quoteToken?.symbol || ""} ${x.pairAddress || ""}`)) || pairs[0];
           if (hit) {
             liqUsd = Number(hit.liquidity.usd);
             dexName = hit.dexId || "dex";
             pairAddr = hit.pairAddress || "";
+            matchedChain = String(hit.chainId || chainAlias).toLowerCase();
             priceUsd = hit.priceUsd ? Number(hit.priceUsd) : null;
             vol24h = hit.volume && hit.volume.h24 ? Number(hit.volume.h24) : null;
             srcUrl = hit.url || `https://dexscreener.com/${hit.chainId}/${pairAddr}`;
@@ -2105,16 +2377,17 @@ export default {
         } catch {}
         if (liqUsd === null) {
           try {
-            const gt = await fetchJson(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(pool)}&page=1`, {
+            const gt = await cachedFetchJson(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(pool)}&network=${encodeURIComponent(gtNet)}&page=1`, {
               headers: { Accept: "application/json;version=20230302" },
               timeoutMs: 4500,
-            });
-            const hit = (gt.data || []).find((x) => x.attributes && Number(x.attributes.reserve_in_usd) > 0);
+            }, 20000);
+            const hit = (gt.data || []).find((x) => x.attributes && Number(x.attributes.reserve_in_usd) > 0 && tokensMatch(x.attributes.name || ""));
             if (hit) {
               const a = hit.attributes;
               liqUsd = Number(a.reserve_in_usd);
               dexName = "geckoterminal";
               pairAddr = a.address || "";
+              matchedChain = chainAlias;
               priceUsd = a.base_token_price_usd ? Number(a.base_token_price_usd) : null;
               vol24h = a.volume_usd && a.volume_usd.h24 ? Number(a.volume_usd.h24) : null;
               srcUrl = "https://www.geckoterminal.com/";
@@ -2122,52 +2395,56 @@ export default {
           } catch {}
         }
         if (liqUsd === null) {
-          // Failover 3: DeFiLlama Yields/DEX pools (zero-key, high-capacity)
-          const dl = await fetchJson("https://yields.llama.fi/pools", { timeoutMs: 6000 });
-          const toks = pool.toUpperCase().split(/[\s\/\-_]+/).filter(Boolean);
-          const pools = (dl.data || []).filter((x) => Number(x.tvlUsd) > 0);
-          const hit = pools.find((x) => String(x.chain || "").toLowerCase() === chainAlias && toks.every((t) => String(x.symbol || "").toUpperCase().includes(t)))
-            || pools.find((x) => toks.every((t) => String(x.symbol || "").toUpperCase().includes(t)))
-            || pools.find((x) => String(x.chain || "").toLowerCase() === chainAlias && toks.some((t) => String(x.symbol || "").toUpperCase().includes(t)));
+          // Failover 3: DeFiLlama Yields/DEX pools (strict chain + all pair tokens match!)
+          const dl = await cachedFetchJson("https://yields.llama.fi/pools", { timeoutMs: 6000 }, 30000);
+          const pools = (dl.data || []).filter((x) => Number(x.tvlUsd) > 0 && String(x.chain || "").toLowerCase() === chainAlias && tokensMatch(x.symbol || ""));
+          pools.sort((a, b) => (b.tvlUsd || 0) - (a.tvlUsd || 0));
+          const hit = pools[0];
           if (hit) {
             liqUsd = Number(hit.tvlUsd);
             dexName = hit.project || "defillama-dex";
             pairAddr = hit.pool || "";
+            matchedChain = chainAlias;
             srcUrl = `https://defillama.com/yields/pool/${hit.pool}`;
           }
         }
-        if (liqUsd === null) throw new Error(`No DEX liquidity found for ${pool}`);
+        if (liqUsd === null) throw new Error(`No DEX liquidity pool matching "${pool}" found on chain "${chainAlias}"`);
         return jsonResp({
           pool,
-          chain,
+          chain: matchedChain || chainAlias,
           liquidity_usd: Number(liqUsd.toFixed(2)),
           dex: dexName,
           pair_address: pairAddr,
           price_usd: priceUsd,
           volume_24h_usd: vol24h,
-          summary: `Live DEX liquidity for ${pool} on ${chain} (${dexName} ${pairAddr.slice(0, 10)}): $${liqUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })} USD${vol24h ? `, 24h volume $${vol24h.toLocaleString("en-US", { maximumFractionDigits: 0 })}` : ""}.`,
+          summary: `Live DEX liquidity for ${pool} on ${matchedChain || chainAlias} (${dexName} ${pairAddr.slice(0, 10)}): $${liqUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })} USD${vol24h ? `, 24h volume $${vol24h.toLocaleString("en-US", { maximumFractionDigits: 0 })}` : ""}.`,
           as_of: nowIso,
           source: srcUrl,
         });
       }
 
-      // 42. Malicious / Phishing URL Scanner — abuse.ch URLhaus + Cloudflare Family DNS (1.1.1.3)
+      // 42. Malicious / Phishing URL Scanner — OpenPhish Feed + Cloudflare Security DNS (1.1.1.2) + Quad9 Threat DNS
       if (path === "/m/urlhaus-phish") {
         const rawUrl = String(p.url || "https://ethereum.org").trim();
         const urlNorm = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
         let host = rawUrl.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].toLowerCase();
-        let malicious = false, threat = "none", details = "Not listed in abuse.ch URLhaus or Cloudflare malware/phishing DNS filter";
+        let malicious = false, threat = "none", details = "Not listed in OpenPhish feed, Cloudflare 1.1.1.2 Security DNS, or Quad9 Threat DNS";
+        const checkedSources = [];
         try {
-          const uh = await fetchJson("https://urlhaus-api.abuse.ch/v1/url/", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: `url=${encodeURIComponent(urlNorm)}`,
-            timeoutMs: 4500,
-          });
-          if (uh && uh.query_status === "ok") {
-            malicious = true;
-            threat = uh.threat || "malware_download";
-            details = `Listed in URLhaus (status=${uh.url_status}, threat=${threat}, tags=${(uh.tags || []).join(",")})`;
+          let feedTxt = cacheGet("t:openphish");
+          if (feedTxt === null) {
+            feedTxt = await fetchText("https://openphish.com/feed.txt", { timeoutMs: 4500 });
+            cacheSet("t:openphish", feedTxt, 60000);
+          }
+          if (typeof feedTxt === "string" && feedTxt.length > 0) {
+            checkedSources.push("OpenPhish Community Feed");
+            const lowNorm = urlNorm.toLowerCase().replace(/\/+$/, "");
+            const lines = feedTxt.split(/\r?\n/);
+            if (lines.some((ln) => ln.trim().toLowerCase().replace(/\/+$/, "") === lowNorm || (host && ln.toLowerCase().includes(`://${host}/`)))) {
+              malicious = true;
+              threat = "phishing_url";
+              details = "Matched active phishing entry in OpenPhish community feed";
+            }
           }
         } catch {}
         if (!malicious && host) {
@@ -2176,13 +2453,36 @@ export default {
               headers: { Accept: "application/dns-json" },
               timeoutMs: 4000,
             });
-            const ans = cf.Answer || [];
-            if (ans.some((a) => a.data === "0.0.0.0")) {
-              malicious = true;
-              threat = "malware_or_phishing_blocked";
-              details = `Blocked (0.0.0.0 sinkhole) by Cloudflare Security DNS (1.1.1.2)`;
+            if (cf && typeof cf.Status === "number") {
+              checkedSources.push("Cloudflare 1.1.1.2 Security DNS");
+              const ans = cf.Answer || [];
+              if (ans.some((a) => a.data === "0.0.0.0")) {
+                malicious = true;
+                threat = "malware_or_phishing_blocked";
+                details = "Blocked (0.0.0.0 sinkhole) by Cloudflare Security DNS (1.1.1.2)";
+              }
             }
           } catch {}
+        }
+        if (!malicious && host) {
+          try {
+            const q9 = await fetchJson(`https://dns.quad9.net:5053/dns-query?name=${encodeURIComponent(host)}&type=A`, {
+              headers: { Accept: "application/dns-json" },
+              timeoutMs: 4000,
+            });
+            if (q9 && typeof q9.Status === "number") {
+              checkedSources.push("Quad9 Threat-Blocking DNS");
+              const cmt = Array.isArray(q9.Comment) ? q9.Comment.join(" ") : String(q9.Comment || "");
+              if (q9.Status === 3 && /block|threat|malware|phish/i.test(cmt)) {
+                malicious = true;
+                threat = "quad9_threat_blocked";
+                details = `Blocked by Quad9 Threat-Blocking DNS (${cmt})`;
+              }
+            }
+          } catch {}
+        }
+        if (checkedSources.length === 0) {
+          throw new Error(`All URL threat-intelligence upstreams failed for ${urlNorm}`);
         }
         return jsonResp({
           url: urlNorm,
@@ -2190,53 +2490,103 @@ export default {
           safe: !malicious,
           malicious,
           threat,
+          checked_sources: checkedSources,
           verdict: malicious ? "UNSAFE" : "SAFE",
-          summary: `URL ${urlNorm} scan verdict: ${malicious ? "UNSAFE (" + threat + ")" : "SAFE"} — ${details}.`,
+          summary: `URL ${urlNorm} scan verdict (${checkedSources.join(" + ")}): ${malicious ? "UNSAFE (" + threat + ")" : "SAFE"} — ${details}.`,
           as_of: nowIso,
-          source: "https://urlhaus.abuse.ch/",
+          source: "https://openphish.com/feed.txt",
         });
       }
 
-      // 43. Threat Intelligence Indicator Lookup — abuse.ch URLhaus Host + Cloudflare Security DNS + Spamhaus/IP check
+      // 43. Threat Intelligence Indicator Lookup — abuse.ch Feodo Recommended List + StopForumSpam + SpamCop DNSBL + Cloudflare/Quad9 DNS
       if (path === "/m/threat-feodo") {
         const indicator = String(p.indicator || p.ioc || "8.8.8.8").trim();
         const isIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(indicator);
-        let malicious = false, threat = "none", sourcesHit = [];
-        try {
-          const uh = await fetchJson("https://urlhaus-api.abuse.ch/v1/host/", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: `host=${encodeURIComponent(indicator)}`,
-            timeoutMs: 4500,
-          });
-          if (uh && uh.query_status === "ok" && Number(uh.url_count || 0) > 0) {
-            malicious = true;
-            threat = `urlhaus_host (${uh.url_count} malicious URLs)`;
-            sourcesHit.push("abuse.ch URLhaus");
-          }
-        } catch {}
-        if (!isIp && !malicious) {
+        let malicious = false, threat = "none", sourcesHit = [], checkedSources = [], extraNotes = [];
+        if (isIp) {
+          const revIp = indicator.split(".").reverse().join(".");
+          try {
+            let feodoTxt = cacheGet("t:feodo_rec");
+            if (feodoTxt === null) {
+              feodoTxt = await fetchText("https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.txt", { timeoutMs: 4500 });
+              cacheSet("t:feodo_rec", feodoTxt, 60000);
+            }
+            if (typeof feodoTxt === "string" && feodoTxt.length > 0) {
+              checkedSources.push("abuse.ch Feodo Tracker");
+              const ips = feodoTxt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+              if (ips.includes(indicator)) {
+                malicious = true;
+                threat = "feodo_botnet_c2";
+                sourcesHit.push("abuse.ch Feodo Tracker");
+              }
+            }
+          } catch {}
+          try {
+            const sfs = await cachedFetchJson(`https://api.stopforumspam.org/api?ip=${encodeURIComponent(indicator)}&json`, { timeoutMs: 4500 }, 30000);
+            if (sfs && sfs.success === 1 && sfs.ip) {
+              checkedSources.push("StopForumSpam API");
+              if (Number(sfs.ip.appears || 0) > 0 && Number(sfs.ip.frequency || 0) >= 3) {
+                malicious = true;
+                threat = threat === "none" ? `stopforumspam_abuse (freq=${sfs.ip.frequency})` : threat;
+                sourcesHit.push("StopForumSpam API");
+              }
+            }
+          } catch {}
+          try {
+            const dnsbl = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(revIp)}.bl.spamcop.net&type=A`, { timeoutMs: 4000 });
+            if (dnsbl && typeof dnsbl.Status === "number") {
+              checkedSources.push("SpamCop DNSBL");
+              if ((dnsbl.Answer || []).some((a) => String(a.data || "").startsWith("127.0.0."))) {
+                malicious = true;
+                threat = threat === "none" ? "spamcop_dnsbl_listed" : threat;
+                sourcesHit.push("SpamCop DNSBL");
+              }
+            }
+          } catch {}
+        } else {
           try {
             const cf = await fetchJson(`https://security.cloudflare-dns.com/dns-query?name=${encodeURIComponent(indicator)}&type=A`, {
               headers: { Accept: "application/dns-json" },
               timeoutMs: 4000,
             });
-            if ((cf.Answer || []).some((a) => a.data === "0.0.0.0")) {
-              malicious = true;
-              threat = "cloudflare_security_sinkhole";
-              sourcesHit.push("Cloudflare 1.1.1.2 Security DNS");
+            if (cf && typeof cf.Status === "number") {
+              checkedSources.push("Cloudflare 1.1.1.2 Security DNS");
+              if ((cf.Answer || []).some((a) => a.data === "0.0.0.0")) {
+                malicious = true;
+                threat = "cloudflare_security_sinkhole";
+                sourcesHit.push("Cloudflare 1.1.1.2 Security DNS");
+              }
             }
           } catch {}
+          try {
+            const q9 = await fetchJson(`https://dns.quad9.net:5053/dns-query?name=${encodeURIComponent(indicator)}&type=A`, {
+              headers: { Accept: "application/dns-json" },
+              timeoutMs: 4000,
+            });
+            if (q9 && typeof q9.Status === "number") {
+              checkedSources.push("Quad9 Threat-Blocking DNS");
+              const cmt = Array.isArray(q9.Comment) ? q9.Comment.join(" ") : String(q9.Comment || "");
+              if (q9.Status === 3 && /block|threat|malware|phish/i.test(cmt)) {
+                malicious = true;
+                threat = threat === "none" ? "quad9_threat_blocked" : threat;
+                sourcesHit.push("Quad9 Threat-Blocking DNS");
+              }
+            }
+          } catch {}
+        }
+        if (checkedSources.length === 0) {
+          throw new Error(`All threat-intelligence upstreams failed for ${indicator}`);
         }
         return jsonResp({
           indicator,
           indicator_type: isIp ? "ipv4" : "domain",
           malicious,
           threat,
-          sources: sourcesHit.length ? sourcesHit : ["abuse.ch URLhaus", "Cloudflare 1.1.1.2 Security DNS"],
-          summary: `Threat intel check for ${indicator} (${isIp ? "ipv4" : "domain"}): ${malicious ? "MALICIOUS — " + threat : "CLEAN — no active hits in URLhaus or Cloudflare Security DNS"}.`,
+          checked_sources: checkedSources,
+          sources: sourcesHit.length ? sourcesHit : checkedSources,
+          summary: `Threat intel check for ${indicator} (${isIp ? "ipv4" : "domain"}, verified via ${checkedSources.join(" + ")}): ${malicious ? "MALICIOUS — " + threat : "CLEAN — no active hits"}${extraNotes.length ? ` (${extraNotes.join(", ")})` : ""}.`,
           as_of: nowIso,
-          source: "https://urlhaus.abuse.ch/",
+          source: isIp ? "https://feodotracker.abuse.ch/downloads/ipblocklist.json" : "https://security.cloudflare-dns.com/",
         });
       }
 
@@ -2341,35 +2691,76 @@ export default {
         });
       }
 
-      // 47. Stablecoin & Tokenized Asset Reserve Attestation — DeFiLlama Stablecoins + On-Chain Supply
+      // 47. Tokenized Asset Proof-of-Reserve Attestation — Chainlink On-Chain PoR Feeds + DeFiLlama Reserve Feed (micro-units per spec!)
       if (path === "/m/reserves-defillama") {
-        const assetRaw = String(p.asset || p.symbol || "USDC").trim();
+        const assetRaw = String(p.asset || p.symbol || "WBTC").trim();
         const sym = assetRaw.toUpperCase().split(/[\s/,()]+/)[0];
-        let reserve = null, name = assetRaw, pegMech = "fiat-backed", srcUrl = "https://stablecoins.llama.fi/stablecoins";
-        try {
-          const st = await fetchJson("https://stablecoins.llama.fi/stablecoins?includePrices=true", { timeoutMs: 5500 });
-          const hit = (st.peggedAssets || []).find((a) => String(a.symbol || "").toUpperCase() === sym || String(a.name || "").toLowerCase().includes(assetRaw.toLowerCase()));
-          if (hit && hit.circulating && hit.circulating.peggedUSD) {
-            reserve = Number(hit.circulating.peggedUSD);
-            name = hit.name || assetRaw;
-            pegMech = hit.pegMechanism || "fiat-backed";
-            srcUrl = `https://defillama.com/stablecoin/${hit.gecko_id || hit.id}`;
+        const blockTag = p.block && /^\d+$/.test(String(p.block).trim()) ? "0x" + parseInt(String(p.block).trim(), 10).toString(16) : "latest";
+        let reserveMicro = null, wholeUnits = null, name = assetRaw, pegMech = "proof-of-reserve", blockStr = p.block ? String(p.block) : "latest", srcUrl = "";
+
+        // 1) Primary: Verified on-chain Chainlink Proof-of-Reserve AggregatorV3Interface (latestRoundData)
+        const porFeed = CHAINLINK_POR_FEEDS[sym];
+        if (porFeed) {
+          const porKey = `por:${sym}:${blockTag}`;
+          const cachedPor = cacheGet(porKey);
+          if (cachedPor) {
+            reserveMicro = cachedPor.reserveMicro;
+            wholeUnits = cachedPor.wholeUnits;
+            name = porFeed.name;
+            blockStr = cachedPor.blockStr;
+            srcUrl = `https://etherscan.io/address/${porFeed.addr}`;
+          } else {
+            try {
+              const rdHex = await rpcCall(porFeed.chain, "eth_call", [{ to: porFeed.addr, data: "0xfeaf968c" }, blockTag]);
+              if (rdHex && rdHex.length >= 130) {
+                const answerHex = "0x" + rdHex.slice(2 + 64, 2 + 128);
+                const answer = BigInt(answerHex);
+                const dec = porFeed.dec ?? 8;
+                if (answer > 0n) {
+                  const scaleDiff = dec - 6;
+                  const microBig = scaleDiff >= 0 ? answer / (10n ** BigInt(scaleDiff)) : answer * (10n ** BigInt(-scaleDiff));
+                  reserveMicro = Number(microBig);
+                  wholeUnits = Number(microBig) / 1e6;
+                  name = porFeed.name;
+                  if (blockTag === "latest") {
+                    const blkHex = await rpcCall(porFeed.chain, "eth_blockNumber", []).catch(() => null);
+                    if (blkHex) blockStr = String(parseInt(blkHex, 16));
+                  }
+                  srcUrl = `https://etherscan.io/address/${porFeed.addr}`;
+                  cacheSet(porKey, { reserveMicro, wholeUnits, blockStr }, 30000);
+                }
+              }
+            } catch {}
           }
-        } catch {}
-        if (reserve === null && KNOWN_TOKENS[sym]) {
-          const info = KNOWN_TOKENS[sym];
-          const supHex = await rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x18160ddd" }, "latest"]);
-          reserve = Number(BigInt(supHex || "0x0")) / Math.pow(10, info.dec);
-          srcUrl = primaryRpc(info.chain);
         }
-        if (reserve === null) throw new Error(`No reserve attestation record for ${assetRaw}`);
+
+        // 2) Secondary: DeFiLlama Stablecoins tracked reserve backing (converted to micro-units: whole * 1,000,000)
+        if (reserveMicro === null) {
+          try {
+            const st = await cachedFetchJson("https://stablecoins.llama.fi/stablecoins?includePrices=true", { timeoutMs: 5500 }, 30000);
+            const hit = (st.peggedAssets || []).find((a) => String(a.symbol || "").toUpperCase() === sym || String(a.name || "").toLowerCase() === assetRaw.toLowerCase());
+            if (hit && hit.circulating && Number(hit.circulating.peggedUSD) > 0) {
+              wholeUnits = Number(hit.circulating.peggedUSD);
+              reserveMicro = Math.round(wholeUnits * 1_000_000);
+              name = hit.name || assetRaw;
+              pegMech = hit.pegMechanism || "fiat-backed";
+              srcUrl = `https://defillama.com/stablecoin/${hit.gecko_id || hit.id}`;
+            }
+          } catch {}
+        }
+
+        if (reserveMicro === null || !Number.isFinite(reserveMicro) || reserveMicro < 1) {
+          throw new Error(`No verified reserve attestation record found for "${assetRaw}"`);
+        }
         return jsonResp({
           asset: sym,
           name,
-          attested_reserve: Number(reserve.toFixed(2)),
+          attested_reserve: Math.round(reserveMicro),
+          unit: "micro-units of the underlying asset",
+          whole_units: Number(wholeUnits.toFixed(6)),
           peg_mechanism: pegMech,
-          block: "latest",
-          summary: `${name} (${sym}, ${pegMech}) live tracked circulating reserve backing is $${reserve.toLocaleString("en-US", { maximumFractionDigits: 2 })} USD as of ${nowIso}.`,
+          block: blockStr,
+          summary: `${name} (${sym}, ${pegMech}) attested reserve at block ${blockStr}: ${Math.round(reserveMicro).toLocaleString("en-US")} micro-units (${wholeUnits.toLocaleString("en-US", { maximumFractionDigits: 4 })} whole units).`,
           as_of: nowIso,
           source: srcUrl,
         });

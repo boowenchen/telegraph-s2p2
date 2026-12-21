@@ -14,7 +14,7 @@ import json
 import os
 import random
 
-OUT_DIR = r"D:\AI\CryptoH\designs\2026-12-20-telegraph-s2p2\track2-data"
+OUT_DIR = os.environ.get("TELEGRAPH_TRACK2_DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 os.makedirs(OUT_DIR, exist_ok=True)
 
 

@@ -21,8 +21,8 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | **Track 01 · Live Consumption & MCP (10% + Mandatory)** | Multi-UTC-day redacted wallet-escrow transcripts (`@telegraphprotocol/telegraph-protocol-mcp`, `$10` Sepolia test USDC escrow): [`mcp-evidence/`](mcp-evidence/) |
 | **Track 02 · Baseline Beating & Local A/B Gate (40%)** | **14 registered LoRA-v2 adapters** (`id=1762–1767, 1824–1827, 1835–1838`) + Foundation-vs-Adapter A/B benchmark gate [`track2/compare.py`](track2/compare.py) + live `adapterexec` bit-exact receipts [`adapters/`](adapters/) |
 | **Track 02 · Reproducibility & Foundation Hygiene (15%)** | Pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (never redistributed); reproducible builders [`track2/build_datasets.py`](track2/build_datasets.py), [`track2/train_pipeline.sh`](track2/train_pipeline.sh) |
-| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`1,366` active rows** (`502` eligible + `864` admitted, **`0.22%`** rejection) across **`87` canonical intents**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
-| **Cross-Track Anti-Contamination & Integrity (20%)** | Automated 6,480 × 1,370 cross-track overlap audit (**`0` exact, `0` near-duplicate, max Jaccard `0.4000`**) + Wave 4 exact `50.0%` (`432/864`) length balance: [`INTEGRITY.md`](INTEGRITY.md) |
+| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`2,118` active rows** (`1,366` eligible + `752` admitted, **`0.14%`** rejection) across **all `112` canonical judgment intents (100% coverage)**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
+| **Cross-Track Anti-Contamination & Integrity (20%)** | Automated cross-track overlap audit (**`0` exact, `0` near-duplicate across `6,480` Track 02 × `2,122` Track 03 prompts**) + exact 50/50 length balance: [`INTEGRITY.md`](INTEGRITY.md) |
 
 ---
 
@@ -105,11 +105,11 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 
 ---
 
-## Track 03 — Evaluation Pool Material (`1,366` Active Rows Across `87` Canonical Intents)
+## Track 03 — Evaluation Pool Material (`2,118` Active Rows Across All `112` Canonical Intents)
 
-- **Live Devnode Readback**: **`1,372` submitted** (`502` `eligible` + `864` `admitted` = **`1,366` active**, `3` `rejected` = **`0.22%` rejection rate**)
-- **Distinct Canonical Intents Covered**: **`87`** (unlocking 4 `<3`-submitter pools: `CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, and `RESEARCH_SYNTHESIS_GENERAL`, plus keyless `truth_source` YAMLs)
-- **Zero Shortcuts & Zero Leaks**: Wave 4 (`864/864` admitted, `0` rejected, `0` duplicates) enforces exact `50.0%` (`9/18` per intent) length balance and authoritative public URL provenance. No raw prompts, truth, chosen, or rejected strings are published anywhere in this repository.
+- **Live Devnode Readback**: **`2,124` submitted** (`1,366` `eligible` + `752` `admitted` = **`2,118` active**, `3` `rejected` = **`0.14%` rejection rate**)
+- **Distinct Canonical Intents Covered**: **`112` / `112` (100% of active judgment intents)** — including unlocking 4 `<3`-submitter pools (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, and `RESEARCH_SYNTHESIS_GENERAL`) plus keyless `truth_source` YAMLs
+- **Zero Shortcuts & Zero Leaks**: Waves 4 & 5 (`1,616/1,616` admitted, `0` rejected, `0` duplicates) enforce balanced 50/50 length parity (`~50.1%`), authoritative public URL provenance, and `0%` overlap with Track 02 training corpora. No raw prompts, truth, chosen, or rejected strings are published anywhere in this repository.
 - **Verification Files**: [`track3/inventory.json`](track3/inventory.json) · [`track3/PROVENANCE.md`](track3/PROVENANCE.md) · [`INTEGRITY.md`](INTEGRITY.md)
 
 ---
