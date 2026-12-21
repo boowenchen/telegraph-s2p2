@@ -150,5 +150,49 @@
     "registrationId": 1827,
     "txHash": "0x135309f971d550e7c8120ac077b3a676100cac7abc4fecb42136d7f251aa1c18",
     "status": "0x1"
+  },
+  "PORT_SCAN_AUDIT": {
+    "intent": "PORT_SCAN_AUDIT",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7087a3398cede2aefbb32e3a105bb77cf55cbad1/adapters/PORT_SCAN_AUDIT.safetensors",
+    "keccak256": "0x537bbd3f245adc736e31bb7c4a49b82f10bf53ba29bd2faf4de5295bb8841058",
+    "size_bytes": 1589992,
+    "wasmRunnableUrl": "https://spine-retailer-survive-rent.trycloudflare.com/run/PORT_SCAN_AUDIT",
+    "commit_sha": "7087a3398cede2aefbb32e3a105bb77cf55cbad1",
+    "registrationId": 1835,
+    "txHash": "0xe31bdce610423c1de91bae6a620ce6a351a2d0f3612085f578355ecbefb7bf4b",
+    "status": "0x1"
+  },
+  "FARE_RULE_VERIFY": {
+    "intent": "FARE_RULE_VERIFY",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7087a3398cede2aefbb32e3a105bb77cf55cbad1/adapters/FARE_RULE_VERIFY.safetensors",
+    "keccak256": "0x51967b1a9f6d8ebf477f24197af6120652614d3fc2395bb103f7774920420444",
+    "size_bytes": 1589992,
+    "wasmRunnableUrl": "https://spine-retailer-survive-rent.trycloudflare.com/run/FARE_RULE_VERIFY",
+    "commit_sha": "7087a3398cede2aefbb32e3a105bb77cf55cbad1",
+    "registrationId": 1836,
+    "txHash": "0xe0e501d9b4d3b7e6fc9b55071a434da053f16b37946c2ee7994e3bc8afc0bf52",
+    "status": "0x1"
+  },
+  "WEATHER_FORECAST_VERIFY": {
+    "intent": "WEATHER_FORECAST_VERIFY",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7087a3398cede2aefbb32e3a105bb77cf55cbad1/adapters/WEATHER_FORECAST_VERIFY.safetensors",
+    "keccak256": "0x9c4b64187c7a250a5587bfbf249f3db4a72be1bafb209a394a389bc00064f983",
+    "size_bytes": 1590000,
+    "wasmRunnableUrl": "https://spine-retailer-survive-rent.trycloudflare.com/run/WEATHER_FORECAST_VERIFY",
+    "commit_sha": "7087a3398cede2aefbb32e3a105bb77cf55cbad1",
+    "registrationId": 1837,
+    "txHash": "0x18e337a1e06f7e3cdfb207791c844b2386326d5a76837e6fbb6f058ae08e176f",
+    "status": "0x1"
+  },
+  "EVENT_OUTCOME_RESOLUTION": {
+    "intent": "EVENT_OUTCOME_RESOLUTION",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7087a3398cede2aefbb32e3a105bb77cf55cbad1/adapters/EVENT_OUTCOME_RESOLUTION.safetensors",
+    "keccak256": "0xf3c705d255aa4b811e641e320a315dd48c567fb0457825defda6ea399d9497e7",
+    "size_bytes": 1590000,
+    "wasmRunnableUrl": "https://spine-retailer-survive-rent.trycloudflare.com/run/EVENT_OUTCOME_RESOLUTION",
+    "commit_sha": "7087a3398cede2aefbb32e3a105bb77cf55cbad1",
+    "registrationId": 1838,
+    "txHash": "0x93b73a4a011a9fc915e499b0206d953952cb450d72ff32f7e02076f6ea3b04ae",
+    "status": "0x1"
   }
 }
