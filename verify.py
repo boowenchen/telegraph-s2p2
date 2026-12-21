@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 WALLET = "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B"
 WORKER = "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev"
@@ -41,34 +42,34 @@ def verify_track1():
         "/m/stock-yahoo?ticker=AAPL",
         "/m/reserves-defillama?asset=USDC",
     ]
-    ok = 0
-    for p in probes:
+    def probe_ep(p):
         try:
-            code, _ = get_json(f"{WORKER}{p}")
-            if code == 200:
-                ok += 1
-        except Exception as e:
-            print(f"  [WARN] {p}: {e}")
+            code, _ = get_json(f"{WORKER}{p}", timeout=12)
+            return code == 200
+        except Exception:
+            return False
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        ok = sum(1 for v in ex.map(probe_ep, probes) if v)
     print(f"  Live edge sample probes: {ok}/{len(probes)} HTTP 200 OK")
 
     reg_path = os.path.join(HERE, "miners", "registered-miners.json")
     if os.path.exists(reg_path):
         reg = json.load(open(reg_path, encoding="utf-8"))
-        counts = {}
-        disq = 0
-        for slug, info in reg.items():
-            mid = info.get("registrationId")
-            if not mid:
-                continue
+        mids = [info.get("registrationId") for info in reg.values() if info.get("registrationId")]
+        def fetch_m(mid):
             try:
                 _, d = get_json(f"{DEVNODE}/api/miners/{mid}", timeout=12)
                 m = d.get("miner") or {}
-                s = m.get("activation_status", "unknown")
-                counts[s] = counts.get(s, 0) + 1
-                if s == "disqualified" or m.get("disqualified"):
-                    disq += 1
+                return (m.get("activation_status", "unknown"), bool(m.get("disqualified")))
             except Exception:
-                counts["indexing"] = counts.get("indexing", 0) + 1
+                return ("indexing", False)
+        counts = {}
+        disq = 0
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            for s, dq in ex.map(fetch_m, mids):
+                counts[s] = counts.get(s, 0) + 1
+                if s == "disqualified" or dq:
+                    disq += 1
         print(f"  Devnode registered miners ({len(reg)}): {counts} | disqualified={disq}")
 
 
@@ -79,20 +80,22 @@ def verify_track2():
         print("  adapters/registered-adapters.json not found")
         return
     reg = json.load(open(reg_path, encoding="utf-8"))
-    counts = {}
-    for fam, info in reg.items():
-        aid = info.get("registrationId")
-        if not aid:
-            continue
+    items = [(fam, info.get("registrationId")) for fam, info in reg.items() if info.get("registrationId")]
+    def fetch_a(it):
+        fam, aid = it
         try:
-            _, d = get_json(f"{DEVNODE}/api/adapters/{aid}", timeout=12)
-            a = d.get("adapter") or d
-            s = a.get("status") or a.get("activation_status") or "unknown"
+            _, d = get_json(f"{DEVNODE}/api/wasm/{aid}", timeout=12)
+            a = d.get("wasm") or d
+            s = a.get("activation_status") or a.get("status") or "unknown"
+            return (fam, aid, s, a.get("score"))
+        except Exception:
+            return (fam, aid, "indexing", None)
+    counts = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for fam, aid, s, sc in ex.map(fetch_a, items):
             counts[s] = counts.get(s, 0) + 1
             if s == "active":
-                print(f"  [CHAMPION ACTIVE] #{aid} {fam} score={a.get('score')}")
-        except Exception as e:
-            counts["err"] = counts.get("err", 0) + 1
+                print(f"  [CHAMPION ACTIVE] #{aid} {fam} score={sc}")
     print(f"  Devnode registered adapters ({len(reg)}): {counts}")
 
 
