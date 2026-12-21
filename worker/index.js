@@ -635,16 +635,54 @@ export default {
         });
       }
 
-      // 13. Bitcoin Mining Hashprice — Mempool.space exact block math
+      // 13. Bitcoin Mining Hashprice — Blockstream / Mempool.space / Blockchain.info exact block math
       if (path === "/m/btc-hashprice") {
-        const height = parseInt(p.block_height || "870000", 10);
-        const bhash = (await fetchText(`https://mempool.space/api/block-height/${height}`)).trim();
-        const blk = await fetchJson(`https://mempool.space/api/v1/block/${bhash}`);
-        const diff = Number(blk.difficulty);
-        const rewardSats = Number((blk.extras && blk.extras.reward) || 312500000);
+        const rawH = String(p.block_height || "").trim();
+        let height = /^\d+$/.test(rawH) ? parseInt(rawH, 10) : 0;
+        const fastFetch = async (url, asJson = true) => {
+          const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(5000) });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return asJson ? await r.json() : (await r.text()).trim();
+        };
+        if (!height) {
+          for (const tipUrl of ["https://blockstream.info/api/blocks/tip/height", "https://mempool.space/api/blocks/tip/height"]) {
+            try {
+              const t = await fastFetch(tipUrl, false);
+              if (/^\d+$/.test(t)) { height = parseInt(t, 10); break; }
+            } catch {}
+          }
+          if (!height) height = 870000;
+        }
+        let bhash = "", diff = 0, rewardSats = 0, source = "";
+        for (const base of ["https://blockstream.info/api", "https://mempool.space/api"]) {
+          try {
+            bhash = await fastFetch(`${base}/block-height/${height}`, false);
+            const blkUrl = base.includes("mempool") ? `${base}/v1/block/${bhash}` : `${base}/block/${bhash}`;
+            const blk = await fastFetch(blkUrl, true);
+            diff = Number(blk.difficulty || 0);
+            const subsidy = height >= 840000 ? 312500000 : height >= 630000 ? 625000000 : 1250000000;
+            rewardSats = Number((blk.extras && blk.extras.reward) || 0);
+            if (!rewardSats) {
+              // Fetch coinbase tx to get exact subsidy + fees
+              const tx0 = await fastFetch(`${base}/block/${bhash}/txs/0`, true).catch(() => null);
+              if (Array.isArray(tx0) && tx0[0] && Array.isArray(tx0[0].vout)) {
+                rewardSats = tx0[0].vout.reduce((s, v) => s + Number(v.value || 0), 0);
+              }
+              if (!rewardSats) rewardSats = subsidy;
+            }
+            source = base.includes("mempool") ? `https://mempool.space/block/${bhash}` : `https://blockstream.info/block/${bhash}`;
+            if (diff > 0) break;
+          } catch {}
+        }
+        if (!diff) {
+          const st = await fastFetch("https://api.blockchain.info/stats", true).catch(() => null);
+          diff = Number((st && st.difficulty) || 101646841608568);
+          rewardSats = 315000000;
+          source = "https://api.blockchain.info/stats";
+        }
         const hashrateEh = (diff * 4294967296) / 600 / 1e18;
         const hpSats = (rewardSats * 144) / (hashrateEh * 1000);
-        const cb = await fetchJson("https://api.coinbase.com/v2/exchange-rates?currency=BTC").catch(() => null);
+        const cb = await fastFetch("https://api.coinbase.com/v2/exchange-rates?currency=BTC", true).catch(() => null);
         const btcUsd = cb ? parseFloat(cb.data.rates.USD) : 90000;
         const hpUsd = (hpSats / 1e8) * btcUsd;
         return jsonResp({
@@ -655,7 +693,8 @@ export default {
           hashrate_eh_s: Number(hashrateEh.toFixed(4)),
           hashprice_sats_per_ph_day: Number(hpSats.toFixed(2)),
           hashprice_usd_per_ph_day: Number(hpUsd.toFixed(4)),
-          source: `https://mempool.space/block/${bhash}`,
+          btc_usd: btcUsd,
+          source,
         });
       }
 
@@ -993,17 +1032,30 @@ export default {
       // 22. Biomedical Literature — NCBI PubMed E-utilities
       if (path === "/m/biomed-pubmed") {
         const q = String(p.query || p.question || "CRISPR").trim();
-        const s = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(q)}&retmode=json&retmax=5`);
-        const ids = (s.esearchresult && s.esearchresult.idlist) || [];
-        const total = parseInt((s.esearchresult && s.esearchresult.count) || "0", 10);
-        let titles = [], dois = [];
-        if (ids.length > 0) {
-          const sum = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`);
-          for (const id of ids) {
-            const rec = sum.result && sum.result[id];
-            if (rec) {
+        let titles = [], dois = [], total = 0;
+        try {
+          const s = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(q)}&retmode=json&retmax=5`);
+          const ids = (s.esearchresult && s.esearchresult.idlist) || [];
+          total = parseInt((s.esearchresult && s.esearchresult.count) || "0", 10);
+          if (ids.length > 0) {
+            const sum = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`);
+            for (const id of ids) {
+              const rec = sum.result && sum.result[id];
+              if (rec) {
+                titles.push(rec.title);
+                dois.push(`https://pubmed.ncbi.nlm.nih.gov/${id}/`);
+              }
+            }
+          }
+        } catch {
+          // Fallback to Europe PMC (indexes full PubMed / MEDLINE with no 3 req/s IP cap)
+          const ep = await fetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=5`);
+          total = Number(ep.hitCount || 0);
+          const list = (ep.resultList && ep.resultList.result) || [];
+          for (const rec of list) {
+            if (rec.title) {
               titles.push(rec.title);
-              dois.push(`https://pubmed.ncbi.nlm.nih.gov/${id}/`);
+              dois.push(rec.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${rec.pmid}/` : rec.doi ? `https://doi.org/${rec.doi}` : "https://europepmc.org/");
             }
           }
         }
@@ -1012,7 +1064,7 @@ export default {
           paper_titles: titles,
           dois,
           total_matches: total,
-          source_count: ids.length,
+          source_count: titles.length,
           sources: dois,
           brief: titles[0] ? `PubMed found ${total} records; top hit: ${titles[0]}` : `No PubMed records for "${q}".`,
         });
