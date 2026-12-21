@@ -875,7 +875,7 @@ export default {
             summary: `Transaction ${txHash} was not found on ${primary} or scanned EVM networks.`,
           });
         }
-        const status = !rcpt ? "pending" : rcpt.status === "0x1" ? "confirmed" : "reverted";
+        const status = !rcpt ? "pending" : rcpt.status === "0x0" ? "reverted" : "confirmed";
         const valEth = Number(BigInt(tx.value || "0x0")) / 1e18;
         const gasUsed = rcpt ? parseInt(rcpt.gasUsed, 16) : 0;
         const effPrice = rcpt && rcpt.effectiveGasPrice ? BigInt(rcpt.effectiveGasPrice) : BigInt(tx.gasPrice || "0x0");
