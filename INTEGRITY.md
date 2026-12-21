@@ -1,6 +1,6 @@
 # Anti-Contamination & Data Integrity Audit (`boowenchen`)
 
-> **Audited at**: `2026-12-21T17:39:31Z`  
+> **Audited at**: `2026-12-21T18:49:39Z`  
 > **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`  
 > **Scope**: Cross-track isolation between Track 02 LoRA-v2 training corpora (`track2-data/`) and Track 03 Evaluation Pool submissions (`private-evalpool/`), plus public-repo hygiene audit.
 
@@ -12,7 +12,7 @@ Telegraph Protocol Season II Part 2 explicitly penalizes self-dealing or eval-po
 
 | Metric | Measured Value | Gate | Status |
 | --- | --- | --- | --- |
-| Track 02 training/val prompts audited | `6,480` across `14` files | Full corpus | PASS |
+| Track 02 training/val prompts audited | `12,480` across `19` files | Full corpus | PASS |
 | Track 03 local eval-pool prompts audited (Waves 1–4) | `2,122` across `128` files | Full corpus | PASS |
 | **Exact normalized prompt matches** | **`0`** (`0.000%`) | `== 0` | **PASS** |
 | **Near-duplicate matches (`Jaccard >= 0.70`)** | **`0`** (`0.000%`) | `== 0` | **PASS** |
