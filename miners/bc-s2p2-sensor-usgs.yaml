@@ -5,8 +5,8 @@
   "id": 2026122030,
   "slug": "bc-s2p2-sensor-usgs",
   "protocol": "generic",
-  "name": "USGS Live Seismic Sensor Telemetry Feed",
-  "description": "Real-time earthquake magnitude and depth telemetry from the US Geological Survey GeoJSON feed.",
+  "name": "USGS & IoT Sensor Telemetry Verifier",
+  "description": "Real-time USGS seismic sensor telemetry and IoT/MQTT sensor reading calibration, liveness, and HMAC/checksum integrity verification.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 5,
@@ -17,7 +17,7 @@
       "path": "/m/sensor-usgs",
       "external_path": "/m/sensor-usgs",
       "method": "GET",
-      "description": "Real-time earthquake magnitude and depth telemetry from the US Geological Survey GeoJSON feed.",
+      "description": "Verify IoT/MQTT sensor calibration bounds, liveness, and integrity, or fetch live USGS seismic sensor telemetry.",
       "intents": [
         "SENSOR_TELEMETRY_VERIFY_GENERAL"
       ],
@@ -30,7 +30,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Sensor or device"
+              "description": "Sensor, IoT device ID, MQTT topic, or USGS station"
             },
             {
               "name": "metric",
@@ -38,7 +38,17 @@
               "intents": [
                 "*"
               ],
-              "description": "Quantity to read"
+              "description": "Metric, reading, calibration bounds, or verification claim"
+            }
+          ],
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Full telemetry verification question including bounds, timestamps, or HMAC details"
             }
           ]
         }
@@ -50,7 +60,7 @@
       "SENSOR_TELEMETRY_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "value"
+      "label_field": "verdict"
     }
   },
   "input_schema": {
@@ -61,6 +71,9 @@
         "type": "string"
       },
       "metric": {
+        "type": "string"
+      },
+      "question": {
         "type": "string"
       }
     },
@@ -84,6 +97,9 @@
         },
         "metric": {
           "from": "metric"
+        },
+        "question": {
+          "from": "question"
         }
       },
       "output": {
@@ -98,6 +114,18 @@
         },
         "unit": {
           "path": "unit"
+        },
+        "verdict": {
+          "path": "verdict"
+        },
+        "in_calibration": {
+          "path": "in_calibration"
+        },
+        "integrity_valid": {
+          "path": "integrity_valid"
+        },
+        "summary": {
+          "path": "summary"
         },
         "observed_at": {
           "path": "observed_at"
