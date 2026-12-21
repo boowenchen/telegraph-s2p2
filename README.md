@@ -1,18 +1,34 @@
 # Telegraph Protocol — Season II Part 2 (`boowenchen`)
 
-Unified open-source submission for **Telegraph Protocol Season II · Part 2** on Ethereum Sepolia (`chainId: 11155111`).
+Unified, fully verifiable open-source submission across **Track 01 (Miners)**, **Track 02 (Evaluator Adapters)**, and **Track 03 (Evaluation Pool Material)** for **Telegraph Protocol Season II · Part 2** on Ethereum Sepolia (`chainId: 11155111`).
 
-- **Team / Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
-- **GitHub**: [`boowenchen`](https://github.com/boowenchen)
-- **Live Miner Edge Runtime**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
+- **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
+- **GitHub / Discord**: [`boowenchen`](https://github.com/boowenchen)
+- **Live Miner Edge Runtime (48 routes)**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
+- **2m 45s Demo Walkthrough**: [`v1.0-demo` Release](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.0-demo) ([`DEMO.md`](DEMO.md))
+- **One-Command Zero-Dependency Verification**: `python3 verify.py`
 - **License**: Apache-2.0
 
 ---
 
-## Track 01 — Miners / Providers (35 Registered On-Chain: `id=6597–6631`)
+## Judging Rubric -> Verifiable Evidence Map
 
-35 distinct zero-key public-API miners deployed on Cloudflare Workers covering Missions 01, 11, 12, 14, 16, 17, and 18.
-All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/validate` (`35/35 valid=true, HTTP 200, success=true`) and are registered on Ethereum Sepolia Diamond (`0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b`). Full receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
+| Judging Criterion (Weight) | Direct Evidence File / Live Verification Command |
+| --- | --- |
+| **One-Command End-to-End Verification** | [`verify.py`](verify.py) (`python3 verify.py` — zero pip installs, zero API keys; verifies all 3 tracks live against `devnode.telegraphprotocol.com` + Worker edge) |
+| **Track 01 · Breadth & Distinct Public APIs (40%)** | **47 distinct zero-key public-API Miners** (`id=6597–6631, 6739–6750`), all passing official `/registrations/validate`: [`miners/`](miners/), [`miners/registered-miners.json`](miners/registered-miners.json), [`worker/index.js`](worker/index.js) |
+| **Track 01 · Reliability, Latency & Zero Disqualified (20%)** | Dated 48-route p50/p95 latency + live devnode zero-disqualified snapshot: [`evidence/uptime-2026-12-21.json`](evidence/uptime-2026-12-21.json) (`48/48 HTTP 200 OK`, global 8s upstream timeout + multi-upstream failovers) |
+| **Track 01 · Live Consumption & MCP (10% + Mandatory)** | Multi-UTC-day redacted wallet-escrow transcripts (`@telegraphprotocol/telegraph-protocol-mcp`, `$10` Sepolia test USDC escrow): [`mcp-evidence/`](mcp-evidence/) |
+| **Track 02 · Baseline Beating & Local A/B Gate (40%)** | **14 registered LoRA-v2 adapters** (`id=1762–1767, 1824–1827, 1835–1838`) + Foundation-vs-Adapter A/B benchmark gate [`track2/compare.py`](track2/compare.py) + live `adapterexec` bit-exact receipts [`adapters/`](adapters/) |
+| **Track 02 · Reproducibility & Foundation Hygiene (15%)** | Pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (never redistributed); reproducible builders [`track2/build_datasets.py`](track2/build_datasets.py), [`track2/train_pipeline.sh`](track2/train_pipeline.sh) |
+| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`1,366` active rows** (`502` eligible + `864` admitted, **`0.22%`** rejection) across **`87` canonical intents**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
+| **Cross-Track Anti-Contamination & Integrity (20%)** | Automated 6,480 × 1,370 cross-track overlap audit (**`0` exact, `0` near-duplicate, max Jaccard `0.4000`**) + Wave 4 exact `50.0%` (`432/864`) length balance: [`INTEGRITY.md`](INTEGRITY.md) |
+
+---
+
+## Track 01 — Miners / Providers (47 Registered On-Chain: `id=6597–6631, 6739–6750`)
+
+47 distinct zero-key authoritative public-API miners deployed on Cloudflare Workers (`48/48 HTTP 200 OK` including `/health`), priced at the `$0.01` test USDC floor with global 8s fetch timeouts, 3.5s RPC timeouts, and multi-upstream failover chains. Full receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
 
 | Reg ID | Slug | Canonical Intents | Sepolia Tx |
 | --- | --- | --- | --- |
@@ -31,7 +47,7 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 | `6609` | `bc-s2p2-btc-hashprice` | `MINING_HASHPRICE_VERIFY_GENERAL` | `0xf7a6cc7c027e...` |
 | `6610` | `bc-s2p2-evm-tx` | `ONCHAIN_TX_LOOKUP_GENERAL` | `0x26cd847daa2b...` |
 | `6611` | `bc-s2p2-btc-blockstream` | `WALLET_BALANCE_CHECK_GENERAL` | `0x6f783b08c4a7...` |
-| `6612` | `bc-s2p2-evm-balance` | `ONCHAIN_METRIC_VERIFY_GENERAL` | `0xfee2753170a4...` |
+| `6612` | `bc-s2p2-evm-balance` | `WALLET_BALANCE_CHECK_GENERAL, ONCHAIN_METRIC_VERIFY_GENERAL` | `0xfee2753170a4...` |
 | `6613` | `bc-s2p2-erc20-supply` | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | `0xaad3ad986656...` |
 | `6614` | `bc-s2p2-cve-nvd` | `CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL` | `0xec28e72b74ff...` |
 | `6615` | `bc-s2p2-vuln-osv` | `VULNERABILITY_TRIAGE_GENERAL` | `0x273d10e7ea41...` |
@@ -40,7 +56,7 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 | `6618` | `bc-s2p2-biomed-pubmed` | `ACADEMIC_SEARCH_GENERAL, RESEARCH_QUERY_GENERAL` | `0xa9c8abdfe7bc...` |
 | `6619` | `bc-s2p2-trials-ctgov` | `RESEARCH_QUERY_GENERAL` | `0x904de1bb7846...` |
 | `6620` | `bc-s2p2-fda-openfda` | `FACT_CHECK_GENERAL, RESEARCH_QUERY_GENERAL` | `0x7efd6e3b0e07...` |
-| `6621` | `bc-s2p2-chem-pubchem` | `RESEARCH_QUERY_GENERAL` | `0x7fd95af7c8e0...` |
+| `6621` | `bc-s2p2-chem-pubchem` | `RESEARCH_QUERY_GENERAL, FACT_CHECK_GENERAL` | `0x7fd95af7c8e0...` |
 | `6622` | `bc-s2p2-corp-gleif` | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | `0x5ccc536c520a...` |
 | `6623` | `bc-s2p2-sec-edgar` | `REGULATORY_FILING_MONITOR_GENERAL` | `0xa21e4845b205...` |
 | `6624` | `bc-s2p2-macro-worldbank` | `MACRO_ECONOMIC_INDICATOR_GENERAL` | `0x132f18ead0b6...` |
@@ -51,15 +67,27 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 | `6629` | `bc-s2p2-route-osrm` | `ROUTE_ETA_GENERAL` | `0x121280264f43...` |
 | `6630` | `bc-s2p2-wiki-factcheck` | `FACT_CHECK_GENERAL` | `0xf91b991b487d...` |
 | `6631` | `bc-s2p2-invoice-reconcile` | `INVOICE_LEDGER_RECONCILE_GENERAL` | `0xbf8feb0d808d...` |
+| `6739` | `bc-s2p2-stock-yahoo` | `STOCK_PRICE_US_EQUITY` | `0x9cc3bc927be7...` |
+| `6740` | `bc-s2p2-ssl-crtsh` | `SSL_VERIFICATION_CERT` | `0x721f8887d4e8...` |
+| `6741` | `bc-s2p2-vies-vat` | `VENDOR_VERIFY_GENERAL` | `0x5e72c54320fd...` |
+| `6742` | `bc-s2p2-fedreg-rules` | `REGULATORY_FILING_MONITOR_GENERAL` | `0x359df97e0880...` |
+| `6743` | `bc-s2p2-arxiv-preprints` | `ACADEMIC_SEARCH_GENERAL` | `0x439b18d364de...` |
+| `6744` | `bc-s2p2-gecko-dex` | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | `0x5158b392000e...` |
+| `6745` | `bc-s2p2-urlhaus-phish` | `URL_SCAN_VERDICT` | `0x0d4d0b70ec46...` |
+| `6746` | `bc-s2p2-threat-feodo` | `THREAT_INTELLIGENCE_INDICATOR` | `0xf1f8de8fae00...` |
+| `6747` | `bc-s2p2-who-health` | `RESEARCH_QUERY_GENERAL` | `0xa505292692d9...` |
+| `6748` | `bc-s2p2-news-hn` | `NEWS_HEADLINES_GENERAL` | `0x0530c996de14...` |
+| `6749` | `bc-s2p2-news-gdelt` | `NEWS_SEARCH_GENERAL` | `0xa1993a409e78...` |
+| `6750` | `bc-s2p2-reserves-defillama` | `ASSET_RESERVE_ATTESTATION_GENERAL` | `0x60c33384a8c5...` |
 
 ---
 
 ## Track 02 — Evaluator Adapters (14 Registered On-Chain: `id=1762–1767, 1824–1827, 1835–1838`)
 
-14 LoRA-v2 adapters (pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), trained on RTX 3060 Ti with symmetric shortcut-free `--check-data`-passing datasets (Wave 1–2 `rank=8, alpha=16`; Wave 3 gentle-calibration `rank=4, alpha=8, lr=2e-5, epochs=1` targeting 4 zero-champion families), bit-exact verified via live `adapterexec`, served behind chunked RFC-8259 keepalive HTTPS, and registered on Ethereum Sepolia (`registerWasm`). Full receipts: [`adapters/registered-adapters.json`](adapters/registered-adapters.json).
+14 LoRA-v2 evaluator adapters on pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), trained on symmetric shortcut-free `--check-data`-passing datasets (`0%` overlap with Track 03 — see [`INTEGRITY.md`](INTEGRITY.md)), bit-exact verified via live `adapterexec`, served behind HTTP 200 chunked RFC-8259 whitespace keepalive HTTPS (eliminating Cloudflare 100s timeouts on 30-item validator batches), and gated locally via [`track2/compare.py`](track2/compare.py). Full receipts: [`adapters/registered-adapters.json`](adapters/registered-adapters.json).
 
 | Intent Family | Reg ID | Ethereum Keccak-256 | Size (bytes) | Sepolia Tx |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- | ---: | --- |
 | `ROUTE_ETA` | `1762` | `0x838ac25b537f...` | `3162920` | `0xedd18697627a...` |
 | `MINING_HASHPRICE_VERIFY` | `1763` | `0x819fbe551074...` | `3162936` | `0x0a8736e211bf...` |
 | `VULNERABILITY_TRIAGE` | `1764` | `0x44dbd7808d60...` | `3162928` | `0x174c70ee1519...` |
@@ -77,38 +105,36 @@ All 35 YAMLs passed `POST https://backend.telegraphprotocol.com/registrations/va
 
 ---
 
-## Track 03 — Evaluation Pool Material (502 Eligible Across 39 Canonical Intents)
+## Track 03 — Evaluation Pool Material (`1,366` Active Rows Across `87` Canonical Intents)
 
-- **Total submitted**: `508` (`502` `eligible`, `3` `rejected`, `3` `superseded` — `0.59%` rejection rate)
-- **Distinct canonical intents with eligible rows**: `39` (including unlocking `<3`-submitter pools `CREDIT_SCORE_VERIFY_GENERAL` and `EMBEDDING_GENERATION_GENERAL` plus keyless `truth_source` YAMLs)
-- **Non-raw inventory**: [`track3/inventory.json`](track3/inventory.json) (live readback from `devnode.telegraphprotocol.com`; zero raw prompts, truth, chosen, or rejected fields published)
+- **Live Devnode Readback**: **`1,372` submitted** (`502` `eligible` + `864` `admitted` = **`1,366` active**, `3` `rejected` = **`0.22%` rejection rate**)
+- **Distinct Canonical Intents Covered**: **`87`** (unlocking 4 `<3`-submitter pools: `CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, and `RESEARCH_SYNTHESIS_GENERAL`, plus keyless `truth_source` YAMLs)
+- **Zero Shortcuts & Zero Leaks**: Wave 4 (`864/864` admitted, `0` rejected, `0` duplicates) enforces exact `50.0%` (`9/18` per intent) length balance and authoritative public URL provenance. No raw prompts, truth, chosen, or rejected strings are published anywhere in this repository.
+- **Verification Files**: [`track3/inventory.json`](track3/inventory.json) · [`track3/PROVENANCE.md`](track3/PROVENANCE.md) · [`INTEGRITY.md`](INTEGRITY.md)
 
 ---
 
 ## Telegraph MCP & Live Consumption Evidence
 
-Redacted logs from `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.3`, wallet-escrow mode funded via `$10` Sepolia test USDC escrow tx `0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`), spanning **2 distinct UTC dates**:
+Redacted transcripts from `@telegraphprotocol/telegraph-protocol-mcp@latest` (wallet-escrow mode on Ethereum Sepolia, `$10` test USDC escrow tx `0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`):
 
-- **Day 1 (`2026-12-20 UTC`)**: [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` before/after reconciliation, `telegraph_find_intents`, `telegraph_ranking`, and 5 paid ranked `telegraph_ask` queries across 5 distinct intents).
-- **Day 2 (`2026-12-21 UTC`)**: [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` before/after reconciliation, `telegraph_find_miners` listing 14 active `bc-s2p2-*` miners, 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` queries hitting `6597` `FX_NOW_EUR`, `6599` `CRYPTO_PRICE_USD`, and `6604` `TVL_LOOKUP_GENERAL`).
+- **Day 1 (`2026-12-20 UTC`)**: [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` reconciliation, `telegraph_find_intents`, `telegraph_ranking`, 5 paid ranked `telegraph_ask` queries).
+- **Day 2 (`2026-12-21 UTC`)**: [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` reconciliation, `telegraph_find_miners`, 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` hits on `6597`, `6599`, `6604`).
 
 ---
 
-## Reproducibility & Verification
+## Quick Verification Commands
 
 ```bash
-# 1. Health & live smoke-check of the Cloudflare Workers edge runtime (36/36 HTTP 200)
+# Run the complete zero-dependency live verification across all 3 tracks + MCP transcripts
+python3 verify.py
+
+# Live edge smoke-check (48/48 HTTP 200 OK)
 curl -s https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/health
-curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/fx-frankfurter?from=USD&to=EUR&amount=100"
+curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/stock-yahoo?ticker=AAPL"
+curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/reserves-defillama?asset=USDC"
 
-# 2. Verify live on-chain Miner & Adapter status on Devnode
+# Direct Devnode verification
 curl -s https://devnode.telegraphprotocol.com/api/miners/6597
-curl -s https://devnode.telegraphprotocol.com/api/adapters/1762
-
-# 3. Verify live Eval Pool eligible row count (non-raw)
-curl -s "https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B&limit=1000"
-
-# 4. Reproduce Track 02 LoRA-v2 datasets & training pipeline (requires telegraph-wasm-baseline + pinned foundation ec915083...)
-python3 track2/build_datasets.py
-bash track2/train_pipeline.sh
+curl -s "https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4cdee4ce5a3fe761cf2b9bdffaf650476557b95b&limit=200"
 ```
