@@ -5,21 +5,21 @@ const UA = "TelegraphS2P2Miners/1.0 (https://github.com/boowenchen/telegraph-s2p
 
 const ETH_RPCS = {
   ethereum: [
-    "https://eth.llamarpc.com",
+    "https://ethereum-rpc.publicnode.com",
     "https://1rpc.io/eth",
     "https://rpc.mevblocker.io",
-    "https://ethereum-rpc.publicnode.com",
+    "https://eth.llamarpc.com",
     "https://cloudflare-eth.com",
   ],
   eth: [
-    "https://eth.llamarpc.com",
-    "https://1rpc.io/eth",
     "https://ethereum-rpc.publicnode.com",
+    "https://1rpc.io/eth",
+    "https://eth.llamarpc.com",
   ],
   mainnet: [
-    "https://eth.llamarpc.com",
-    "https://1rpc.io/eth",
     "https://ethereum-rpc.publicnode.com",
+    "https://1rpc.io/eth",
+    "https://eth.llamarpc.com",
   ],
   base: [
     "https://mainnet.base.org",
@@ -188,14 +188,16 @@ function jsonResp(data, status = 200) {
 
 async function fetchJson(url, opts = {}) {
   const headers = { "User-Agent": UA, Accept: "application/json", ...(opts.headers || {}) };
-  const r = await fetch(url, { ...opts, headers });
+  const timeoutMs = opts.timeoutMs || 8000;
+  const r = await fetch(url, { ...opts, headers, signal: opts.signal || AbortSignal.timeout(timeoutMs) });
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${url.slice(0, 80)}`);
   return await r.json();
 }
 
 async function fetchText(url, opts = {}) {
   const headers = { "User-Agent": UA, ...(opts.headers || {}) };
-  const r = await fetch(url, { ...opts, headers });
+  const timeoutMs = opts.timeoutMs || 8000;
+  const r = await fetch(url, { ...opts, headers, signal: opts.signal || AbortSignal.timeout(timeoutMs) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return await r.text();
 }
@@ -244,6 +246,7 @@ async function rpcCall(chain, method, params) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        timeoutMs: 3500,
       });
       if (r.error) throw new Error(r.error.message || "RPC error");
       return r.result;
@@ -447,6 +450,24 @@ export default {
           src = "https://api.open-meteo.com";
         }
         const cond = wmoDesc(wcode);
+        const claim = String(p.claim || p.forecast || p.question || p.prompt || "").trim();
+        let verdict = "observed", delta_c = null;
+        if (claim) {
+          const tempM = claim.match(/(-?\d+(?:\.\d+)?)\s*°?\s*([CF])\b/i);
+          if (tempM) {
+            let predC = parseFloat(tempM[1]);
+            if (tempM[2].toUpperCase() === "F") predC = (predC - 32) * 5 / 9;
+            delta_c = Number((tmax - predC).toFixed(2));
+            verdict = Math.abs(delta_c) <= 2.5 ? "verified" : "inaccurate";
+          } else if (/rain|shower|storm|wet|precip/i.test(claim)) {
+            verdict = prec > 0.2 ? "verified" : "inaccurate";
+          } else if (/dry|clear|sunny|no rain/i.test(claim)) {
+            verdict = prec <= 0.2 ? "verified" : "inaccurate";
+          }
+        }
+        const verdictText = delta_c !== null
+          ? ` Forecast verification: ${verdict} (observed max ${tmax}°C vs claimed, delta ${delta_c >= 0 ? "+" : ""}${delta_c}°C).`
+          : claim ? ` Forecast verification: ${verdict}.` : "";
         return jsonResp({
           location: geo.name,
           date,
@@ -454,7 +475,9 @@ export default {
           temp_min_c: tmin,
           precipitation_mm: prec,
           condition: cond,
-          summary: `Recorded weather for ${geo.name} on ${date}: high ${tmax}°C, low ${tmin}°C, precipitation ${prec} mm, ${cond}.`,
+          verdict,
+          delta_c,
+          summary: `Copernicus ERA5 / Open-Meteo observed weather for ${geo.name} on ${date}: max ${tmax}°C, min ${tmin}°C, precipitation ${prec} mm, condition ${cond}.${verdictText}`,
           source: src,
         });
       }
