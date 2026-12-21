@@ -110,6 +110,26 @@ const KNOWN_TOKENS = {
   AAVE: { chain: "ethereum", addr: "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9", dec: 18 },
   LDO: { chain: "ethereum", addr: "0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32", dec: 18 },
   STETH: { chain: "ethereum", addr: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84", dec: 18 },
+  WSTETH: { chain: "ethereum", addr: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0", dec: 18 },
+  SHIB: { chain: "ethereum", addr: "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE", dec: 18 },
+  PEPE: { chain: "ethereum", addr: "0x6982508145454Ce325dDbE47a25d4ec3d2311933", dec: 18 },
+  MKR: { chain: "ethereum", addr: "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2", dec: 18 },
+  CRV: { chain: "ethereum", addr: "0xD533a949740bb3306d119CC777fa900bA034cd52", dec: 18 },
+  COMP: { chain: "ethereum", addr: "0xc00e94Cb662C3520282E6f5717214004A7f26888", dec: 18 },
+  SNX: { chain: "ethereum", addr: "0xC011a73ee8576Fb46F5E1c5751cA3B9Fe0af2a6F", dec: 18 },
+  ENS: { chain: "ethereum", addr: "0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72", dec: 18 },
+  ARB: { chain: "arbitrum", addr: "0x912CE59144191C1204E64559FE8253a0e49E6548", dec: 18 },
+  OP: { chain: "optimism", addr: "0x4200000000000000000000000000000000000042", dec: 18 },
+  POL: { chain: "ethereum", addr: "0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6", dec: 18 },
+  MATIC: { chain: "ethereum", addr: "0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0", dec: 18 },
+  USDS: { chain: "ethereum", addr: "0xdC035D45d973E3EC169d2276DDab16f1e407384F", dec: 18 },
+  USDE: { chain: "ethereum", addr: "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3", dec: 18 },
+  FRAX: { chain: "ethereum", addr: "0x853d955aCEf822Db058eb8505911ED77F175b99e", dec: 18 },
+  GHO: { chain: "ethereum", addr: "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f", dec: 18 },
+  CBBTC: { chain: "ethereum", addr: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", dec: 8 },
+  RETH: { chain: "ethereum", addr: "0xae78736Cd615f374D3085123A210448E74Fc6393", dec: 18 },
+  ONDO: { chain: "ethereum", addr: "0xfAbA6f8e4a5E8Ab82F62fe7C39859FA577269BE3", dec: 18 },
+  ENA: { chain: "ethereum", addr: "0x57e114B691Db790C35207b2e685D4A43181e6061", dec: 18 },
 };
 
 const COUNTRY_ISO3 = {
@@ -400,19 +420,42 @@ export default {
         });
       }
 
-      // 7. Weather Historical Verification — Open-Meteo ERA5 Archive
+      // 7. Weather Historical Verification — Open-Meteo ERA5 Archive (with past_days forecast fallback for recent 5d!)
       if (path === "/m/weather-era5") {
         const geo = await geocodeLocation(p.location || "London");
-        const date = String(p.date || "2026-11-01").slice(0, 10);
-        const d = await fetchJson(`https://archive-api.open-meteo.com/v1/archive?latitude=${geo.lat}&longitude=${geo.lon}&start_date=${date}&end_date=${date}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=UTC`);
+        let date = String(p.date || "2026-11-01").trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          const dt = new Date(date);
+          date = isNaN(dt.getTime()) ? "2026-11-01" : dt.toISOString().slice(0, 10);
+        }
+        let tmax = null, tmin = null, prec = 0, wcode = 0, src = "https://archive-api.open-meteo.com";
+        try {
+          const d = await fetchJson(`https://archive-api.open-meteo.com/v1/archive?latitude=${geo.lat}&longitude=${geo.lon}&start_date=${date}&end_date=${date}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=UTC`);
+          if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_max[0] !== null) {
+            tmax = Number(d.daily.temperature_2m_max[0]);
+            tmin = Number(d.daily.temperature_2m_min[0]);
+            prec = Number(d.daily.precipitation_sum[0] ?? 0);
+            wcode = d.daily.weather_code[0] ?? 0;
+          }
+        } catch {}
+        if (tmax === null) {
+          const d2 = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&start_date=${date}&end_date=${date}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=UTC`);
+          tmax = Number(d2.daily.temperature_2m_max[0]);
+          tmin = Number(d2.daily.temperature_2m_min[0]);
+          prec = Number(d2.daily.precipitation_sum[0] ?? 0);
+          wcode = d2.daily.weather_code[0] ?? 0;
+          src = "https://api.open-meteo.com";
+        }
+        const cond = wmoDesc(wcode);
         return jsonResp({
           location: geo.name,
-          date: d.daily.time[0],
-          temp_max_c: Number(d.daily.temperature_2m_max[0]),
-          temp_min_c: Number(d.daily.temperature_2m_min[0]),
-          precipitation_mm: Number(d.daily.precipitation_sum[0] ?? 0),
-          condition: wmoDesc(d.daily.weather_code[0]),
-          source: "https://archive-api.open-meteo.com",
+          date,
+          temp_max_c: tmax,
+          temp_min_c: tmin,
+          precipitation_mm: prec,
+          condition: cond,
+          summary: `Recorded weather for ${geo.name} on ${date}: high ${tmax}°C, low ${tmin}°C, precipitation ${prec} mm, ${cond}.`,
+          source: src,
         });
       }
 
@@ -563,19 +606,29 @@ export default {
         });
       }
 
-      // 12. Multi-Chain EVM Gas Price — PublicNode RPC + Coinbase ETH Price
+      // 12. Multi-Chain EVM Gas Price — Direct RPC + EIP-1559 Base/Priority Fee + Chain Aliases
       if (path === "/m/evm-gas") {
-        const chain = String(p.chain || "ethereum").toLowerCase();
-        const [gasHex, cb] = await Promise.all([
+        const rawChain = String(p.chain || "ethereum").toLowerCase();
+        const chain = rawChain.includes("arb") ? "arbitrum"
+          : rawChain.includes("opt") || rawChain === "op" ? "optimism"
+          : rawChain.includes("base") ? "base"
+          : rawChain.includes("poly") || rawChain.includes("matic") ? "polygon"
+          : rawChain.includes("bsc") || rawChain.includes("bnb") ? "bsc"
+          : rawChain.includes("avax") || rawChain.includes("aval") ? "avalanche"
+          : rawChain.includes("sep") ? "sepolia" : "ethereum";
+        const [gasHex, blk, cb] = await Promise.all([
           rpcCall(chain, "eth_gasPrice", []),
+          rpcCall(chain, "eth_getBlockByNumber", ["latest", false]).catch(() => null),
           fetchJson("https://api.coinbase.com/v2/exchange-rates?currency=ETH").catch(() => null),
         ]);
         const gwei = Number(BigInt(gasHex)) / 1e9;
+        const baseGwei = blk && blk.baseFeePerGas ? Number(BigInt(blk.baseFeePerGas)) / 1e9 : gwei;
         const ethUsd = cb ? parseFloat(cb.data.rates.USD) : 3000;
         const feeUsd = Number(((gwei * 21000) / 1e9 * ethUsd).toFixed(6));
         return jsonResp({
           chain,
-          gas_price_gwei: Number(gwei.toFixed(4)),
+          gas_price_gwei: Number(gwei.toFixed(6)),
+          base_fee_gwei: Number(baseGwei.toFixed(6)),
           transfer_fee_usd: feeUsd,
           as_of: nowIso,
           source: primaryRpc(chain),
@@ -630,7 +683,7 @@ export default {
         });
       }
 
-      // 15. Bitcoin TX & Balance — Blockstream Esplora API
+      // 15. Multi-Chain Wallet Balance (Bitcoin Blockstream + EVM RPC + Solana RPC)
       if (path === "/m/btc-blockstream") {
         if (p.tx_hash) {
           const tx = await fetchJson(`https://blockstream.info/api/tx/${encodeURIComponent(p.tx_hash)}`);
@@ -646,7 +699,18 @@ export default {
             source: `https://blockstream.info/tx/${tx.txid}`,
           });
         }
-        const addr = String(p.address || "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa").trim();
+        let addr = String(p.address || "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa").trim();
+        const chainRaw = String(p.chain || "").toLowerCase();
+        if (addr.startsWith("0x") || addr.endsWith(".eth") || ["ethereum","eth","base","arbitrum","optimism","polygon","bsc","bnb","avalanche"].some((c) => chainRaw.includes(c))) {
+          const chain = chainRaw.includes("arb") ? "arbitrum" : chainRaw.includes("base") ? "base" : chainRaw.includes("opt") ? "optimism" : chainRaw.includes("poly") ? "polygon" : chainRaw.includes("bsc") || chainRaw.includes("bnb") ? "bsc" : "ethereum";
+          if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+            const ens = await fetchJson(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(addr)}`).catch(() => null);
+            if (ens && ens.address) addr = ens.address;
+          }
+          const balHex = await rpcCall(chain, "eth_getBalance", [addr, "latest"]);
+          const eth = Number(BigInt(balHex || "0x0")) / 1e18;
+          return jsonResp({ address: addr, chain, balance: Number(eth.toFixed(8)), token_symbol: chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : "ETH", as_of: nowIso, source: primaryRpc(chain) });
+        }
         const d = await fetchJson(`https://blockstream.info/api/address/${encodeURIComponent(addr)}`);
         const cs = d.chain_stats || {};
         const balBtc = ((cs.funded_txo_sum || 0) - (cs.spent_txo_sum || 0)) / 1e8;
@@ -720,23 +784,43 @@ export default {
         });
       }
 
-      // 17. ERC-20 Total Supply — Direct EVM eth_call
+      // 17. ERC-20 & Token Total Supply — Direct EVM eth_call + CoinGecko Supply Lookup
       if (path === "/m/erc20-supply") {
-        const info = parseChainAndAddr(p.token, p.chain);
-        const [supHex, decHex] = await Promise.all([
-          rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x18160ddd" }, "latest"]),
-          info.dec !== undefined ? Promise.resolve("0x" + info.dec.toString(16)) : rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x313ce567" }, "latest"]),
-        ]);
-        const dec = parseInt(decHex || "0x12", 16);
-        const rawSup = BigInt(supHex || "0x0");
-        const whole = Number(rawSup) / Math.pow(10, dec);
+        const rawTok = String(p.token || "USDC").trim();
+        const sym = rawTok.toUpperCase().split(/[\s/,()]+/)[0];
+        const hasAddr = /0x[0-9a-fA-F]{40}/.test(rawTok);
+        if (hasAddr || KNOWN_TOKENS[sym]) {
+          const info = parseChainAndAddr(rawTok, p.chain);
+          const [supHex, decHex] = await Promise.all([
+            rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x18160ddd" }, "latest"]),
+            info.dec !== undefined ? Promise.resolve("0x" + info.dec.toString(16)) : rpcCall(info.chain, "eth_call", [{ to: info.addr, data: "0x313ce567" }, "latest"]),
+          ]);
+          const dec = parseInt(decHex || "0x12", 16);
+          const rawSup = BigInt(supHex || "0x0");
+          const whole = Number(rawSup) / Math.pow(10, dec);
+          return jsonResp({
+            token: rawTok,
+            contract: info.addr,
+            chain: info.chain,
+            decimals: dec,
+            total_supply: Number(whole.toFixed(4)),
+            as_of: nowIso,
+            source: primaryRpc(info.chain),
+          });
+        }
+        // Fallback: CoinGecko search + market_data total_supply for arbitrary symbols (BTC, ETH, SOL, etc.)
+        const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(sym)}`);
+        const coin = (cgSearch.coins || [])[0];
+        if (!coin) throw new Error(`Unknown token ${rawTok}`);
+        const cg = await fetchJson(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coin.id)}?localization=false&tickers=false&community_data=false&developer_data=false`);
+        const md = cg.market_data || {};
+        const sup = Number(md.total_supply ?? md.circulating_supply ?? 0);
         return jsonResp({
-          token: info.addr,
-          chain: info.chain,
-          decimals: dec,
-          total_supply: Number(whole.toFixed(4)),
+          token: rawTok,
+          chain: p.chain || "multi",
+          total_supply: Number(sup.toFixed(4)),
           as_of: nowIso,
-          source: primaryRpc(info.chain),
+          source: `https://www.coingecko.com/en/coins/${coin.id}`,
         });
       }
 
@@ -1110,17 +1194,36 @@ export default {
           const dates = rec.filingDate || [];
           const accs = rec.accessionNumber || [];
           const cikNum = String(parseInt(cik, 10));
+          // Filter by requested period (e.g., "last 12 months", "2025", "last 90 days")
+          const per = String(p.period || "last 12 months").toLowerCase();
+          const yrMatch = per.match(/\b(20\d{2})\b/);
+          let startDate = "2025-12-21";
+          let endDate = "2027-01-01";
+          if (yrMatch) {
+            startDate = `${yrMatch[1]}-01-01`;
+            endDate = `${yrMatch[1]}-12-31`;
+          } else {
+            const nowMs = Date.now();
+            const days = per.includes("30 day") ? 30 : per.includes("90 day") || per.includes("3 month") ? 90 : per.includes("6 month") ? 180 : per.includes("24 month") || per.includes("2 year") ? 730 : 365;
+            startDate = new Date(nowMs - days * 86400 * 1000).toISOString().slice(0, 10);
+          }
           const filings = [], urls = [];
-          for (let i = 0; i < forms.length && filings.length < 5; i++) {
-            if (["10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A"].includes(forms[i])) {
-              filings.push(`${forms[i]} (${dates[i] || ""}) — ${sub.name || entity} [${accs[i]}]`);
-              urls.push(`https://www.sec.gov/Archives/edgar/data/${cikNum}/${(accs[i] || "").replace(/-/g, "")}/`);
+          let matchedCount = 0;
+          for (let i = 0; i < forms.length; i++) {
+            const dStr = dates[i] || "";
+            if (dStr >= startDate && dStr <= endDate) {
+              matchedCount++;
+              if (filings.length < 8 && ["10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "4"].includes(forms[i])) {
+                filings.push(`${forms[i]} (${dStr}) — ${sub.name || entity} [${accs[i]}]`);
+                urls.push(`https://www.sec.gov/Archives/edgar/data/${cikNum}/${(accs[i] || "").replace(/-/g, "")}/`);
+              }
             }
           }
           return jsonResp({
             entity: sub.name || entity,
             cik,
-            filing_count: forms.length,
+            period: p.period || "last 12 months",
+            filing_count: matchedCount,
             filings,
             urls,
             source: `https://data.sec.gov/submissions/CIK${cik}.json`,
@@ -1185,12 +1288,54 @@ export default {
         });
       }
 
-      // 29. Interest Rate Quote — US Treasury Fiscal Data
+      // 29. Interest Rate Quote — NY Fed SOFR/EFFR + FRED CSV (Mortgage/Prime/10Y) + US Treasury Fiscal Data
       if (path === "/m/rates-ustreasury") {
-        const rateName = String(p.rate || "Treasury Notes").trim();
+        const rateName = String(p.rate || "SOFR").trim();
+        const low = rateName.toLowerCase();
+        // 1) NY Fed Official Reference Rates (SOFR, EFFR, OBFR, BGCR, TGCR)
+        if (/sofr|effr|fed\s*fund|obfr|bgcr|tgcr/.test(low)) {
+          try {
+            const nyf = await fetchJson("https://markets.newyorkfed.org/api/rates/all/latest.json");
+            const arr = nyf.refRates || [];
+            const want = low.includes("effr") || low.includes("fed") ? "EFFR" : low.includes("obfr") ? "OBFR" : low.includes("bgcr") ? "BGCR" : low.includes("tgcr") ? "TGCR" : "SOFR";
+            const hit = arr.find((x) => x.type === want) || arr[0];
+            if (hit && hit.percentRate !== undefined) {
+              return jsonResp({
+                rate: `${hit.type} (${rateName})`,
+                rate_pct: Number(hit.percentRate),
+                record_date: hit.effectiveDate,
+                source: "https://markets.newyorkfed.org/api/rates/all/latest.json",
+              });
+            }
+          } catch {}
+        }
+        // 2) FRED Official CSV (30Y Mortgage, 15Y Mortgage, Prime, 10Y Treasury, Fed Funds)
+        const fredSeries = low.includes("30") || low.includes("mortgage") ? "MORTGAGE30US"
+          : low.includes("15") ? "MORTGAGE15US"
+          : low.includes("prime") ? "DPRIME"
+          : low.includes("10") || low.includes("dgs10") ? "DGS10"
+          : low.includes("2-year") || low.includes("2 year") ? "DGS2"
+          : low.includes("fed") ? "FEDFUNDS" : null;
+        if (fredSeries) {
+          try {
+            const csv = await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${fredSeries}`);
+            const lines = csv.trim().split(/\r?\n/).reverse();
+            for (const ln of lines) {
+              const [dt, val] = ln.split(",");
+              if (val && val !== "." && !isNaN(parseFloat(val))) {
+                return jsonResp({
+                  rate: `${rateName} (FRED ${fredSeries})`,
+                  rate_pct: parseFloat(val),
+                  record_date: dt,
+                  source: `https://fred.stlouisfed.org/series/${fredSeries}`,
+                });
+              }
+            }
+          } catch {}
+        }
+        // 3) Fallback: US Treasury Fiscal Data Average Interest Rates
         const d = await fetchJson("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date&page[size]=20");
         const rows = d.data || [];
-        const low = rateName.toLowerCase();
         const hit = rows.find((r) => String(r.security_desc || "").toLowerCase().includes(low)) || rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury notes")) || rows[0];
         return jsonResp({
           rate: hit.security_desc,
