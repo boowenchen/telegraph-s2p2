@@ -628,13 +628,14 @@
   "bc-s2p2-grid-energycharts": {
     "slug": "bc-s2p2-grid-energycharts",
     "registrationId": 6802,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-grid-energycharts.yaml",
-    "yamlHash": "0xbf7796587e7a1c9a1e8953e5a68a805e26907caf0e285f036f4aebb9f982975b",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/06700dd71a72477a1cffa3131eafb50d8ab0100c/miners/bc-s2p2-grid-energycharts.yaml",
+    "yamlHash": "0x73686a03eaa9a09c7bfe18c04acb9e09172ed26deee6ae7d9d6ebb3ef109b26c",
     "intents": [
       "GRID_POWER_PRICE_GENERAL"
     ],
     "txHash": "0xc70e9d24f564043fefe4b1baa514e2ed9988a33a9a425c294c5155e8dbadfb47",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0x837837872fbcbeb1ccf365f19bc3dcb20bccfe9553b1fd123cdfc8759c255a5b"
   },
   "bc-s2p2-goplus-addr": {
     "slug": "bc-s2p2-goplus-addr",
