@@ -283,14 +283,14 @@
   "bc-s2p2-trials-ctgov": {
     "slug": "bc-s2p2-trials-ctgov",
     "registrationId": 6619,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/e5d8b9f0a2d100569412236bf5388f015f8167bb/miners/bc-s2p2-trials-ctgov.yaml",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/f7fbd0df005eb9cc589e1d1bdabac988ef4b7ef6/miners/bc-s2p2-trials-ctgov.yaml",
     "yamlHash": "0xdbd3f5154837b85b1488b8d75074a05b4ac4f0948fe70ad54da20b9c52244a4c",
     "intents": [
       "RESEARCH_QUERY_GENERAL"
     ],
     "txHash": "0xdbafa595b45ebf869c17e569792bb2332a5d3f1c2e2d6ba90a49752fa0f4ada9",
     "status": "0x1",
-    "lastUpdateTx": "0x4bf1a73a9c6a269e3a4585ae96c7c6c0a465d49a74f7cfc7723479cf18d2a8c8"
+    "lastUpdateTx": "0x3b800a2574df2291c8cd04e2cabdd20648f424fe31597dfd2acf47e31b23cf76"
   },
   "bc-s2p2-fda-openfda": {
     "slug": "bc-s2p2-fda-openfda",
