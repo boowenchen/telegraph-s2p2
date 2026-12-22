@@ -52,7 +52,8 @@
       "FACT_CHECK_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -115,8 +116,32 @@
         },
         "sources": {
           "path": "sources"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "source_count": {},
+      "sources": {},
+      "brief": {},
+      "claim": {},
+      "verdict": {},
+      "reasoning": {}
     }
   }
 }

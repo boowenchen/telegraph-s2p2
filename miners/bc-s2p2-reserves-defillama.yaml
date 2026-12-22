@@ -42,7 +42,8 @@
       "ASSET_RESERVE_ATTESTATION_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "attested_reserve"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -86,8 +87,29 @@
         },
         "summary": {
           "path": "summary"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "attested_reserve": {},
+      "asset": {},
+      "block": {}
     }
   }
 }

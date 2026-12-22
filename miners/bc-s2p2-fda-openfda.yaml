@@ -52,7 +52,8 @@
       "RESEARCH_QUERY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "verdict"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -93,6 +94,9 @@
         },
         "sources": {
           "path": "sources"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     },
@@ -117,6 +121,27 @@
           "path": "brief"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "claim": {},
+      "verdict": {},
+      "reasoning": {},
+      "sources": {},
+      "source_count": {},
+      "brief": {}
     }
   }
 }

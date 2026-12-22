@@ -42,7 +42,8 @@
       "MINING_HASHPRICE_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "hashprice_sats_per_ph_day"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -83,8 +84,30 @@
         },
         "hashprice_usd_per_ph_day": {
           "path": "hashprice_usd_per_ph_day"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "hashprice_sats_per_ph_day": {},
+      "block_height": {},
+      "hashrate_eh_s": {},
+      "hashprice_usd_per_ph_day": {}
     }
   }
 }

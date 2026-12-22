@@ -50,7 +50,8 @@
       "CORPORATE_REGISTRY_LOOKUP_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "legal_name"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -104,8 +105,32 @@
         },
         "incorporated": {
           "path": "incorporated"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "legal_name": {},
+      "registration_id": {},
+      "active": {},
+      "jurisdiction": {},
+      "registered_address": {},
+      "incorporated": {}
     }
   }
 }

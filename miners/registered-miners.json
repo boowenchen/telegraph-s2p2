@@ -86,13 +86,16 @@
   "bc-s2p2-defillama-tvl": {
     "slug": "bc-s2p2-defillama-tvl",
     "registrationId": 6604,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe31c190da813749b88a07c780be3b446086704e/miners/bc-s2p2-defillama-tvl.yaml",
-    "yamlHash": "0x3ea9644b21a9a8950826153fd681c474c3f4b49be11b81e3b6424e04a006eccf",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1782889b80a253bfcd9a6b424f8d4642fb766972/miners/bc-s2p2-defillama-tvl.yaml",
+    "yamlHash": "0x1a1f2a6af1806ef0d995e56585b8e48b7c622991a1788b6183a71fc34090e05a",
     "intents": [
       "TVL_LOOKUP_GENERAL"
     ],
-    "txHash": "0x68e412cd6a9d01b79448bc80ea2381d61e3354691bb023a9738bb9780cfc381b",
-    "status": "0x1"
+    "txHash": "0x01e36dc2ef1cf7e0b1593247085cd3d4ca059a6e3c8c9da3c5651e8af58640a6",
+    "status": "0x1",
+    "previousIds": [
+      6604
+    ]
   },
   "bc-s2p2-defillama-yields": {
     "slug": "bc-s2p2-defillama-yields",
@@ -186,13 +189,16 @@
   "bc-s2p2-erc20-supply": {
     "slug": "bc-s2p2-erc20-supply",
     "registrationId": 6613,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe31c190da813749b88a07c780be3b446086704e/miners/bc-s2p2-erc20-supply.yaml",
-    "yamlHash": "0x72365f4e4172f86fc797281099fe644fcfc6b69c97be2494921e00f3776a5cb7",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1782889b80a253bfcd9a6b424f8d4642fb766972/miners/bc-s2p2-erc20-supply.yaml",
+    "yamlHash": "0xc4e26a9080359f8251395b98f0799972d0879e5790d8595fd25d38285f29c7d3",
     "intents": [
       "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
     ],
-    "txHash": "0xaad3ad986656a0d5600f71d8518f8d07ee088b83641b583c8f0ca9a579e370ea",
-    "status": "0x1"
+    "txHash": "0xb23d57f03a138ec2d064eb34911fe1a42a270466bf8d98a929bf0a6074be84dd",
+    "status": "0x1",
+    "previousIds": [
+      6613
+    ]
   },
   "bc-s2p2-cve-nvd": {
     "slug": "bc-s2p2-cve-nvd",
@@ -367,13 +373,16 @@
   "bc-s2p2-route-osrm": {
     "slug": "bc-s2p2-route-osrm",
     "registrationId": 6629,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe31c190da813749b88a07c780be3b446086704e/miners/bc-s2p2-route-osrm.yaml",
-    "yamlHash": "0x5d6e5d8320c97252e88b46dd2071d7843c8ec5dc555124bb96435d7725eda182",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1782889b80a253bfcd9a6b424f8d4642fb766972/miners/bc-s2p2-route-osrm.yaml",
+    "yamlHash": "0x3fe8d792a921e9bb975143a2f5108146b6892ae663a4911adab85e88518cd668",
     "intents": [
       "ROUTE_ETA_GENERAL"
     ],
-    "txHash": "0x121280264f43bee9f41fc662d837d1422223f8e748047842aab03c759a8f087b",
-    "status": "0x1"
+    "txHash": "0x27da2e3058fe82a4bb44db1a3a844d39ac2f133284fd092746c8d00992d41827",
+    "status": "0x1",
+    "previousIds": [
+      6629
+    ]
   },
   "bc-s2p2-wiki-factcheck": {
     "slug": "bc-s2p2-wiki-factcheck",

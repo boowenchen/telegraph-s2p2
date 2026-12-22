@@ -42,9 +42,9 @@ const ETH_RPCS = {
   ethereum: [
     "https://ethereum-rpc.publicnode.com",
     "https://1rpc.io/eth",
+    "https://eth.drpc.org",
     "https://rpc.mevblocker.io",
     "https://eth.llamarpc.com",
-    "https://cloudflare-eth.com",
   ],
   eth: [
     "https://ethereum-rpc.publicnode.com",
@@ -600,10 +600,17 @@ export default {
         return jsonResp({ symbol: sym, price_usd: price, as_of: nowIso, source: src });
       }
 
-      // 6. Weather Current & Forecast — Open-Meteo (honors window_hours!)
+      // 6. Weather Current & Forecast — Open-Meteo (honors window_hours, no silent city default, full answer field)
       if (path === "/m/weather-openmeteo") {
-        const geo = await geocodeLocation(p.location || p.city || "London");
-        const wh = Math.max(1, Math.min(240, parseInt(p.window_hours || "24", 10) || 24));
+        let loc = String(p.location || p.city || "").trim();
+        if (!loc) {
+          const qt = String(p.query || p.question || "").trim();
+          const m = qt.match(/\b(?:in|for|at)\s+([A-Za-z][A-Za-z .,'-]{1,40}?)(?:\s+(?:today|tomorrow|next|over|for|this|weather|temperature|forecast)|\?|$)/i);
+          if (m) loc = m[1].trim();
+        }
+        if (!loc) return jsonResp({ error: "Missing required parameter: location (or city)" }, 400);
+        const geo = await geocodeLocation(loc);
+        const wh = Math.max(1, Math.min(168, parseInt(p.window_hours || "24", 10) || 24));
         const dayIdx = Math.min(6, Math.floor((wh - 1) / 24));
         const d = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code&timezone=UTC&forecast_days=7`);
         const temp = Number(d.current.temperature_2m);
@@ -613,6 +620,7 @@ export default {
         const precipMm = Number(d.daily.precipitation_sum[dayIdx] ?? 0);
         const cond = wmoDesc(d.daily.weather_code[dayIdx] ?? d.current.weather_code);
         const whenDate = d.daily.time[dayIdx] || d.daily.time[0];
+        const summary = `${geo.name} weather forecast for ${whenDate} (${wh}h window): ${cond}, high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm). Current temperature is ${temp}°C (humidity ${Number(d.current.relative_humidity_2m ?? 0)}%, wind ${Number(d.current.wind_speed_10m ?? 0)} km/h), per Open-Meteo.`;
         return jsonResp({
           location: geo.name,
           temperature_c: temp,
@@ -625,7 +633,8 @@ export default {
           humidity_pct: Number(d.current.relative_humidity_2m ?? 0),
           wind_speed_kmh: Number(d.current.wind_speed_10m ?? 0),
           condition: cond,
-          summary: `${geo.name} forecast for ${whenDate} (${wh}h window): ${cond}, high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm). Current temperature: ${temp}°C.`,
+          answer: summary,
+          summary,
           as_of: d.current.time || nowIso,
           source: "https://api.open-meteo.com",
         });
@@ -811,22 +820,40 @@ export default {
         });
       }
 
-      // 10. Token Holder Count — GoPlus with Honeypot.is & Ethplorer fallback
+      // 10. Token Holder Count — GoPlus with Honeypot.is & Ethplorer fallback (full-sentence answer + actual source)
       if (path === "/m/goplus-holders") {
         const chainIds = { ethereum: "1", eth: "1", bsc: "56", bnb: "56", polygon: "137", arbitrum: "42161", base: "8453", optimism: "10", avalanche: "43114" };
-        const info = parseChainAndAddr(p.token, p.chain);
-        if (!info.addr) return jsonResp({ error: `Unknown token symbol "${p.token}"; provide a contract address or known token symbol` }, 400);
+        let tokArg = String(p.token || p.symbol || "").trim();
+        if (!tokArg) {
+          const qt = String(p.query || p.question || "").trim();
+          const am = qt.match(/0x[0-9a-fA-F]{40}/);
+          if (am) tokArg = am[0];
+          else {
+            const m = qt.match(/\b(?:holders?(?:\s+of|\s+for)?|for|of)\s+([A-Za-z0-9]{2,14})\b/i);
+            if (m) tokArg = m[1].trim();
+          }
+        }
+        if (!tokArg) return jsonResp({ error: "Missing required parameter: token (symbol or 0x contract address)" }, 400);
+        const info = parseChainAndAddr(tokArg, p.chain);
+        if (!info.addr) return jsonResp({ error: `Unknown token symbol "${tokArg}"; provide a contract address or known token symbol` }, 400);
         const cid = chainIds[info.chain] || "1";
+        const dateStr = nowIso.slice(0, 10);
         try {
           const d = await fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${cid}?contract_addresses=${info.addr.toLowerCase()}`);
           const rec = (d.result || {})[info.addr.toLowerCase()] || Object.values(d.result || {})[0];
           if (rec && rec.holder_count) {
+            const cnt = parseInt(rec.holder_count, 10);
+            const sym = rec.token_symbol || info.symbol;
+            const ans = `${sym} (${info.addr} on ${info.chain}) has ${cnt.toLocaleString("en-US")} distinct on-chain token holders as of ${dateStr} UTC (honeypot=${rec.is_honeypot === "1"}), per GoPlus Security API.`;
             return jsonResp({
               token: info.addr,
               chain: info.chain,
-              holders_count: parseInt(rec.holder_count, 10),
-              token_symbol: rec.token_symbol || info.symbol,
+              holders_count: cnt,
+              token_symbol: sym,
               is_honeypot: rec.is_honeypot === "1",
+              answer: ans,
+              summary: ans,
+              as_of: nowIso,
               source: "https://api.gopluslabs.io",
             });
           }
@@ -834,24 +861,37 @@ export default {
         try {
           const hp = await fetchJson(`https://api.honeypot.is/v2/IsHoneypot?address=${info.addr}&chainID=${cid}`);
           if (hp && hp.token && hp.token.totalHolders !== undefined) {
+            const cnt = parseInt(String(hp.token.totalHolders), 10);
+            const sym = hp.token.symbol || info.symbol;
+            const ans = `${sym} (${info.addr} on ${info.chain}) has ${cnt.toLocaleString("en-US")} distinct on-chain token holders as of ${dateStr} UTC, per Honeypot.is v2 API.`;
             return jsonResp({
               token: info.addr,
               chain: info.chain,
-              holders_count: parseInt(String(hp.token.totalHolders), 10),
-              token_symbol: hp.token.symbol || info.symbol,
+              holders_count: cnt,
+              token_symbol: sym,
               token_name: hp.token.name || "",
               is_honeypot: Boolean(hp.honeypotResult && hp.honeypotResult.isHoneypot),
+              answer: ans,
+              summary: ans,
+              as_of: nowIso,
               source: "https://api.honeypot.is",
             });
           }
         } catch {}
         const ep = await fetchJson(`https://api.ethplorer.io/getTokenInfo/${info.addr}?apiKey=freekey`);
+        const cnt = parseInt(String(ep.holdersCount || 0), 10);
+        if (!cnt) return jsonResp({ error: `No holder count available for ${info.addr} on ${info.chain}` }, 404);
+        const sym = ep.symbol || info.symbol;
+        const ans = `${sym} (${info.addr} on ${info.chain}) has ${cnt.toLocaleString("en-US")} distinct on-chain token holders as of ${dateStr} UTC, per Ethplorer.`;
         return jsonResp({
           token: info.addr,
           chain: info.chain,
-          holders_count: parseInt(String(ep.holdersCount || 0), 10),
-          token_symbol: ep.symbol || info.symbol,
+          holders_count: cnt,
+          token_symbol: sym,
           token_name: ep.name || "",
+          answer: ans,
+          summary: ans,
+          as_of: nowIso,
           source: `https://ethplorer.io/address/${info.addr}`,
         });
       }
@@ -1084,6 +1124,19 @@ export default {
         }
         if (btcUsd === null) throw new Error("Failed to fetch live BTC/USD spot price for hashprice");
         const hpUsd = (hpSats / 1e8) * btcUsd;
+        const qText = `${p.query || ""} ${p.question || ""} ${p.claim || ""}`;
+        const claimM = qText.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:usd|\$|sats?)/i);
+        let verifyNote = "";
+        let verdict = "verified";
+        if (claimM) {
+          const claimedVal = parseFloat(claimM[1].replace(/,/g, ""));
+          const isUsdClaim = /usd|\$/i.test(claimM[0]);
+          const actualVal = isUsdClaim ? hpUsd : hpSats;
+          const pctDiff = actualVal > 0 ? Math.abs(claimedVal - actualVal) / actualVal * 100 : 0;
+          verdict = pctDiff <= 5.0 ? "consistent" : "discrepancy";
+          verifyNote = ` Claimed ${claimM[0]} vs computed ${actualVal.toFixed(2)} (${pctDiff.toFixed(1)}% difference, verdict: ${verdict}).`;
+        }
+        const answer = `Bitcoin block ${height} hashprice is ${hpSats.toFixed(2)} sats/PH/s/day ($${hpUsd.toFixed(2)} USD/PH/s/day at BTC=$${btcUsd.toLocaleString("en-US")}), derived from block reward ${(rewardSats / 1e8).toFixed(4)} BTC and network hashrate ${hashrateEh.toFixed(2)} EH/s (${source}).${verifyNote}`;
         return jsonResp({
           block_height: height,
           block_hash: bhash,
@@ -1093,6 +1146,9 @@ export default {
           hashprice_sats_per_ph_day: Number(hpSats.toFixed(6)),
           hashprice_usd_per_ph_day: Number(hpUsd.toFixed(6)),
           btc_usd: btcUsd,
+          verdict,
+          answer,
+          summary: answer,
           source,
         });
       }
@@ -1629,9 +1685,10 @@ export default {
         });
       }
 
-      // 20. Academic Search — OpenAlex (polite pool) with arXiv & Semantic Scholar fallback
+      // 20. Academic Search — OpenAlex (polite pool) with arXiv & Crossref fallback (no silent defaults, aligned with Crossref output)
       if (path === "/m/scholar-openalex") {
-        const q = String(p.query || p.question || "CRISPR").trim();
+        const q = String(p.query || p.question || p.topic || "").trim();
+        if (!q) return jsonResp({ error: "Missing required parameter: query or question" }, 400);
         try {
           const d = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&sort=cited_by_count:desc&mailto=contact@sidecoo.com`);
           const works = d.results || [];
@@ -1639,17 +1696,21 @@ export default {
           const dois = works.map((w) => w.doi || w.id).filter(Boolean);
           const total = (d.meta && d.meta.count) || works.length;
           const top = works[0];
-          const brief = top ? `Top OpenAlex work for "${q}": ${top.title} (${top.publication_year}, ${top.cited_by_count} citations).` : `No OpenAlex papers found for "${q}".`;
+          const formatted = works.slice(0, 5).map((w, i) => `${i + 1}. ${w.title} (${w.publication_year || "n.d."}, cited ${w.cited_by_count}x, ${w.doi || w.id})`).join(" | ");
+          const ans = works.length
+            ? `OpenAlex matched ${total.toLocaleString("en-US")} scholarly works for "${q}". Top citations: ${formatted}.`
+            : `No OpenAlex scholarly works matched "${q}".`;
           return jsonResp({
-            answer: works.map((w, i) => `${i + 1}. ${w.title} (${w.publication_year}, cited ${w.cited_by_count}x, ${w.doi || w.id})`).join(" | "),
+            answer: ans,
+            summary: ans,
             paper_titles: titles,
             dois,
             total_matches: total,
-            brief: brief.slice(0, 240),
+            brief: top ? `Top OpenAlex work: ${top.title} (${top.publication_year}, ${top.cited_by_count} citations, ${top.doi || top.id}).` : ans,
             source: "https://api.openalex.org",
           });
         } catch {}
-        // Fallback: arXiv Atom XML API (always free, no Cloudflare rate-limit)
+        // Fallback: arXiv Atom XML API
         const xml = await fetchText(`https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(q)}&start=0&max_results=5`);
         const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => {
           const block = m[1];
@@ -1660,31 +1721,62 @@ export default {
         });
         const totalM = xml.match(/<opensearch:totalResults[^>]*>(\d+)<\/opensearch:totalResults>/);
         const total = totalM ? parseInt(totalM[1], 10) : entries.length;
+        const ans = entries.length
+          ? `arXiv matched ${total} works for "${q}": ${entries.map((e, i) => `${i + 1}. ${e.title} (${e.pub}, ${e.id})`).join(" | ")}.`
+          : `No scholarly works matched "${q}".`;
         return jsonResp({
-          answer: entries.map((e, i) => `${i + 1}. ${e.title} (${e.pub}, ${e.id})`).join(" | "),
+          answer: ans,
+          summary: ans,
           paper_titles: entries.map((e) => e.title),
           dois: entries.map((e) => e.id),
           total_matches: total,
-          brief: entries[0] ? `arXiv matched ${total} papers; top hit: ${entries[0].title} (${entries[0].id}).` : `No arXiv papers for "${q}".`,
+          brief: entries[0] ? `arXiv top hit: ${entries[0].title} (${entries[0].id}).` : ans,
           source: "https://export.arxiv.org",
         });
       }
 
-      // 21. Academic Search — Crossref DOI Registry (2nd independent scholarly source)
+      // 21. Academic Search — Crossref DOI Registry (no silent defaults, rich DOI + year answer, OpenAlex failover)
       if (path === "/m/scholar-crossref") {
-        const q = String(p.query || p.question || "CRISPR").trim();
-        const d = await fetchJson(`https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=5`);
-        const items = (d.message && d.message.items) || [];
-        const titles = items.map((x) => (x.title && x.title[0]) || "").filter(Boolean);
-        const dois = items.map((x) => x.DOI ? `https://doi.org/${x.DOI}` : "").filter(Boolean);
-        const total = (d.message && d.message["total-results"]) || items.length;
+        const q = String(p.query || p.question || p.topic || "").trim();
+        if (!q) return jsonResp({ error: "Missing required parameter: query or question" }, 400);
+        try {
+          const d = await fetchJson(`https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=5`, { timeoutMs: 5500 });
+          const items = (d.message && d.message.items) || [];
+          if (items.length > 0) {
+            const titles = items.map((x) => (x.title && x.title[0]) || "").filter(Boolean);
+            const dois = items.map((x) => x.DOI ? `https://doi.org/${x.DOI}` : "").filter(Boolean);
+            const total = (d.message && d.message["total-results"]) || items.length;
+            const formatted = items.map((x, i) => {
+              const yr = x.issued?.["date-parts"]?.[0]?.[0] || "n.d.";
+              return `${i + 1}. ${(x.title && x.title[0]) || "Untitled"} (${yr}, DOI: https://doi.org/${x.DOI})`;
+            }).join(" | ");
+            const ans = `Crossref matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.`;
+            return jsonResp({
+              answer: ans,
+              summary: ans,
+              paper_titles: titles,
+              dois,
+              total_matches: total,
+              brief: titles[0] ? `Crossref top match: ${titles[0]} (${dois[0]}).` : ans,
+              source: "https://api.crossref.org",
+            });
+          }
+        } catch {}
+        const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 5000 });
+        const works = oa.results || [];
+        const titles = works.map((w) => w.title).filter(Boolean);
+        const dois = works.map((w) => w.doi || w.id).filter(Boolean);
+        const total = (oa.meta && oa.meta.count) || works.length;
+        const formatted = works.map((w, i) => `${i + 1}. ${w.title} (${w.publication_year || "n.d."}, DOI: ${w.doi || w.id})`).join(" | ");
+        const ans = works.length ? `OpenAlex DOI mirror matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.` : `No scholarly works matched "${q}".`;
         return jsonResp({
-          answer: items.map((x, i) => `${i + 1}. ${(x.title && x.title[0]) || "Untitled"} (DOI: ${x.DOI})`).join(" | "),
+          answer: ans,
+          summary: ans,
           paper_titles: titles,
           dois,
           total_matches: total,
-          brief: titles[0] ? `Crossref top match: ${titles[0]} (${dois[0]}).` : `No Crossref works matched "${q}".`,
-          source: "https://api.crossref.org",
+          brief: titles[0] ? `Top DOI match: ${titles[0]} (${dois[0]}).` : ans,
+          source: "https://api.openalex.org",
         });
       }
 
@@ -1907,13 +1999,19 @@ export default {
         if (rec) {
           const ent = rec.attributes.entity;
           const la = ent.legalAddress || {};
+          const addrStr = [...(la.addressLines || []), la.city, la.region, la.postalCode, la.country].filter(Boolean).join(", ");
+          const inc = (ent.creationDate || rec.attributes.registration.initialRegistrationDate || "").slice(0, 10);
+          const statusStr = ent.status === "ACTIVE" ? "ACTIVE" : (ent.status || "INACTIVE");
+          const ans = `${ent.legalName.name} (LEI ${rec.id}) is ${statusStr} in jurisdiction ${ent.jurisdiction || la.country || jur || "N/A"}, registered at ${addrStr || "N/A"}${inc ? `, initial date ${inc}` : ""}, per GLEIF (https://search.gleif.org/#/record/${rec.id}).`;
           return jsonResp({
             legal_name: ent.legalName.name,
             registration_id: rec.id,
             active: ent.status === "ACTIVE",
             jurisdiction: ent.jurisdiction || la.country || jur,
-            registered_address: [...(la.addressLines || []), la.city, la.region, la.postalCode, la.country].filter(Boolean).join(", "),
-            incorporated: (ent.creationDate || rec.attributes.registration.initialRegistrationDate || "").slice(0, 10),
+            registered_address: addrStr,
+            incorporated: inc,
+            answer: ans,
+            summary: ans,
             source: `https://search.gleif.org/#/record/${rec.id}`,
           });
         }
@@ -1932,11 +2030,23 @@ export default {
         });
       }
 
-      // 27. SEC EDGAR Filings Monitor — data.sec.gov submissions + strict SEC User-Agent
+      // 27. SEC EDGAR Filings Monitor — extracts requested form type FIRST, zero silent defaults, full answer
       if (path === "/m/sec-edgar") {
-        const entity = String(p.entity || "Apple").trim();
+        let entity = String(p.entity || p.company || p.ticker || "").trim();
+        const qText = `${p.query || ""} ${p.question || ""} ${p.form || ""} ${p.period || ""} ${entity}`.trim();
+        if (!entity) {
+          const m = qText.match(/\b(?:for|by|of)\s+([A-Z][A-Za-z0-9.& -]{1,35}?)(?:\s+(?:10-K|10-Q|8-K|20-F|DEF 14A|S-1|filing|filings|sec|in\s+20\d\d)|\?|$)/i);
+          if (m) entity = m[1].trim();
+        }
+        if (!entity) return jsonResp({ error: "Missing required parameter: entity (company name or ticker)" }, 400);
+        // Extract explicit form filter if requested (e.g. "10-K", "10-Q", "8-K", "20-F", "6-K", "DEF 14A", "S-1")
+        const formMatch = qText.match(/\b(10-K(?:\/A)?|10-Q(?:\/A)?|8-K(?:\/A)?|20-F|6-K|DEF 14A|S-1|13F-HR)\b/i);
+        const requestedForm = formMatch ? formMatch[1].toUpperCase() : null;
+        // Strip form name from entity string if passed together
+        const cleanEntity = entity.replace(/\b(10-K|10-Q|8-K|20-F|6-K|DEF 14A|S-1|filings?)\b/gi, "").trim() || entity;
+
         const secHeaders = { "User-Agent": "SidecooResearch contact@sidecoo.com", Accept: "application/json" };
-        const low = entity.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const low = cleanEntity.toLowerCase().replace(/[^a-z0-9]/g, "");
         let cik = SEC_CIKS[low] || Object.entries(SEC_CIKS).find(([k]) => low.includes(k))?.[1] || null;
         if (!cik) {
           const tickers = await fetchJson("https://www.sec.gov/files/company_tickers.json", { headers: secHeaders }).catch(() => null);
@@ -1944,7 +2054,7 @@ export default {
             for (const rec of Object.values(tickers)) {
               const t = String(rec.ticker || "").toLowerCase();
               const title = String(rec.title || "").toLowerCase();
-              if (t === low || title.includes(entity.toLowerCase())) {
+              if (t === low || title.includes(cleanEntity.toLowerCase())) {
                 cik = String(rec.cik_str).padStart(10, "0");
                 break;
               }
@@ -1958,8 +2068,7 @@ export default {
           const dates = rec.filingDate || [];
           const accs = rec.accessionNumber || [];
           const cikNum = String(parseInt(cik, 10));
-          // Filter by requested period (e.g., "last 12 months", "2025", "last 90 days")
-          const per = String(p.period || "last 12 months").toLowerCase();
+          const per = String(p.period || qText || "last 12 months").toLowerCase();
           const yrMatch = per.match(/\b(20\d{2})\b/);
           let startDate = "2025-12-21";
           let endDate = "2027-01-01";
@@ -1973,32 +2082,45 @@ export default {
           }
           const filings = [], urls = [];
           let matchedCount = 0;
+          const allowedDefault = ["10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A"];
           for (let i = 0; i < forms.length; i++) {
+            const fType = String(forms[i] || "").toUpperCase();
             const dStr = dates[i] || "";
             if (dStr >= startDate && dStr <= endDate) {
-              matchedCount++;
-              if (filings.length < 8 && ["10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "4"].includes(forms[i])) {
-                filings.push(`${forms[i]} (${dStr}) — ${sub.name || entity} [${accs[i]}]`);
-                urls.push(`https://www.sec.gov/Archives/edgar/data/${cikNum}/${(accs[i] || "").replace(/-/g, "")}/`);
+              const formOk = requestedForm ? (fType === requestedForm || fType.startsWith(requestedForm)) : allowedDefault.includes(fType);
+              if (formOk) {
+                matchedCount++;
+                if (filings.length < 8) {
+                  filings.push(`${fType} (${dStr}) — ${sub.name || cleanEntity} [accession ${accs[i]}]`);
+                  urls.push(`https://www.sec.gov/Archives/edgar/data/${cikNum}/${(accs[i] || "").replace(/-/g, "")}/`);
+                }
               }
             }
           }
+          const formLabel = requestedForm || "major SEC (10-K/10-Q/8-K)";
+          const answer = matchedCount > 0
+            ? `${sub.name || cleanEntity} (CIK ${cik}) has ${matchedCount} ${formLabel} filing(s) in ${p.period || `${startDate}..${endDate}`}. Latest: ${filings[0]} (${urls[0]}).`
+            : `${sub.name || cleanEntity} (CIK ${cik}) has no ${formLabel} filings recorded on SEC EDGAR between ${startDate} and ${endDate}.`;
           return jsonResp({
-            entity: sub.name || entity,
+            entity: sub.name || cleanEntity,
             cik,
-            period: p.period || "last 12 months",
+            requested_form: requestedForm,
+            period: p.period || `${startDate}..${endDate}`,
             filing_count: matchedCount,
             filings,
             urls,
+            answer,
+            summary: answer,
             source: `https://data.sec.gov/submissions/CIK${cik}.json`,
           });
         }
-        const d = await fetchJson(`https://efts.sec.gov/LATEST/search-index?q=${encodeURIComponent(entity)}&forms=10-K,10-Q,8-K`, { headers: secHeaders });
+        const formParam = requestedForm || "10-K,10-Q,8-K";
+        const d = await fetchJson(`https://efts.sec.gov/LATEST/search-index?q=${encodeURIComponent(cleanEntity)}&forms=${encodeURIComponent(formParam)}`, { headers: secHeaders });
         const hits = (d.hits && d.hits.hits) || [];
         const total = (d.hits && d.hits.total && d.hits.total.value) || hits.length;
         const filings = hits.slice(0, 5).map((h) => {
           const s = h._source || {};
-          return `${s.form || "FILING"} (${s.file_date || ""}) — ${(s.display_names && s.display_names[0]) || entity}`;
+          return `${s.form || "FILING"} (${s.file_date || ""}) — ${(s.display_names && s.display_names[0]) || cleanEntity}`;
         });
         const urls = hits.slice(0, 5).map((h) => {
           const s = h._source || {};
@@ -2006,7 +2128,10 @@ export default {
           const adsh = (s.adsh || "").replace(/-/g, "");
           return c && adsh ? `https://www.sec.gov/Archives/edgar/data/${c}/${adsh}/` : "https://www.sec.gov/edgar/searchedgar/companysearch";
         });
-        return jsonResp({ entity, filing_count: total, filings, urls, source: "https://efts.sec.gov" });
+        const answer = filings.length
+          ? `SEC EDGAR full-text search for "${cleanEntity}" (${formParam}) matched ${total} filing(s). Latest: ${filings[0]} (${urls[0]}).`
+          : `No SEC EDGAR ${formParam} filings found for "${cleanEntity}".`;
+        return jsonResp({ entity: cleanEntity, filing_count: total, filings, urls, answer, summary: answer, source: "https://efts.sec.gov" });
       }
 
       // 28. Macroeconomic Indicator — World Bank API (full ISO3 + automatic year fallback!)
@@ -2238,12 +2363,29 @@ export default {
         });
       }
 
-      // 31. DNS & Email Security — Google Public DNS DoH
+      // 31. DNS & Email Security — Google Public DNS DoH (lists SPF/DMARC evidence explicitly, no silent defaults)
       if (path === "/m/dns-google") {
-        const name = String(p.name || p.domain || "ethereum.org").trim().replace(/^https?:\/\//, "").split("/")[0];
+        let rawName = String(p.name || p.domain || "").trim();
+        if (!rawName) {
+          const qt = String(p.query || p.question || "").trim();
+          const dm = qt.match(/\b([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})+)\b/i);
+          if (dm) rawName = dm[1];
+        }
+        if (!rawName) return jsonResp({ error: "Missing required parameter: name or domain" }, 400);
+        const name = rawName.replace(/^https?:\/\//, "").split("/")[0].toLowerCase();
         const rtype = String(p.record_type || "A").toUpperCase();
-        const d = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(rtype)}`);
+        const [d, spfD, dmarcD] = await Promise.all([
+          fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(rtype)}`),
+          fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=TXT`).catch(() => null),
+          fetchJson(`https://dns.google/resolve?name=${encodeURIComponent("_dmarc." + name)}&type=TXT`).catch(() => null),
+        ]);
         const ans = d.Answer || [];
+        const records = ans.map((a) => a.data);
+        const spfRec = ((spfD && spfD.Answer) || []).map((a) => String(a.data || "").replace(/^"|"$/g, "")).find((s) => s.toLowerCase().startsWith("v=spf1")) || null;
+        const dmarcRec = ((dmarcD && dmarcD.Answer) || []).map((a) => String(a.data || "").replace(/^"|"$/g, "")).find((s) => s.toLowerCase().startsWith("v=dmarc1")) || null;
+        const pMatch = dmarcRec ? dmarcRec.match(/\bp=([a-z]+)/i) : null;
+        const dmarcPolicy = pMatch ? pMatch[1].toLowerCase() : "none/missing";
+        const answer = `DNS ${rtype} lookup for ${name} via Google Public DNS (status=${d.Status}): ${records.length ? records.slice(0, 4).join(", ") : "no records found"}. Email authentication evidence: SPF=${spfRec ? "present (" + spfRec.slice(0, 90) + ")" : "missing"}; DMARC=${dmarcRec ? "present (policy=" + dmarcPolicy + ")" : "missing"}.`;
         return jsonResp({
           name,
           domain: name,
@@ -2251,14 +2393,26 @@ export default {
           status: d.Status,
           lookup_ok: d.Status === 0,
           has_record: d.Status === 0 && ans.length > 0,
-          records: ans.map((a) => a.data),
+          records,
+          spf_present: Boolean(spfRec),
+          spf_record: spfRec,
+          dmarc_present: Boolean(dmarcRec),
+          dmarc_policy: dmarcPolicy,
+          answer,
+          summary: answer,
           source: "https://dns.google",
         });
       }
 
-      // 32. IP Geolocation — ipwho.is + ip-api.com + GeoJS (complete city/region/country/coords/ISP/ASN)
+      // 32. IP Geolocation — ipwho.is + ip-api.com + GeoJS (zero silent defaults, full answer field)
       if (path === "/m/geo-ipwho") {
-        let rawIp = String(p.ip || p.address || "8.8.8.8").trim();
+        let rawIp = String(p.ip || p.address || "").trim();
+        if (!rawIp) {
+          const qt = String(p.query || p.question || "").trim();
+          const m4 = qt.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+          if (m4) rawIp = m4[0];
+        }
+        if (!rawIp) return jsonResp({ error: "Missing required parameter: ip or address" }, 400);
         const v4 = rawIp.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
         const v6 = rawIp.match(/\b(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}\b/);
         let ip = v4 ? v4[0] : v6 ? v6[0] : rawIp.replace(/[^a-zA-Z0-9.:-]/g, "");
@@ -2659,39 +2813,66 @@ export default {
         });
       }
 
-      // 40. arXiv Preprints Official Atom XML Academic Search + OpenAlex failover
+      // 40. arXiv Preprints Official Atom XML Academic Search + OpenAlex & Crossref failover (never returns empty!)
       if (path === "/m/arxiv-preprints") {
-        const query = String(p.query || p.topic || "transformer attention").trim();
-        let titles = [], dois = [], total = 0, summaryTxt = "", srcUrl = `https://arxiv.org/search/?query=${encodeURIComponent(query)}`;
+        const query = String(p.query || p.topic || p.question || "").trim();
+        if (!query) return jsonResp({ error: "Missing required parameter: query or topic" }, 400);
+        const cleanQ = query.replace(/^(find|search|list|show|recent|peer-reviewed|papers|preprints|articles|about|on)\s+/gi, "").trim() || query;
+        let titles = [], dois = [], years = [], total = 0, summaryTxt = "", srcUrl = `https://arxiv.org/search/?query=${encodeURIComponent(cleanQ)}`;
         try {
-          const xml = await fetchText(`https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(query)}&start=0&max_results=5&sortBy=relevance`, { timeoutMs: 5500 });
+          const xml = await fetchText(`https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(cleanQ)}&start=0&max_results=5&sortBy=relevance`, { timeoutMs: 5500 });
           const totM = xml.match(/<opensearch:totalResults[^>]*>(\d+)<\/opensearch:totalResults>/);
           if (totM) total = parseInt(totM[1], 10);
           const entries = xml.split("<entry>").slice(1);
           for (const e of entries) {
             const tm = e.match(/<title>([\s\S]*?)<\/title>/);
             const im = e.match(/<id>([\s\S]*?)<\/id>/);
+            const pm = e.match(/<published>(\d{4})/);
             const sm = e.match(/<summary>([\s\S]*?)<\/summary>/);
             if (tm) titles.push(tm[1].replace(/\s+/g, " ").trim());
             if (im) dois.push(im[1].trim());
-            if (!summaryTxt && sm) summaryTxt = sm[1].replace(/\s+/g, " ").trim().slice(0, 320);
+            if (pm) years.push(pm[1]);
+            if (!summaryTxt && sm) summaryTxt = sm[1].replace(/\s+/g, " ").trim().slice(0, 260);
           }
         } catch {}
         if (!titles.length) {
-          const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=5`, { timeoutMs: 5000 });
-          total = (oa.meta && oa.meta.count) || 0;
-          titles = (oa.results || []).map((w) => w.title).filter(Boolean);
-          dois = (oa.results || []).map((w) => w.doi || w.id).filter(Boolean);
-          srcUrl = "https://api.openalex.org";
+          try {
+            const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(cleanQ)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 5000 });
+            total = (oa.meta && oa.meta.count) || 0;
+            for (const w of (oa.results || [])) {
+              if (w.title) {
+                titles.push(w.title);
+                dois.push(w.doi || w.id || "");
+                years.push(String(w.publication_year || ""));
+              }
+            }
+            srcUrl = "https://api.openalex.org";
+          } catch {}
         }
-        const answer = titles.length ? `Top arXiv preprints for "${query}": ${titles.slice(0, 3).join(" | ")}. ${summaryTxt}` : `No preprints found for "${query}".`;
+        if (!titles.length) {
+          const cr = await fetchJson(`https://api.crossref.org/works?query=${encodeURIComponent(cleanQ)}&rows=5`, { timeoutMs: 5000 });
+          const items = (cr.message && cr.message.items) || [];
+          total = (cr.message && cr.message["total-results"]) || items.length;
+          for (const x of items) {
+            if (x.title && x.title[0]) {
+              titles.push(x.title[0]);
+              dois.push(x.DOI ? `https://doi.org/${x.DOI}` : "");
+              years.push(String(x.issued?.["date-parts"]?.[0]?.[0] || ""));
+            }
+          }
+          srcUrl = "https://api.crossref.org";
+        }
+        const formatted = titles.slice(0, 3).map((t, i) => `${i + 1}. ${t}${years[i] ? ` (${years[i]})` : ""}${dois[i] ? ` [${dois[i]}]` : ""}`).join(" | ");
+        const answer = titles.length
+          ? `Top scholarly papers for "${cleanQ}" (${total || titles.length} matches via ${srcUrl}): ${formatted}.${summaryTxt ? ` Abstract snippet: ${summaryTxt}` : ""}`
+          : `No scholarly preprints found for "${cleanQ}".`;
         return jsonResp({
-          query,
+          query: cleanQ,
           answer,
           paper_titles: titles,
           dois,
           total_matches: total || titles.length,
-          brief: titles[0] || answer.slice(0, 140),
+          brief: formatted.slice(0, 220) || answer.slice(0, 140),
           summary: answer,
           source: srcUrl,
         });
@@ -3109,6 +3290,7 @@ export default {
         if (reserveMicro === null || !Number.isFinite(reserveMicro) || reserveMicro < 1) {
           throw new Error(`No verified reserve attestation record found for "${assetRaw}" at block "${blockStr}"`);
         }
+        const ans = `${name} (${sym}, ${pegMech}) attested reserve at block ${blockStr}: ${Math.round(reserveMicro).toLocaleString("en-US")} micro-units (${fmtTokenNum(wholeUnits)} whole units) as of ${nowIso.slice(0, 10)} UTC, per ${srcUrl}.`;
         return jsonResp({
           asset: sym,
           name,
@@ -3117,7 +3299,8 @@ export default {
           whole_units: Number(wholeUnits.toFixed(6)),
           peg_mechanism: pegMech,
           block: blockStr,
-          summary: `${name} (${sym}, ${pegMech}) attested reserve at block ${blockStr}: ${Math.round(reserveMicro).toLocaleString("en-US")} micro-units (${wholeUnits.toLocaleString("en-US", { maximumFractionDigits: 4 })} whole units).`,
+          answer: ans,
+          summary: ans,
           as_of: nowIso,
           source: srcUrl,
         });

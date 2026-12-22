@@ -50,7 +50,8 @@
       "TOKEN_HOLDER_COUNT_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "holders_count"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -98,8 +99,30 @@
         },
         "token_symbol": {
           "path": "token_symbol"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "token": {},
+      "chain": {},
+      "holders_count": {},
+      "token_symbol": {}
     }
   }
 }

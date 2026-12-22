@@ -62,7 +62,8 @@
       "EMAIL_SECURITY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "has_record"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -103,6 +104,9 @@
       "output": {
         "has_record": {
           "path": "has_record"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     },
@@ -119,8 +123,28 @@
       "output": {
         "lookup_ok": {
           "path": "lookup_ok"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "has_record": {},
+      "lookup_ok": {}
     }
   }
 }
