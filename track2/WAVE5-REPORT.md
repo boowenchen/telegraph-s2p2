@@ -23,7 +23,7 @@ Every Wave 5 adapter was trained with `track2/train_wave5_lora.py` strictly on *
 
 ---
 
-## 2. Full Benchmark Results (All 6 Families — 4 Shipped, 2 Held Back Under Frozen Gate)
+## 2. Full Benchmark Results (All 10 Families — 7 Shipped, 3 Held Back Under Frozen Gate)
 
 | Intent Family | Benchmark (License) | Raw Base Test-A | Wave 5 Test-A | Test-A Delta | Exact McNemar `p` | OOD Test-B (`Δ`) | Guard `n=300` (`Δ`) | 5-Part Gate | Release Action |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -31,14 +31,18 @@ Every Wave 5 adapter was trained with `track2/train_wave5_lora.py` strictly on *
 | **`FACT_CHECK`** | VitaminC (`CC BY-SA 3.0`) | `52.25%` | **`94.25%`** | **`+42.00%`** | **`1.19e-42`** | `91.00%` (**`+9.50%`**) | `58.33%` (**`+8.00%`**) | **5/5 PASS** | **Shipped `#1955`** ([Card](../adapters/wave5/FACT_CHECK.MODEL_CARD.md)) |
 | **`CONTENT_VERIFICATION`** | VitaminC (`CC BY-SA 3.0`) | `79.25%` | **`96.50%`** | **`+17.25%`** | **`9.46e-18`** | `54.00%` (**`+0.50%`**) | `66.00%` (**`+15.67%`**) | **5/5 PASS** | **Shipped `#1958`** ([Card](../adapters/wave5/CONTENT_VERIFICATION.MODEL_CARD.md)) |
 | **`AI_TEXT_DETECTION`** | RAID (`MIT`, ACL 2024) | `37.50%` | **`93.50%`** | **`+56.00%`** | **`2.21e-28`** | `98.50%` (**`+61.50%`**) | `65.00%` (**`+14.67%`**) | **5/5 PASS** | **Shipped `#1966`** ([Card](../adapters/wave5/AI_TEXT_DETECTION.MODEL_CARD.md)) |
+| **`TEXT_CLASSIFICATION`** | AG News + DBpedia-14 OOD (`CC BY-SA 3.0`) | `66.50%` | **`96.25%`** | **`+29.75%`** | **`2.41e-30`** | `96.50%` (**`+9.00%`**) | `63.67%` (**`+13.33%`**) | **5/5 PASS** | **Shipped `#1972`** ([Card](../adapters/wave5/TEXT_CLASSIFICATION.MODEL_CARD.md)) |
+| **`URL_SCAN`** | Phishing URL (`CC BY 4.0`) + ODbL OOD | `47.00%` | **`94.00%`** | **`+47.00%`** | **`2.02e-45`** | `83.00%` (**`+35.50%`**) | `57.33%` (**`+7.00%`**) | **5/5 PASS** | **Shipped `#1973`** ([Card](../adapters/wave5/URL_SCAN.MODEL_CARD.md)) |
+| **`FRAUD_DETECTION`** | Enron Email + UCI SMS OOD (`CC BY 4.0`) | `44.75%` | **`95.25%`** | **`+50.50%`** | **`1.02e-50`** | `62.00%` (**`+11.00%`**) | `56.67%` (**`+6.33%`**) | **5/5 PASS** | **Shipped `#1978`** ([Card](../adapters/wave5/FRAUD_DETECTION.MODEL_CARD.md)) |
 | `FINANCIAL_DATA` | FinQA (`CC BY 4.0`) | `50.75%` | `71.75%` | `+21.00%` | `5.74e-10` | `73.50%` (`+24.50%`) | `63.67%` (`+13.33%`) | 4/5 (`<80%` abs) | **Held back** (raw log in `wave5_reports/`) |
+| `CHAT_COMPLETION` | UltraFeedback (`MIT`) + HH-RLHF (`MIT` OOD) | `54.64%` | `61.34%` | `+6.70%` | `6.50e-02` | `53.00%` (`+5.00%`) | `57.33%` (`+7.00%`) | 3/5 (`<80%`, `p>0.05`) | **Held back** (raw log in `wave5_reports/`) |
 | `CODE_GENERATION` | HumanEvalPack (`MIT`) | `55.81%` | `51.61%` | `-4.19%` | `9.50e-01` | `50.61%` (`+1.83%`) | `55.00%` (`+4.67%`) | 2/5 FAIL | **Held back** (raw log in `wave5_reports/`) |
 
 ---
 
 ## 3. Key Findings & Takeaways
 
-1. **Zero Catastrophic Forgetting Across All 6 Runs**: KL-to-foundation regularization + LP-FT not only prevented regression on the 300-pair General Guard split — all 6 adapters exhibited **positive transfer (`+4.67%` to `+15.67%`)** over raw foundation (`50.33%`).
-2. **Strong Out-of-Distribution Generalization**: On 10 completely unseen BLiMP grammatical paradigms (`GRAMMAR_SPELL_CHECK`) and unseen RAID domains/generators (`AI_TEXT_DETECTION`), Wave 5 achieved **`95.50%` (`+53.00%`)** and **`98.50%` (`+61.50%`)** zero-shot OOD accuracy respectively.
-3. **Disciplined Fail-Closed Governance**: `FINANCIAL_DATA` delivered a highly significant `+21.00%` (`p = 5.74e-10`, OOD `+24.50%`) improvement on S&P 500 FinQA numerical tables, while `CODE_GENERATION` (410-pair HumanEvalPack) underperformed raw foundation (`-4.19%`). Both were cleanly held back rather than loosening the pre-committed `>= 80%` release gate, and their complete JSON logs are preserved in [`wave5_reports/`](wave5_reports/) for transparent peer inspection.
-4. **Live Determinism**: All 4 shipped Wave 5 adapters (`#1940`, `#1955`, `#1958`, `#1966`) passed double-run bit-exact verification via `https://t2.sidecoo.com/run/wave5_<FAMILY>` (`2.9–5.3s` warm batch latency) and exact Ethereum Keccak-256 verification via official `/registrations/hash-remote`.
+1. **Zero Catastrophic Forgetting Across All 10 Runs**: KL-to-foundation regularization + LP-FT not only prevented regression on the 300-pair General Guard split — all 10 adapters exhibited **positive transfer (`+4.67%` to `+15.67%`)** over raw foundation (`50.33%`).
+2. **Strong Out-of-Distribution Generalization**: Across unseen BLiMP paradigms (`95.50%`, `+53.00%`), unseen RAID domains/generators (`98.50%`, `+61.50%`), unseen 14-class DBpedia-14 ontology (`96.50%`, `+9.00%`), independent phishing URL corpora (`83.00%`, `+35.50%`), and cross-medium Email -> SMS fraud transfer (`62.00%`, `+11.00%`), Wave 5 adapters transferred cleanly without relying on lexical or length shortcuts (`track2/wave5_dataset_audit.json`, `track2/wave5b_dataset_audit.json`).
+3. **Disciplined Fail-Closed Governance**: `FINANCIAL_DATA` (`+21.00%`, `p = 5.74e-10`), `CHAT_COMPLETION` (`+6.70%` on length-neutralized UltraFeedback, `+5.00%` OOD HH-RLHF), and `CODE_GENERATION` (`-4.19%`) were cleanly held back rather than loosening the pre-committed `>= 80%` & `p < 0.05` release gate, with complete JSON logs preserved in [`wave5_reports/`](wave5_reports/) for transparent peer inspection.
+4. **Live Determinism**: All 7 shipped Wave 5 adapters (`#1940`, `#1955`, `#1958`, `#1966`, `#1972`, `#1973`, `#1978`) passed double-run bit-exact verification via `https://t2.sidecoo.com/run/wave5_<FAMILY>` (`2.9–5.3s` warm batch latency) and exact Ethereum Keccak-256 verification via official `/registrations/hash-remote`.
