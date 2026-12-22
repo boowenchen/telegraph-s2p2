@@ -23,7 +23,7 @@
 | **General Guard** (`n=300`) | 50.33% | **59.00%** | **+8.67%** | PASS (`drop <= 2.0%`) |
 
 - **Exact McNemar Contingency (Test-A)**: `foundation_only_correct=23`, `adapter_only_correct=219`, one-sided exact `p = 1.396e-41`.
-- **Determinism (`adapterexec`)**: Live double-run parity verified on `https://t2.sidecoo.com/run/wave5_GRAMMAR_SPELL_CHECK` (`bit_exact_two_run_match=True`, latencies `[96475.0, 4074.2] ms`).
+- **Determinism (`adapterexec`)**: Live double-run parity verified on `https://t2.sidecoo.com/run/wave5_GRAMMAR_SPELL_CHECK` (`bit_exact_two_run_match=True`, latencies `[3688.4, 3436.7] ms`).
 
 ## Scope & Known Limitations
 - Optimized strictly for pairwise judgment quality evaluation within `GRAMMAR_SPELL_CHECK` under Telegraph's 512-token DeBERTa-v3-large `lora-v2` interface.

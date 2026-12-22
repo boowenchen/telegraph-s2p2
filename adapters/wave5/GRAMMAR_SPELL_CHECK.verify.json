@@ -2,8 +2,8 @@
   "endpoint": "https://t2.sidecoo.com/run/wave5_GRAMMAR_SPELL_CHECK",
   "bit_exact_two_run_match": true,
   "latencies_ms": [
-    96475.0,
-    4074.2
+    3688.4,
+    3436.7
   ],
   "sample_response": {
     "results": [
@@ -15,5 +15,5 @@
       }
     ]
   },
-  "verified_at": "2026-12-22T09:26:08Z"
+  "verified_at": "2026-12-22T09:26:39Z"
 }
