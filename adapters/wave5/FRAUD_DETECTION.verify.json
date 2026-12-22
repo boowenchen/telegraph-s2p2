@@ -1,0 +1,19 @@
+{
+  "endpoint": "https://t2.sidecoo.com/run/wave5_FRAUD_DETECTION",
+  "bit_exact_two_run_match": true,
+  "latencies_ms": [
+    69065.2,
+    5038.0
+  ],
+  "sample_response": {
+    "results": [
+      {
+        "score": 3217305438
+      },
+      {
+        "score": 3184198044
+      }
+    ]
+  },
+  "verified_at": "2026-12-22T20:25:48Z"
+}
