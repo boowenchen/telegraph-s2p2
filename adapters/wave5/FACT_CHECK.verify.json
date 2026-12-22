@@ -1,0 +1,19 @@
+{
+  "endpoint": "https://t2.sidecoo.com/run/wave5_FACT_CHECK",
+  "bit_exact_two_run_match": true,
+  "latencies_ms": [
+    61637.7,
+    4331.7
+  ],
+  "sample_response": {
+    "results": [
+      {
+        "score": 1076865344
+      },
+      {
+        "score": 3224856378
+      }
+    ]
+  },
+  "verified_at": "2026-12-22T11:44:37Z"
+}
