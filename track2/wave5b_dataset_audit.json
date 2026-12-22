@@ -1,0 +1,142 @@
+{
+  "TEXT_CLASSIFICATION": {
+    "license": "AG News (academic research) + DBpedia-14 (CC BY-SA 3.0 OOD)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5031,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5235,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.4625,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5104,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.5025,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4725,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5125,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.42,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  },
+  "URL_SCAN": {
+    "license": "CC BY 4.0 (pirocheto/phishing-url) + ODbL (shawhin/phishing-site-classification OOD)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.515,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.375,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4913,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4351,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  },
+  "FRAUD_DETECTION": {
+    "license": "Enron Email Dataset (public research) + UCI SMS Spam Collection (CC BY 4.0 OOD)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5006,
+      "overlap_acc": 0.4994,
+      "bow_surface_acc": 0.4765,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.4958,
+      "overlap_acc": 0.5042,
+      "bow_surface_acc": 0.5,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4725,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4451,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  },
+  "CHAT_COMPLETION": {
+    "license": "MIT (HuggingFaceH4/ultrafeedback_binarized) + MIT (Anthropic/hh-rlhf OOD)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5031,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.555,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.4792,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5646,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 194,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5053,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4751,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  }
+}
