@@ -267,5 +267,17 @@
     "registrationId": 1958,
     "txHash": "0x899e25e1006bcdf92b766f03ce22f1d1031891eed2bf8d98ebf69ae9f87c201a",
     "status": "0x1"
+  },
+  "wave5_AI_TEXT_DETECTION": {
+    "intent": "AI_TEXT_DETECTION",
+    "wave": 5,
+    "file": "adapters/wave5/wave5_AI_TEXT_DETECTION.safetensors",
+    "size_bytes": 3162928,
+    "keccak256": "0x003711ca27f067303da29f265dd38c19d5d7b199465bf6e35d34839df5b2ae56",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a5cb483705a06f2e4fdfcb515dcc4dda0ec3b994/adapters/wave5/wave5_AI_TEXT_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/wave5_AI_TEXT_DETECTION",
+    "registrationId": 1966,
+    "txHash": "0x87ebdd97c94695260d6844ed301046910a0334725fe3e7bf690079f49222b2fa",
+    "status": "0x1"
   }
 }
