@@ -26,20 +26,36 @@
         "query": {
           "optional": [
             {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
+            {
               "name": "claim",
               "type": "string",
               "intents": [
                 "FACT_CHECK_GENERAL"
               ],
               "description": "The claim to check"
-            },
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "RESEARCH_QUERY_GENERAL"
-              ],
-              "description": "The research question"
             }
           ]
         }
@@ -52,8 +68,9 @@
       "RESEARCH_QUERY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -65,6 +82,14 @@
       },
       "question": {
         "type": "string"
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
       }
     }
   },
@@ -141,7 +166,13 @@
       "reasoning": {},
       "sources": {},
       "source_count": {},
-      "brief": {}
+      "brief": {},
+      "reason": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      }
     }
   }
 }

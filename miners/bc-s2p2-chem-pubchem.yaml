@@ -29,9 +29,25 @@
               "name": "question",
               "type": "string",
               "intents": [
-                "RESEARCH_QUERY_GENERAL"
+                "*"
               ],
-              "description": "The research question"
+              "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
             },
             {
               "name": "claim",
@@ -52,8 +68,9 @@
       "FACT_CHECK_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -65,6 +82,14 @@
       },
       "claim": {
         "type": "string"
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
       }
     }
   },
@@ -141,7 +166,13 @@
       "brief": {},
       "claim": {},
       "verdict": {},
-      "reasoning": {}
+      "reasoning": {},
+      "reason": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      }
     }
   }
 }

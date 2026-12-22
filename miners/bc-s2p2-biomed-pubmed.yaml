@@ -26,20 +26,28 @@
         "query": {
           "optional": [
             {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "ACADEMIC_SEARCH_GENERAL"
-              ],
-              "description": "Topic or question to search scholarly papers for"
-            },
-            {
               "name": "question",
               "type": "string",
               "intents": [
-                "RESEARCH_QUERY_GENERAL"
+                "*"
               ],
-              "description": "The research question"
+              "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
             }
           ]
         }
@@ -52,8 +60,9 @@
       "RESEARCH_QUERY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -65,6 +74,10 @@
       },
       "question": {
         "type": "string"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
       }
     }
   },
@@ -141,7 +154,16 @@
       "total_matches": {},
       "brief": {},
       "source_count": {},
-      "sources": {}
+      "sources": {},
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      }
     }
   }
 }
