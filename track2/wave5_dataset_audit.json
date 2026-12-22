@@ -1,0 +1,195 @@
+{
+  "GRAMMAR_SPELL_CHECK": {
+    "license": "CC BY 4.0 (nyu-mll/blimp)",
+    "train": {
+      "n": 2879,
+      "length_acc": 0.4562,
+      "overlap_acc": 0.4997,
+      "bow_surface_acc": 0.7095,
+      "shortcuts_ok": false
+    },
+    "dev": {
+      "n": 320,
+      "length_acc": 0.6141,
+      "overlap_acc": 0.491,
+      "bow_surface_acc": 0.8906,
+      "shortcuts_ok": false
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.4838,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.6075,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.52,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.605,
+      "shortcuts_ok": true
+    }
+  },
+  "CONTENT_VERIFICATION": {
+    "license": "CC BY-SA 3.0 (tals/vitaminc)",
+    "train": {
+      "n": 3000,
+      "length_acc": 0.4793,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4945,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 320,
+      "length_acc": 0.5109,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5157,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.4825,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4975,
+      "shortcuts_ok": true
+    }
+  },
+  "FACT_CHECK": {
+    "license": "CC BY-SA 3.0 (tals/vitaminc)",
+    "train": {
+      "n": 3000,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5005,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 320,
+      "length_acc": 0.5,
+      "overlap_acc": 0.4984,
+      "bow_surface_acc": 0.5001,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4688,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5125,
+      "shortcuts_ok": true
+    }
+  },
+  "AI_TEXT_DETECTION": {
+    "license": "MIT (liamdugan/raid)",
+    "train": {
+      "n": 830,
+      "length_acc": 0.5,
+      "overlap_acc": 0.4976,
+      "bow_surface_acc": 0.4627,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 170,
+      "length_acc": 0.5,
+      "overlap_acc": 0.4941,
+      "bow_surface_acc": 0.4677,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4351,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.495,
+      "bow_surface_acc": 0.4675,
+      "shortcuts_ok": true
+    }
+  },
+  "CODE_GENERATION": {
+    "license": "MIT (bigcode/humanevalpack)",
+    "train": {
+      "n": 410,
+      "length_acc": 0.5476,
+      "overlap_acc": 0.5037,
+      "bow_surface_acc": 0.5329,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 100,
+      "length_acc": 0.57,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.5602,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 310,
+      "length_acc": 0.5274,
+      "overlap_acc": 0.4968,
+      "bow_surface_acc": 0.5549,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 164,
+      "length_acc": 0.5518,
+      "overlap_acc": 0.503,
+      "bow_surface_acc": 0.5,
+      "shortcuts_ok": true
+    }
+  },
+  "FINANCIAL_DATA": {
+    "license": "CC BY 4.0 (ChanceFocus/flare-finqa)",
+    "train": {
+      "n": 2800,
+      "length_acc": 0.4091,
+      "overlap_acc": 0.5005,
+      "bow_surface_acc": 0.506,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 320,
+      "length_acc": 0.4234,
+      "overlap_acc": 0.5016,
+      "bow_surface_acc": 0.5,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.4175,
+      "overlap_acc": 0.4963,
+      "bow_surface_acc": 0.5075,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.4,
+      "overlap_acc": 0.505,
+      "bow_surface_acc": 0.4975,
+      "shortcuts_ok": true
+    }
+  },
+  "GUARD_MIX": {
+    "n": 300,
+    "length_acc": 0.5433,
+    "overlap_acc": 0.5056,
+    "bow_surface_acc": 0.5967,
+    "shortcuts_ok": true
+  }
+}

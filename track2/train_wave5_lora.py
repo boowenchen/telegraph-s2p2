@@ -217,7 +217,8 @@ def train_one_seed(args, seed, train_pairs, dev_pairs, general_pairs, general_ba
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
 
-    model = AutoModelForSequenceClassification.from_pretrained(FOUNDATION_DIR).to(device)
+    model = AutoModelForSequenceClassification.from_pretrained(FOUNDATION_DIR, dtype=torch.bfloat16 if device.type == "cuda" else torch.float32).to(device)
+    model.classifier.float()
     base_head = {
         "w": model.classifier.weight.detach().float().cpu().clone(),
         "b": model.classifier.bias.detach().float().cpu().clone(),
@@ -225,41 +226,55 @@ def train_one_seed(args, seed, train_pairs, dev_pairs, general_pairs, general_ba
     targets = [t.strip() for t in args.targets.split(",") if t.strip()]
     lora_modules = attach_lora(model, targets, rank=args.rank, alpha=args.alpha)
 
-    # Pre-encode texts helper
-    def batch_forward(batch_pairs):
+    # Pre-encode texts helper (train max_len=320 for 2.5x speed & <4GB VRAM; eval uses full 512)
+    def batch_forward(batch_pairs, max_len=320):
         c_txt = [render_official_input(p.get("prompt",""), p.get("truth",""), p["chosen"]) for p in batch_pairs]
         r_txt = [render_official_input(p.get("prompt",""), p.get("truth",""), p["rejected"]) for p in batch_pairs]
-        enc_c = tokenizer(c_txt, padding=True, truncation=True, max_length=512, return_tensors="pt").to(device)
-        enc_r = tokenizer(r_txt, padding=True, truncation=True, max_length=512, return_tensors="pt").to(device)
+        enc_c = tokenizer(c_txt, padding=True, truncation=True, max_length=max_len, return_tensors="pt").to(device)
+        enc_r = tokenizer(r_txt, padding=True, truncation=True, max_length=max_len, return_tensors="pt").to(device)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda")):
             lc = model(**enc_c).logits.float()
             lr_ = model(**enc_r).logits.float()
         return lc, lr_
 
-    # Phase 1: LP-FT (Linear Probe classifier head only for 1 epoch)
+    # Phase 1: LP-FT (Linear Probe classifier head ONLY — cache frozen pooled features once in 5 seconds!)
     if args.lp_epochs > 0:
+        t_lp = time.time()
         set_lora_grad(lora_modules, False)
+        model.eval()
+        feats_c, feats_r = [], []
+        with torch.no_grad():
+            for i in range(0, len(train_pairs), 16):
+                bp = train_pairs[i:i+16]
+                c_txt = [render_official_input(p.get("prompt",""), p.get("truth",""), p["chosen"]) for p in bp]
+                r_txt = [render_official_input(p.get("prompt",""), p.get("truth",""), p["rejected"]) for p in bp]
+                ec = tokenizer(c_txt, padding=True, truncation=True, max_length=320, return_tensors="pt").to(device)
+                er = tokenizer(r_txt, padding=True, truncation=True, max_length=320, return_tensors="pt").to(device)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+                    hc = model.pooler(model.deberta(**ec)[0]).float()
+                    hr = model.pooler(model.deberta(**er)[0]).float()
+                feats_c.append(hc.cpu()); feats_r.append(hr.cpu())
+        all_fc = torch.cat(feats_c, dim=0); all_fr = torch.cat(feats_r, dim=0)
         opt_lp = torch.optim.AdamW(model.classifier.parameters(), lr=args.head_lr, weight_decay=0.01)
         idxs = list(range(len(train_pairs)))
         for ep in range(args.lp_epochs):
-            model.train()
             random.shuffle(idxs)
-            opt_lp.zero_grad()
-            accum = 0
-            for i in range(0, len(idxs), args.batch_size):
-                bp = [train_pairs[j] for j in idxs[i:i+args.batch_size]]
-                lc, lr_ = batch_forward(bp)
-                rc = lc[:, 1] - lc[:, 0]
-                rr = lr_[:, 1] - lr_[:, 0]
-                loss = F.softplus(-(rc - rr - args.margin)).mean() / args.grad_accum
-                loss.backward()
-                accum += 1
-                if accum % args.grad_accum == 0 or (i + args.batch_size >= len(idxs)):
-                    torch.nn.utils.clip_grad_norm_(model.classifier.parameters(), 1.0)
-                    opt_lp.step()
-                    opt_lp.zero_grad()
+            for i in range(0, len(idxs), 32):
+                bi = idxs[i:i+32]
+                lc = model.classifier(all_fc[bi].to(device))
+                lr_ = model.classifier(all_fr[bi].to(device))
+                rc = lc[:, 1] - lc[:, 0]; rr = lr_[:, 1] - lr_[:, 0]
+                loss = F.softplus(-(rc - rr - args.margin)).mean()
+                opt_lp.zero_grad(); loss.backward(); opt_lp.step()
+        del all_fc, all_fr, feats_c, feats_r
         w_lp, n_lp, a_lp, _ = eval_pairs(model, tokenizer, dev_pairs, device)
-        print(f"  [seed={seed} LP-FT] dev={w_lp}/{n_lp} ({a_lp*100:.2f}%)", flush=True)
+        print(f"  [seed={seed} LP-FT] dev={w_lp}/{n_lp} ({a_lp*100:.2f}%) ({time.time()-t_lp:.1f}s)", flush=True)
+
+    # Enable gradient checkpointing ONLY for Phase 2 joint LoRA+ fine-tuning!
+    if device.type == "cuda":
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        if hasattr(model, "enable_input_require_grads"):
+            model.enable_input_require_grads()
 
     # Phase 2: Joint LoRA+ fine-tuning (B gets 8x LR of A!) + KL on 20% general mix
     set_lora_grad(lora_modules, True)
@@ -293,14 +308,18 @@ def train_one_seed(args, seed, train_pairs, dev_pairs, general_pairs, general_ba
         accum = 0
         ep_loss = 0.0
         steps_ep = 0
+        t_ep = time.time()
         for i in range(0, len(idxs), args.batch_size):
             bp = [train_pairs[j] for j in idxs[i:i+args.batch_size]]
             lc, lr_ = batch_forward(bp)
             rc = lc[:, 1] - lc[:, 0]
             rr = lr_[:, 1] - lr_[:, 0]
-            loss = F.softplus(-(rc - rr - args.margin)).mean()
+            loss_bt = F.softplus(-(rc - rr - args.margin)).mean()
+            (loss_bt / args.grad_accum).backward()
+            step_loss_val = float(loss_bt.detach().cpu())
+            del lc, lr_, rc, rr, loss_bt
 
-            # Add KL regularization on general mix every 5 micro-batches (20% mix)
+            # Separate backward for KL regularization on general mix every 5 micro-batches (identical grads, half peak VRAM!)
             if args.lambda_kl > 0 and general_pairs and (accum % 5 == 0):
                 gb_idxs = [(gen_idx + k) % len(general_pairs) for k in range(min(args.batch_size, len(general_pairs)))]
                 gen_idx = (gen_idx + len(gb_idxs)) % len(general_pairs)
@@ -310,10 +329,12 @@ def train_one_seed(args, seed, train_pairs, dev_pairs, general_pairs, general_ba
                 p_r_ref = torch.stack([general_base_probs[j][1] for j in gb_idxs]).to(device)
                 kl_c = F.kl_div(F.log_softmax(glc, dim=-1), p_c_ref, reduction="batchmean")
                 kl_r = F.kl_div(F.log_softmax(glr, dim=-1), p_r_ref, reduction="batchmean")
-                loss = loss + args.lambda_kl * 0.5 * (kl_c + kl_r)
+                loss_kl = args.lambda_kl * 0.5 * (kl_c + kl_r)
+                (loss_kl / args.grad_accum).backward()
+                step_loss_val += float(loss_kl.detach().cpu())
+                del glc, glr, kl_c, kl_r, loss_kl
 
-            (loss / args.grad_accum).backward()
-            ep_loss += float(loss.detach().cpu())
+            ep_loss += step_loss_val
             steps_ep += 1
             accum += 1
             if accum % args.grad_accum == 0 or (i + args.batch_size >= len(idxs)):
@@ -321,9 +342,12 @@ def train_one_seed(args, seed, train_pairs, dev_pairs, general_pairs, general_ba
                 opt.step()
                 sched.step()
                 opt.zero_grad()
+            if steps_ep % 100 == 0:
+                vram_mb = torch.cuda.memory_allocated() / 1e6 if device.type == "cuda" else 0.0
+                print(f"    [seed={seed} ep={ep} step={steps_ep}/{len(idxs)//args.batch_size}] loss={ep_loss/steps_ep:.4f} vram={vram_mb:.0f}MB elapsed={time.time()-t_ep:.1f}s", flush=True)
 
         w_d, n_d, a_d, _ = eval_pairs(model, tokenizer, dev_pairs, device)
-        print(f"  [seed={seed} ep={ep}/{args.epochs}] loss={ep_loss/max(1,steps_ep):.4f} dev={w_d}/{n_d} ({a_d*100:.2f}%)", flush=True)
+        print(f"  [seed={seed} ep={ep}/{args.epochs}] loss={ep_loss/max(1,steps_ep):.4f} dev={w_d}/{n_d} ({a_d*100:.2f}%) ({time.time()-t_ep:.1f}s)", flush=True)
         if a_d > best_dev:
             best_dev = a_d
             best_state = snapshot_state(lora_modules, model)

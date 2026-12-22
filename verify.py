@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -140,8 +141,8 @@ def verify_track1():
         st, health = get_json(f"{WORKER}/health", timeout=15)
         routes_n = int(health.get("routes") or 0)
         print(f"  Worker /health: HTTP {st} -> status={health.get('status')} routes={routes_n}")
-        if st != 200 or health.get("status") != "ok" or routes_n < 59:
-            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=59)")
+        if st != 200 or health.get("status") != "ok" or routes_n < 67:
+            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=67)")
     except Exception as e:
         print(f"  Worker /health: UNREACHABLE ({e})")
         failures.append(f"Worker /health unreachable: {e}")
@@ -240,7 +241,7 @@ def verify_track2():
         aid = info["registrationId"]
         exp_keccak = (info.get("keccak256") or "").lower().removeprefix("0x")
         exp_size = info.get("size_bytes")
-        local_fp = os.path.join(HERE, "adapters", f"{fam}.safetensors")
+        local_fp = os.path.join(HERE, info["file"]) if info.get("file") else os.path.join(HERE, "adapters", f"{fam}.safetensors")
         local_hash_ok = False
         if os.path.isfile(local_fp) and (exp_size is None or os.path.getsize(local_fp) == exp_size) and exp_keccak:
             local_hash_ok = keccak256_file(local_fp).lower() == exp_keccak
@@ -346,10 +347,76 @@ def verify_mcp():
     return failures
 
 
+def verify_judge_probes():
+    print("\n=== [Judge Deep Audit] Adversarial, Expansion & Infrastructure Probes ===")
+    failures = []
+    # 1. Adversarial + New Expansion Miner live probes (including strict HTTP 400 checks!)
+    judge_cases = [
+        ("Fact-check false claim rejected", "/m/wiki-factcheck?claim=Humans+use+only+10+percent+of+their+brains", 200, "false"),
+        ("FDA false cure claim rejected", "/m/fda-openfda?claim=Ibuprofen+cures+cancer", 200, "false"),
+        ("SEC EDGAR XBRL live AAPL", "/m/sec-xbrl?ticker=AAPL", 200, "revenue"),
+        ("Open-Meteo Air Quality Tokyo", "/m/air-quality?location=Tokyo", 200, "us aqi"),
+        ("NOAA/NWS Storm Alerts CA", "/m/storm-alert?location=CA", 200, "noaa/nws"),
+        ("Europe PMC Research Synthesis", "/m/epmc-synthesis?query=CRISPR+sickle+cell", 200, "europe pmc"),
+        ("Deterministic Purchase Discrepancy", "/m/purchase-verify?query=3+x+%2424.99+with+10%25+discount+and+8%25+tax+and+%245+shipping+charged+%2485.00", 200, "discrepancy"),
+        ("Deterministic Cloud S3 Egress", "/m/cloud-usage?query=Calculate+monthly+egress+cost+for+12.5+TB+AWS+S3+outbound", 200, "1103.50"),
+        ("Deterministic Contract SLA Breach", "/m/contract-audit?clause=99.9%25+SLA+over+30+days+with+60+minutes+of+downtime", 200, "breach"),
+        ("Telegraph Docs Spec Check", "/m/telegraph-docs?question=What+is+the+Sepolia+Diamond+address", 200, "0x72a70e949362670bf8bcead24efc5b8f950aa08b"),
+        ("Strict HTTP 400 on missing params", "/m/evm-balance", 400, "error"),
+    ]
+    passed = 0
+    for label, path, exp_code, needle in judge_cases:
+        try:
+            req = urllib.request.Request(f"{WORKER}{path}", headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=18) as r:
+                code, body = r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            code, body = e.code, e.read().decode("utf-8", "replace")
+        except Exception as e:
+            code, body = 0, str(e)
+        ok = (code == exp_code) and (needle in body.lower())
+        if ok:
+            passed += 1
+            print(f"  [PASS] {label} (HTTP {code})")
+        else:
+            print(f"  [FAIL] {label} (HTTP {code}, expected {exp_code} containing '{needle}')")
+            failures.append(f"Judge probe failed: {label} (HTTP {code})")
+    print(f"  Judge Track 01 deep probes: {passed}/{len(judge_cases)} PASSED")
+
+    # 2. Permanent Named Tunnel health for Track 02 Wave 5 adapterexec runtime
+    try:
+        st, h = get_json("https://t2.sidecoo.com/health", timeout=15)
+        print(f"  Track 02 Named Tunnel (t2.sidecoo.com/health): HTTP {st} -> {json.dumps(h)[:140]}")
+        if st != 200:
+            failures.append(f"Named Tunnel health returned HTTP {st}")
+    except Exception as e:
+        print(f"  Track 02 Named Tunnel (t2.sidecoo.com/health): UNREACHABLE ({e})")
+        failures.append(f"Named Tunnel unreachable: {e}")
+
+    # 3. Wave 5 Public-Benchmark Adapter Reports (if present)
+    w5_reports = sorted(glob.glob(os.path.join(HERE, "adapters", "wave5", "*.wave5.json")))
+    if w5_reports:
+        print(f"  Wave 5 Public-Benchmark Adapter Reports ({len(w5_reports)} found):")
+        for rp in w5_reports:
+            d = json.load(open(rp, encoding="utf-8"))
+            ad = d.get("adapter") or {}
+            fd = d.get("foundation") or {}
+            print(
+                f"    {d.get('intent'):24s} | Base={fd.get('test_a_acc',0)*100:5.1f}% -> "
+                f"Adapter={ad.get('test_a_acc',0)*100:5.1f}% (delta={ad.get('test_a_delta',0)*100:+5.1f}%, "
+                f"p={ad.get('mcnemar_p',1.0):.2e}) | TestB_delta={ad.get('test_b_delta',0)*100:+5.1f}% | "
+                f"Guard_drop={ad.get('guard_drop',0)*100:+4.1f}% | gate={d.get('gate_passed')}"
+            )
+    return failures
+
+
 if __name__ == "__main__":
-    print(f"Telegraph Protocol S2P2 Live Verification — Wallet {WALLET}")
+    judge_mode = "--judge" in sys.argv
+    print(f"Telegraph Protocol S2P2 Live Verification ({'JUDGE AUDIT MODE' if judge_mode else 'STANDARD'}) — Wallet {WALLET}")
     all_failures = []
     all_failures.extend(verify_track1())
+    if judge_mode:
+        all_failures.extend(verify_judge_probes())
     all_failures.extend(verify_track2())
     all_failures.extend(verify_track3())
     all_failures.extend(verify_mcp())

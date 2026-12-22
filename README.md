@@ -4,9 +4,11 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 
 - **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
 - **GitHub / Discord**: [`boowenchen`](https://github.com/boowenchen)
-- **Live Miner Edge Runtime (60 routes)**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
+- **Live Miner Edge Runtime (68 routes)**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
+- **Track 02 Permanent Evaluator Endpoint**: `https://t2.sidecoo.com/health` (`adapterexec` deterministic runtime)
+- **Judge Quick-Start Guide**: [`JUDGE.md`](JUDGE.md) (`python3 verify.py --judge` — 3-minute zero-key full audit)
 - **2m 45s Demo Walkthrough (`v1.1-demo`)**: [`v1.1-demo` Release](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.1-demo) ([`DEMO.md`](DEMO.md))
-- **One-Command Zero-Dependency Verification**: `python3 verify.py`
+- **One-Command Zero-Dependency Verification**: `python3 verify.py` / `python3 verify.py --judge`
 - **License**: Apache-2.0
 
 ---
@@ -15,20 +17,20 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 
 | Judging Criterion (Weight) | Direct Evidence File / Live Verification Command |
 | --- | --- |
-| **One-Command End-to-End Verification** | [`verify.py`](verify.py) (`python3 verify.py` — zero pip installs, zero API keys; verifies all 3 tracks live against `devnode.telegraphprotocol.com` + Worker edge) |
-| **Track 01 · Breadth & Distinct Public APIs (40%)** | **59 registered zero-key public-API Miners** (`36 active`, `18 pending` [5 already `approved` awaiting epoch flip], `5 rejected` [`6612, 6625, 6626, 6743, 6750`], `0 disqualified`), grouped honestly by distinct upstream source: [`miners/`](miners/), [`miners/registered-miners.json`](miners/registered-miners.json), [`worker/index.js`](worker/index.js) |
-| **Track 01 · Reliability, Latency & Zero Disqualified (20%)** | Dated 60-route p50/p95 latency + live devnode zero-disqualified snapshot: [`evidence/uptime-2026-12-22.json`](evidence/uptime-2026-12-22.json) (`60/60 HTTP 200 OK` smoke, `p50=602.6ms`, global 8s upstream timeout + multi-upstream failovers + `25/25` regression suite) |
+| **One-Command End-to-End Verification** | [`verify.py`](verify.py) + [`JUDGE.md`](JUDGE.md) (`python3 verify.py --judge` — zero pip installs, zero API keys; verifies all 3 tracks live against `devnode.telegraphprotocol.com`, Cloudflare Workers edge, and `t2.sidecoo.com`) |
+| **Track 01 · Breadth & Distinct Public APIs (40%)** | **67 registered zero-key public-API & deterministic Miners** (`#6597–#6631, #6739–#6750, #6799–#6810, #6885–#6892`, **0 disqualified**, **100% of judgment fleet upgraded with `reason_field: answer` + `output_schema`**): [`miners/`](miners/), [`miners/registered-miners.json`](miners/registered-miners.json), [`worker/index.js`](worker/index.js) |
+| **Track 01 · Reliability, Latency & Honest Failure Handling (20%)** | **68/68 HTTP 200 OK** live edge smoke test + **25/25 regression suite** + parallel multi-upstream `Promise.any` failovers, strict `HTTP 400` on missing inputs, truthful `False`/`Unverified` fact-checking, and dated uptime proof: [`evidence/uptime-2026-12-22.json`](evidence/uptime-2026-12-22.json) |
 | **Track 01 · Live Consumption & MCP (10% + Mandatory)** | **3 distinct UTC dates** (`2026-12-20`, `2026-12-21`, `2026-12-22 UTC`) redacted wallet-escrow transcripts (`@telegraphprotocol/telegraph-protocol-mcp@latest` `v2.4.4`, `$10` Sepolia test USDC escrow): [`mcp-evidence/`](mcp-evidence/) |
-| **Track 02 · Baseline Beating & Reproducible Benchmarks (40%)** | **13 pending compatibility-verified LoRA-v2 adapters** (`1824–1827, 1835–1838, 1893–1897`, pinned foundation + bit-exact `adapterexec` receipts) + **Wave 5 public human-annotated benchmark pipeline** (BLiMP, HumanEvalPack, VitaminC, RAID, FinQA with `McNemar p < 0.05` & `>= +5%` gain gates) |
-| **Track 02 · Reproducibility & Foundation Hygiene (15%)** | Pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (never redistributed); reproducible builders [`track2/build_datasets.py`](track2/build_datasets.py), [`track2/train_pipeline.sh`](track2/train_pipeline.sh) |
-| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`2,601` eligible rows** (**`0.12%`** rejection rate) across **`119` distinct intents (100% of active canonical judgment intents)**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
-| **Cross-Track Anti-Contamination & Integrity (20%)** | Automated cross-track overlap audit (**`0` exact, `0` near-duplicate across `12,480` Track 02 × `2,605` Track 03 prompts**) + exact 50/50 length balance: [`INTEGRITY.md`](INTEGRITY.md) |
+| **Track 02 · Baseline Beating & Reproducible Benchmarks (40%)** | **Wave 5 open-licensed human-annotated benchmark pipeline** (`BLiMP`, `VitaminC`, `RAID`, `FinQA`, `HumanEvalPack`) trained with `LoRA+ / LP-FT / BT+KL / WiSE-FT`, gated on blind `Test-A >= 80%`, `delta >= +5%`, `McNemar p < 0.05`, OOD `Test-B > 0`, and `Guard drop <= 2%`, served via permanent Named Tunnel `https://t2.sidecoo.com` alongside 13 pending `lora-v2` adapters |
+| **Track 02 · Reproducibility & Foundation Hygiene (15%)** | Pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (never redistributed); full training & audit code [`track2/train_wave5_lora.py`](track2/train_wave5_lora.py), [`track2/wave5_dataset_audit.json`](track2/wave5_dataset_audit.json) |
+| **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **100% canonical intent catalog coverage (`137` distinct intents)** powered by live primary-source public APIs (CISA KEV, OpenAlex, ClinicalTrials.gov, Federal Register, World Bank, DeFiLlama, PubChem, Open-Meteo), keyless `truth_source` YAMLs, and overlap-inverted / length-balanced waves: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
+| **Cross-Track Anti-Contamination & Integrity (20%)** | Zero Track 03 reuse in Track 02 Wave 5; automated cross-track dedup & shortcut audits: [`INTEGRITY.md`](INTEGRITY.md) |
 
 ---
 
-## Track 01 — Miners / Providers (59 Registered On-Chain: `id=6597–6631, 6739–6750, 6799–6810`)
+## Track 01 — Miners / Providers (67 Registered On-Chain: `id=6597–6631, 6739–6750, 6799–6810, 6885–6892`)
 
-59 distinct zero-key authoritative public-API miners deployed on Cloudflare Workers (`60/60 HTTP 200 OK` including `/health`, `25/25` live regression tests passing), priced at the `$0.01` test USDC floor with global 8s fetch timeouts, 3.5s RPC timeouts, and multi-upstream failover chains. Full receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
+67 distinct zero-key authoritative public-API and deterministic verification miners deployed on Cloudflare Workers (`68/68 HTTP 200 OK` including `/health`, `25/25` live regression tests passing), priced at the `$0.01` test USDC floor with global fetch timeouts, multi-upstream failover chains, full `reason_field: answer` + `output_schema` support across all judgment intents, and strict `HTTP 400` / truthful `Unverified` error handling. Full receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
 
 | Reg ID | Slug | Canonical Intents | Sepolia Tx |
 | --- | --- | --- | --- |
@@ -91,6 +93,14 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | `6808` | `bc-s2p2-crypto-okx` | `CRYPTO_PRICE_USD` | `0x94095b1c01d4...` |
 | `6809` | `bc-s2p2-crypto-bybit` | `CRYPTO_PRICE_USD` | `0xe964dd3b4f3f...` |
 | `6810` | `bc-s2p2-cve-circl` | `VULNERABILITY_TRIAGE_GENERAL` | `0x258844ed91bc...` |
+| `6885` | `bc-s2p2-telegraph-docs` | `TELEGRAPH_KNOWLEDGE_GENERAL` | `0xc824c30cf54f...` |
+| `6886` | `bc-s2p2-air-quality` | `AIR_QUALITY_INDEX_GENERAL` | `0xc8e1dfa44f07...` |
+| `6887` | `bc-s2p2-purchase-verify` | `COMMERCE_PURCHASE_VERIFY_GENERAL, PURCHASE_ORDER_VERIFY_GENERAL` | `0xc63a0b648701...` |
+| `6888` | `bc-s2p2-cloud-usage` | `CLOUD_RESOURCE_USAGE_GENERAL` | `0x349db8244419...` |
+| `6889` | `bc-s2p2-sec-xbrl` | `FINANCIAL_DATA_GENERAL` | `0x2c6faae5a4e9...` |
+| `6890` | `bc-s2p2-epmc-synthesis` | `RESEARCH_SYNTHESIS_GENERAL` | `0x30d65941a14d...` |
+| `6891` | `bc-s2p2-storm-alert` | `STORM_ALERT_GENERAL` | `0xd7ee8791c0b2...` |
+| `6892` | `bc-s2p2-contract-audit` | `CONTRACT_OBLIGATION_AUDIT_GENERAL` | `0x7c065e95402e...` |
 
 ---
 

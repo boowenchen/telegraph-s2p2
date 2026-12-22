@@ -1,4 +1,4 @@
-// Telegraph Protocol S2 Part 2 — 59 Distinct Authoritative Public-API Miners
+// Telegraph Protocol S2 Part 2 — 67 Distinct Authoritative Public-API & Deterministic Miners
 // Hosted on Cloudflare Workers (zero-cost edge runtime, no private keys, no paid upstream APIs)
 
 const UA = "TelegraphS2P2Miners/1.0 (https://github.com/boowenchen/telegraph-s2p2; contact@sidecoo.com)";
@@ -213,8 +213,33 @@ const CITY_COORDS = {
   "sao paulo": [-23.5505, -46.6333], "mexico city": [19.4326, -99.1332],
 };
 
+function synthesizeAnswer(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+  if (typeof d.answer === "string" && d.answer.trim().length > 0) return d.answer;
+  if (typeof d.summary === "string" && d.summary.trim().length > 0) return d.summary;
+  if (d.status === "ok" && d.service === "telegraph-s2p2-miners") return null;
+  if (d.error) return null;
+  const parts = [];
+  if (d.rate && d.rate_pct !== undefined) parts.push(`${d.rate}: ${d.rate_pct}%${d.record_date ? ` as of ${d.record_date}` : ""}`);
+  if (d.address && d.balance !== undefined) parts.push(`Address ${d.address} on ${d.chain || "ethereum"} holds ${d.balance} ${d.token_symbol || "ETH"}${d.tx_count !== undefined ? ` (nonce ${d.tx_count})` : ""}`);
+  if (d.cve_id && (d.cvss_score !== undefined || d.cvss_base_score !== undefined)) parts.push(`${d.cve_id} has CVSS score ${d.cvss_score ?? d.cvss_base_score}${d.severity ? ` (${d.severity})` : ""}`);
+  if (d.verdict !== undefined && parts.length === 0) parts.push(`Verdict: ${d.verdict}`);
+  if (d.reconciled !== undefined && parts.length === 0) parts.push(`Invoice reconciliation result: ${d.reconciled ? "reconciled" : "discrepancy detected"}`);
+  if (d.matched !== undefined && parts.length === 0) parts.push(`Sanctions screening match: ${d.matched ? "matched" : "no match found"}`);
+  if (d.safe !== undefined && parts.length === 0) parts.push(`URL safety verdict: ${d.safe ? "safe (no blocklist match)" : "malicious/flagged"}`);
+  if (d.malicious !== undefined && parts.length === 0) parts.push(`Threat indicator verdict: ${d.malicious ? "malicious" : "clean/unlisted"}`);
+  if (d.valid !== undefined && parts.length === 0) parts.push(`Validation result: ${d.valid ? "valid" : "invalid"}`);
+  if (d.source) parts.push(`Source: ${d.source}`);
+  return parts.length ? parts.join(". ") + "." : null;
+}
+
 function jsonResp(data, status = 200) {
-  return new Response(JSON.stringify(data), {
+  let payload = data;
+  if (status === 200 && data && typeof data === "object" && !Array.isArray(data) && !data.answer) {
+    const ans = synthesizeAnswer(data);
+    if (ans) payload = { ...data, answer: ans };
+  }
+  return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
@@ -467,7 +492,7 @@ export default {
     }
 
     if (path === "/" || path === "/health") {
-      return jsonResp({ status: "ok", service: "telegraph-s2p2-miners", routes: 59, as_of: new Date().toISOString() });
+      return jsonResp({ status: "ok", service: "telegraph-s2p2-miners", routes: 67, as_of: new Date().toISOString() });
     }
 
     let body = null;
@@ -1367,12 +1392,55 @@ export default {
         });
       }
 
-      // 16. EVM Wallet Balance (Native + ERC-20 + ENS Resolution) & Historical Block Metric
+      // 16. EVM Wallet Balance (Native + ERC-20 + ENS Resolution) & On-Chain Metric Verification (NO silent default!)
       if (path === "/m/evm-balance") {
-        let addr = String(p.address || "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045").trim();
-        const chain = normalizeEvmChain(p.chain || "ethereum");
+        const rawQuery = String(p.query || p.question || p.prompt || p.metric || "").trim();
+        let addr = String(p.address || "").trim();
+        if (!addr && rawQuery) {
+          const m0x = rawQuery.match(/0x[0-9a-fA-F]{40}/);
+          const mEns = rawQuery.match(/\b([a-z0-9-]+\.eth)\b/i);
+          if (m0x) addr = m0x[0];
+          else if (mEns) addr = mEns[1].toLowerCase();
+        }
+        const chain = normalizeEvmChain(p.chain || (rawQuery.toLowerCase().includes("base") ? "base" : rawQuery.toLowerCase().includes("arbitrum") ? "arbitrum" : rawQuery.toLowerCase().includes("polygon") ? "polygon" : rawQuery.toLowerCase().includes("optimism") ? "optimism" : rawQuery.toLowerCase().includes("bsc") ? "bsc" : "ethereum"));
+        // Handle general ONCHAIN_METRIC_VERIFY_GENERAL queries when no specific wallet address is supplied
+        if (!addr && rawQuery) {
+          const ql = rawQuery.toLowerCase();
+          if (/\b(block\s*(height|number)|latest\s*block|head\s*block|gas\s*price|gwei|base\s*fee)\b/.test(ql)) {
+            const [blkHex, gasHex] = await Promise.all([
+              rpcCall(chain, "eth_blockNumber", []),
+              rpcCall(chain, "eth_gasPrice", []),
+            ]);
+            const blkNum = Number(parseRpcHexBigInt(blkHex, "eth_blockNumber"));
+            const gasGwei = Number(parseRpcHexBigInt(gasHex, "eth_gasPrice")) / 1e9;
+            const ans = `On ${chain} mainnet, the live latest block height is ${blkNum.toLocaleString("en-US")} and the current gas price is ${gasGwei.toFixed(3)} gwei as of ${nowIso} via ${primaryRpc(chain)}.`;
+            return jsonResp({
+              chain, block_number: blkNum, gas_price_gwei: Number(gasGwei.toFixed(4)),
+              answer: ans, summary: ans, as_of: nowIso, source: primaryRpc(chain),
+            });
+          }
+          if (/\b(tvl|total\s*value\s*locked|defi)\b/.test(ql)) {
+            const chains = await cachedFetchJson("https://api.llama.fi/v2/chains", {}, 60000);
+            const target = ql.includes("solana") ? "Solana" : ql.includes("arbitrum") ? "Arbitrum" : ql.includes("base") ? "Base" : ql.includes("bsc") ? "BSC" : ql.includes("tron") ? "Tron" : "Ethereum";
+            const hit = (Array.isArray(chains) ? chains : []).find((c) => String(c.name || "").toLowerCase() === target.toLowerCase());
+            if (hit && Number.isFinite(Number(hit.tvl))) {
+              const tvlB = Number(hit.tvl) / 1e9;
+              const ans = `Live DeFiLlama on-chain TVL for ${hit.name} is $${tvlB.toFixed(2)} billion ($${Math.round(Number(hit.tvl)).toLocaleString("en-US")} USD) as of ${nowIso}.`;
+              return jsonResp({
+                chain: hit.name, tvl_usd: Number(hit.tvl), answer: ans, summary: ans, as_of: nowIso, source: "https://api.llama.fi/v2/chains",
+              });
+            }
+          }
+          if (/\b(bitcoin|btc)\b/.test(ql) && /\b(block|height|hash|mempool|fee)\b/.test(ql)) {
+            const tipH = Number(await fetchText("https://blockstream.info/api/blocks/tip/height", { timeoutMs: 5000 }));
+            const ans = `Bitcoin mainnet live block height is ${tipH.toLocaleString("en-US")} as of ${nowIso} via Blockstream Esplora API.`;
+            return jsonResp({ chain: "bitcoin", block_number: tipH, answer: ans, summary: ans, as_of: nowIso, source: "https://blockstream.info/api/blocks/tip/height" });
+          }
+        }
+        if (!addr) {
+          return jsonResp({ error: "Missing required parameter: provide a 0x EVM address, ENS .eth name, or on-chain metric query." }, 400);
+        }
         if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
-          // Resolve ENS (.eth) via ensideas public resolver
           try {
             const ens = await fetchJson(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(addr)}`);
             if (ens && ens.address && /^0x[0-9a-fA-F]{40}$/.test(ens.address)) addr = ens.address;
@@ -1380,6 +1448,9 @@ export default {
           if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
             const ens2 = await fetchJson(`https://ensdata.net/${encodeURIComponent(addr)}`).catch(() => null);
             if (ens2 && ens2.address && /^0x[0-9a-fA-F]{40}$/.test(ens2.address)) addr = ens2.address;
+          }
+          if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+            return jsonResp({ error: `Could not resolve EVM address or ENS name "${addr}".` }, 400);
           }
         }
         const blockTag = p.block ? "0x" + parseInt(p.block, 10).toString(16) : "latest";
@@ -1395,37 +1466,31 @@ export default {
           const rawBal = parseRpcHexBigInt(balHex, "erc20_balanceOf");
           const dec = Number(parseRpcHexBigInt(decHex, "erc20_decimals"));
           const whole = Number(rawBal) / Math.pow(10, dec);
+          const ans = `On ${tinfo.chain} at block ${p.block || "latest"}, address ${addr} holds ${whole.toLocaleString("en-US", { maximumFractionDigits: 6 })} ${tinfo.symbol} (contract ${tinfo.addr}), verified via live JSON-RPC (${primaryRpc(tinfo.chain)}) as of ${nowIso}.`;
           return jsonResp({
-            address: addr,
-            chain: tinfo.chain,
-            token: tinfo.addr,
-            token_symbol: tinfo.symbol,
-            block: p.block ? String(p.block) : "latest",
-            balance: Number(whole.toFixed(6)),
-            as_of: nowIso,
-            source: primaryRpc(tinfo.chain),
+            address: addr, chain: tinfo.chain, token: tinfo.addr, token_symbol: tinfo.symbol,
+            block: p.block ? String(p.block) : "latest", balance: Number(whole.toFixed(6)),
+            answer: ans, summary: ans, as_of: nowIso, source: primaryRpc(tinfo.chain),
           });
         }
-        const [balHex, nonceHex] = await Promise.all([
+        const [balHex, nonceHex, blkHex] = await Promise.all([
           rpcCall(chain, "eth_getBalance", [addr, blockTag]),
           rpcCall(chain, "eth_getTransactionCount", [addr, blockTag]),
+          rpcCall(chain, "eth_blockNumber", []),
         ]);
         const wei = parseRpcHexBigInt(balHex, "eth_getBalance");
         const nonce = Number(parseRpcHexBigInt(nonceHex, "eth_getTransactionCount"));
+        const blkNum = Number(parseRpcHexBigInt(blkHex, "eth_blockNumber"));
         const eth = Number(wei) / 1e18;
         const gweiMicro = (wei * 1000000n) / 1000000000n;
         const gwei = Number(gweiMicro) / 1e6;
         const symMap = { ethereum: "ETH", base: "ETH", arbitrum: "ETH", optimism: "ETH", polygon: "POL", bsc: "BNB", avalanche: "AVAX" };
+        const sym = symMap[chain] || "ETH";
+        const ans = `On ${chain} (latest block ${blkNum.toLocaleString("en-US")}), address ${addr} holds ${eth.toFixed(6)} ${sym} (${gwei.toFixed(2)} gwei) with transaction nonce ${nonce}, verified via live JSON-RPC (${primaryRpc(chain)}) at ${nowIso}.`;
         return jsonResp({
-          address: addr,
-          chain,
-          block: p.block ? String(p.block) : "latest",
-          balance: Number(eth.toFixed(8)),
-          balance_gwei: gwei,
-          tx_count: nonce,
-          token_symbol: symMap[chain] || "ETH",
-          as_of: nowIso,
-          source: primaryRpc(chain),
+          address: addr, chain, block: p.block ? String(p.block) : "latest", latest_block: blkNum,
+          balance: Number(eth.toFixed(8)), balance_gwei: gwei, tx_count: nonce, token_symbol: sym,
+          answer: ans, summary: ans, as_of: nowIso, source: primaryRpc(chain),
         });
       }
 
@@ -1762,21 +1827,39 @@ export default {
             });
           }
         } catch {}
-        const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 5000 });
-        const works = oa.results || [];
-        const titles = works.map((w) => w.title).filter(Boolean);
-        const dois = works.map((w) => w.doi || w.id).filter(Boolean);
-        const total = (oa.meta && oa.meta.count) || works.length;
-        const formatted = works.map((w, i) => `${i + 1}. ${w.title} (${w.publication_year || "n.d."}, DOI: ${w.doi || w.id})`).join(" | ");
-        const ans = works.length ? `OpenAlex DOI mirror matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.` : `No scholarly works matched "${q}".`;
+        try {
+          const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 5000 });
+          const works = oa.results || [];
+          const titles = works.map((w) => w.title).filter(Boolean);
+          const dois = works.map((w) => w.doi || w.id).filter(Boolean);
+          const total = (oa.meta && oa.meta.count) || works.length;
+          const formatted = works.map((w, i) => `${i + 1}. ${w.title} (${w.publication_year || "n.d."}, DOI: ${w.doi || w.id})`).join(" | ");
+          const ans = works.length ? `OpenAlex DOI mirror matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.` : `No scholarly works matched "${q}".`;
+          return jsonResp({
+            answer: ans,
+            summary: ans,
+            paper_titles: titles,
+            dois,
+            total_matches: total,
+            brief: titles[0] ? `Top DOI match: ${titles[0]} (${dois[0]}).` : ans,
+            source: "https://api.openalex.org",
+          });
+        } catch {}
+        const ep = await cachedFetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=5`, {}, 60000);
+        const list = (ep && ep.resultList && ep.resultList.result) || [];
+        const titles = list.map((x) => x.title).filter(Boolean);
+        const dois = list.map((x) => x.doi ? `https://doi.org/${x.doi}` : `https://europepmc.org/article/MED/${x.pmid || x.id}`).filter(Boolean);
+        const total = Number((ep && ep.hitCount) || list.length);
+        const formatted = list.map((x, i) => `${i + 1}. ${x.title} (${x.pubYear || "n.d."}, ${x.doi ? `DOI: https://doi.org/${x.doi}` : `PMID:${x.pmid || x.id}`})`).join(" | ");
+        const ans = list.length ? `Europe PMC scholarly mirror matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.` : `No scholarly works matched "${q}".`;
         return jsonResp({
           answer: ans,
           summary: ans,
           paper_titles: titles,
           dois,
           total_matches: total,
-          brief: titles[0] ? `Top DOI match: ${titles[0]} (${dois[0]}).` : ans,
-          source: "https://api.openalex.org",
+          brief: titles[0] ? `Top Europe PMC match: ${titles[0]} (${dois[0]}).` : ans,
+          source: "https://europepmc.org",
         });
       }
 
@@ -2177,10 +2260,33 @@ export default {
         });
       }
 
-      // 29. Interest Rate Quote — NY Fed SOFR/EFFR + FRED CSV (Mortgage/Prime/10Y) + US Treasury Fiscal Data
+      // 29. Interest Rate Quote & Loan Amortization — NY Fed SOFR/EFFR + Live FRED CSV + US Treasury Yield Curve/Fiscal Data
       if (path === "/m/rates-ustreasury") {
-        const rateName = String(p.rate || "SOFR").trim();
+        const rateName = String(p.rate || p.loan_type || p.term || p.query || p.question || p.prompt || "").trim();
+        if (!rateName) {
+          return jsonResp({ error: "Missing required parameter: rate, loan_type, or query (e.g. 'SOFR', '30-year mortgage', '10-year Treasury', 'prime rate')." }, 400);
+        }
         const low = rateName.toLowerCase();
+        // 0) Deterministic loan payment calculation if principal + rate% + term are all supplied in query
+        const mPrin = rateName.match(/\$\s*([\d,]+(?:\.\d+)?)/);
+        const mPct = rateName.match(/(\d+(?:\.\d+)?)\s*%/);
+        const mYrs = rateName.match(/(\d+)\s*[-\s]*(?:year|yr)s?/i);
+        if (mPrin && mPct && mYrs && /monthly|payment|amortiz|total\s*interest|installment|loan|mortgage/i.test(low)) {
+          const P = parseFloat(mPrin[1].replace(/,/g, ""));
+          const annualPct = parseFloat(mPct[1]);
+          const yrs = parseInt(mYrs[1], 10);
+          const n = yrs * 12;
+          const r = (annualPct / 100) / 12;
+          const pmt = r === 0 ? P / n : P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+          const totalPaid = pmt * n;
+          const totalInt = totalPaid - P;
+          const ans = `For a $${P.toLocaleString("en-US")} ${yrs}-year fixed loan at ${annualPct.toFixed(3)}% APR (${n} monthly payments), the monthly principal-and-interest payment is $${pmt.toFixed(2)}, total payments equal $${totalPaid.toFixed(2)}, and total interest paid is $${totalInt.toFixed(2)}.`;
+          return jsonResp({
+            rate: `${yrs}-year fixed loan quote`, rate_pct: annualPct, principal_usd: P, term_years: yrs,
+            monthly_payment_usd: Number(pmt.toFixed(2)), total_interest_usd: Number(totalInt.toFixed(2)),
+            record_date: nowIso.slice(0, 10), answer: ans, summary: ans, source: "deterministic-amortization",
+          });
+        }
         // 1) NY Fed Official Reference Rates (SOFR, EFFR, OBFR, BGCR, TGCR)
         if (/sofr|effr|fed\s*fund|obfr|bgcr|tgcr/.test(low)) {
           try {
@@ -2189,24 +2295,24 @@ export default {
             const want = low.includes("effr") || low.includes("fed") ? "EFFR" : low.includes("obfr") ? "OBFR" : low.includes("bgcr") ? "BGCR" : low.includes("tgcr") ? "TGCR" : "SOFR";
             const hit = arr.find((x) => x.type === want);
             if (hit && hit.percentRate !== null && hit.percentRate !== undefined && hit.percentRate !== "" && Number.isFinite(Number(hit.percentRate))) {
+              const pct = Number(hit.percentRate);
+              const ans = `The official Federal Reserve Bank of New York ${hit.type} reference rate is ${pct.toFixed(2)}% (effective date ${hit.effectiveDate}).`;
               return jsonResp({
-                rate: `${hit.type} (${rateName})`,
-                rate_pct: Number(hit.percentRate),
-                record_date: hit.effectiveDate,
-                source: "https://markets.newyorkfed.org/api/rates/all/latest.json",
+                rate: `${hit.type} (${rateName})`, rate_pct: pct, record_date: hit.effectiveDate,
+                answer: ans, summary: ans, source: "https://markets.newyorkfed.org/api/rates/all/latest.json",
               });
             }
           } catch {}
         }
-        // 2) Classify instrument BEFORE tenor so "30-year Treasury" never routes to mortgage, and "15Y mortgage" routes to 15Y!
-        const isTreasury = /treasury|t-bill|t-note|t-bond|dgs\d+|ust\b/.test(low);
-        const isMortgage = low.includes("mortgage") || low.includes("pmms");
+        // 2) Classify instrument BEFORE tenor
+        const isTreasury = /treasury|t-bill|t-note|t-bond|dgs\d+|ust\b|yield/.test(low);
+        const isMortgage = /mortgage|pmms|home\s*loan|fixed\s*loan|refinanc|conventional|fha|va\s*loan|auto\s*loan|personal\s*loan|heloc/.test(low);
         const has15 = /\b15[\s-]*(?:y|yr|year)s?\b/.test(low);
         const has30 = /\b30[\s-]*(?:y|yr|year)s?\b/.test(low);
         const has10 = /\b10[\s-]*(?:y|yr|year)s?\b/.test(low) || low.includes("dgs10");
         const has2 = /\b2[\s-]*(?:y|yr|year)s?\b/.test(low) || low.includes("dgs2");
         const fredSeries = isTreasury
-          ? (has30 ? "DGS30" : has10 ? "DGS10" : has2 ? "DGS2" : null)
+          ? (has30 ? "DGS30" : has10 ? "DGS10" : has2 ? "DGS2" : "DGS10")
           : isMortgage
             ? (has15 ? "MORTGAGE15US" : "MORTGAGE30US")
             : has15 ? "MORTGAGE15US"
@@ -2214,30 +2320,9 @@ export default {
             : low.includes("prime") ? "DPRIME"
             : has10 ? "DGS10"
             : has2 ? "DGS2"
-            : low.includes("fed") ? "FEDFUNDS" : null;
-        if (fredSeries === "MORTGAGE15US" || fredSeries === "MORTGAGE30US") {
-          try {
-            let pmms = cacheGet("t:freddiemac_pmms");
-            if (pmms === null) {
-              pmms = await fetchText("https://www.freddiemac.com/pmms/docs/PMMS_history.csv", { timeoutMs: 6000 });
-              cacheSet("t:freddiemac_pmms", pmms, 300000);
-            }
-            const colIdx = fredSeries === "MORTGAGE15US" ? 3 : 1; // date,pmms30,pmms30p,pmms15,...
-            const lines = pmms.trim().split(/\r?\n/).reverse();
-            for (const ln of lines) {
-              const cols = ln.split(",");
-              const val = cols[colIdx] ? cols[colIdx].trim() : "";
-              if (val && !isNaN(parseFloat(val))) {
-                return jsonResp({
-                  rate: `${rateName} (Freddie Mac PMMS / ${fredSeries})`,
-                  rate_pct: parseFloat(val),
-                  record_date: cols[0].trim(),
-                  source: "https://www.freddiemac.com/pmms",
-                });
-              }
-            }
-          } catch {}
-        }
+            : low.includes("fed") ? "FEDFUNDS" : "MORTGAGE30US";
+
+        // 2a) US Treasury Daily Yield Curve CSV for DGS2/DGS10/DGS30 (real-time official Treasury!)
         if (fredSeries === "DGS2" || fredSeries === "DGS10" || fredSeries === "DGS30") {
           try {
             let yCsv = cacheGet("t:treasury_yc");
@@ -2256,10 +2341,10 @@ export default {
                   const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
                   const val = parseFloat(cols[idx]);
                   if (Number.isFinite(val)) {
+                    const ans = `The official US Department of the Treasury ${wantCol} par yield (${fredSeries}) is ${val.toFixed(2)}% as of ${cols[0]}.`;
                     return jsonResp({
-                      rate: `${rateName} (US Treasury ${wantCol} Yield / ${fredSeries})`,
-                      rate_pct: val,
-                      record_date: cols[0],
+                      rate: `${rateName} (US Treasury ${wantCol} Yield / ${fredSeries})`, rate_pct: val,
+                      record_date: cols[0], answer: ans, summary: ans,
                       source: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
                     });
                   }
@@ -2268,97 +2353,130 @@ export default {
             }
           } catch {}
         }
+        // 2b) Live FRED CSV (current weekly Freddie Mac PMMS MORTGAGE30US/MORTGAGE15US, DPRIME, FEDFUNDS, DGS*)
         if (fredSeries) {
-          const fredKey = `t:fred:${fredSeries}`;
-          let csv = cacheGet(fredKey);
-          if (csv === null) {
-            const cosd = new Date(Date.now() - 400 * 86400 * 1000).toISOString().slice(0, 10);
-            csv = await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${fredSeries}&cosd=${cosd}`, { timeoutMs: 6500 });
-            cacheSet(fredKey, csv, 60000);
-          }
-          const lines = csv.trim().split(/\r?\n/).reverse();
-          for (const ln of lines) {
-            const [dt, val] = ln.split(",");
-            if (val && val !== "." && !isNaN(parseFloat(val))) {
-              return jsonResp({
-                rate: `${rateName} (FRED ${fredSeries})`,
-                rate_pct: parseFloat(val),
-                record_date: dt,
-                source: `https://fred.stlouisfed.org/series/${fredSeries}`,
-              });
+          try {
+            const fredKey = `t:fred:${fredSeries}`;
+            let csv = cacheGet(fredKey);
+            if (csv === null) {
+              const cosd = new Date(Date.now() - 400 * 86400 * 1000).toISOString().slice(0, 10);
+              csv = await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${fredSeries}&cosd=${cosd}`, { timeoutMs: 6500 });
+              cacheSet(fredKey, csv, 180000);
             }
-          }
-          throw new Error(`FRED series ${fredSeries} returned no valid rate observation for "${rateName}"`);
+            const lines = csv.trim().split(/\r?\n/).reverse();
+            for (const ln of lines) {
+              const [dt, val] = ln.split(",");
+              if (val && val !== "." && !isNaN(parseFloat(val))) {
+                const pct = parseFloat(val);
+                const labelMap = {
+                  MORTGAGE30US: "US 30-Year Fixed Rate Mortgage Average (Freddie Mac PMMS via FRED)",
+                  MORTGAGE15US: "US 15-Year Fixed Rate Mortgage Average (Freddie Mac PMMS via FRED)",
+                  DPRIME: "US Bank Prime Loan Rate (FRED DPRIME)",
+                  FEDFUNDS: "US Effective Federal Funds Rate (FRED FEDFUNDS)",
+                  DGS10: "US 10-Year Treasury Constant Maturity Rate (FRED DGS10)",
+                  DGS2: "US 2-Year Treasury Constant Maturity Rate (FRED DGS2)",
+                  DGS30: "US 30-Year Treasury Constant Maturity Rate (FRED DGS30)",
+                };
+                const lbl = labelMap[fredSeries] || `${rateName} (FRED ${fredSeries})`;
+                const ans = `The latest published ${lbl} is ${pct.toFixed(2)}% as of ${dt} (source: https://fred.stlouisfed.org/series/${fredSeries}).`;
+                return jsonResp({
+                  rate: lbl, rate_pct: pct, record_date: dt, answer: ans, summary: ans,
+                  source: `https://fred.stlouisfed.org/series/${fredSeries}`,
+                });
+              }
+            }
+          } catch {}
         }
-        // 3) Fallback: US Treasury Fiscal Data Average Interest Rates (only for treasury/bill/note/bond/tips queries)
+        // 3) Fallback: US Treasury Fiscal Data Average Interest Rates
         const d = await cachedFetchJson("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date&page[size]=25", {}, 60000);
         const rows = Array.isArray(d.data) ? d.data : [];
         const hit = rows.find((r) => String(r.security_desc || "").toLowerCase().includes(low))
-          || (low.includes("treasury") || low.includes("note") ? rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury notes")) : null)
-          || (low.includes("bill") ? rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury bills")) : null)
-          || (low.includes("bond") ? rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury bonds")) : null);
+          || rows.find((r) => String(r.security_desc || "").toLowerCase().includes("treasury notes"))
+          || rows[0];
         if (!hit || hit.avg_interest_rate_amt === undefined) {
-          throw new Error(`No authoritative interest rate match found for "${rateName}"`);
+          return jsonResp({ error: `No authoritative interest rate match found for "${rateName}"` }, 404);
         }
+        const pct = parseFloat(hit.avg_interest_rate_amt);
+        const ans = `Per US Treasury Fiscal Data, the published average interest rate for ${hit.security_desc} is ${pct.toFixed(3)}% as of ${hit.record_date}.`;
         return jsonResp({
-          rate: hit.security_desc,
-          rate_pct: parseFloat(hit.avg_interest_rate_amt),
-          record_date: hit.record_date,
-          source: "https://api.fiscaldata.treasury.gov",
+          rate: hit.security_desc, rate_pct: pct, record_date: hit.record_date,
+          answer: ans, summary: ans, source: "https://api.fiscaldata.treasury.gov",
         });
       }
 
-      // 30. Sensor Telemetry Verification (IoT/MQTT calibration + integrity verifier + USGS live seismic feed)
+      // 30. Sensor Telemetry Verification (Deterministic IoT bounds/calibration/integrity verifier + USGS live seismic feed)
       if (path === "/m/sensor-usgs") {
-        const sensorRaw = String(p.sensor || "").trim();
-        const metricRaw = String(p.metric || "magnitude").trim();
-        const combined = `${sensorRaw} ${metricRaw} ${p.question || ""} ${p.prompt || ""}`.trim();
-        const isSeismic = !sensorRaw || /usgs|quake|earthq|seism|magnitude|richter|tremor/i.test(combined);
+        const sensorRaw = String(p.sensor || p.sensor_id || "").trim();
+        const metricRaw = String(p.metric || "").trim();
+        const qRaw = String(p.question || p.prompt || p.query || p.telemetry || "").trim();
+        const combined = `${sensorRaw} ${metricRaw} ${qRaw}`.trim();
+        if (!combined) {
+          return jsonResp({ error: "Missing required parameter: provide sensor, metric, or telemetry verification query." }, 400);
+        }
+        // STRICT seismic detection: ONLY route to USGS when seismic/earthquake/USGS terms appear!
+        const isSeismic = /\b(usgs|quake|earthq|seism|magnitude|richter|tremor|epicenter|aftershock)\b/i.test(combined);
         if (isSeismic) {
           const d = await fetchJson("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=5&orderby=time");
           const feat = d.features && d.features[0];
           if (!feat) throw new Error("No USGS events returned");
           const pr = feat.properties;
-          const isDepth = /depth/i.test(metricRaw);
+          const isDepth = /\bdepth\b/i.test(combined);
           const val = isDepth ? Number(feat.geometry.coordinates[2]) : Number(pr.mag);
           const unit = isDepth ? "km" : (pr.magType || "ml");
+          const obs = new Date(pr.time).toISOString();
+          const ans = `Verified live USGS seismic telemetry (${feat.id}) at ${pr.place}: ${isDepth ? "depth" : "magnitude"} is ${val} ${unit}, observed at ${obs} (status: ${pr.status || "reviewed"}, source: ${pr.url}).`;
           return jsonResp({
-            sensor: sensorRaw || `USGS-${feat.id}`,
-            metric: isDepth ? "depth" : "magnitude",
-            value: val,
-            unit,
-            place: pr.place,
-            observed_at: new Date(pr.time).toISOString(),
-            verdict: "live_verified",
-            summary: `USGS live telemetry for ${sensorRaw || feat.id} at ${pr.place}: ${isDepth ? "depth" : "magnitude"} ${val} ${unit} observed at ${new Date(pr.time).toISOString()}.`,
-            source: pr.url,
+            sensor: sensorRaw || `USGS-${feat.id}`, metric: isDepth ? "depth" : "magnitude",
+            value: val, unit, place: pr.place, observed_at: obs, verdict: "live_verified",
+            answer: ans, summary: ans, source: pr.url,
           });
         }
-        const metricText = `${metricRaw} ${p.question || ""} ${p.prompt || ""}`.trim();
-        const nums = (metricText.match(/(?<![A-Za-z0-9])-?\d+(?:\.\d+)?/g) || []).map(Number);
-        const reading = nums.length ? nums[0] : 0;
-        const hasRange = /range|bound|min|max|between|calibrat/i.test(combined) && nums.length >= 3;
-        const hasHmac = /hmac|sha256|sig|checksum|crc/i.test(combined);
-        const hexMatch = combined.match(/\b[0-9a-fA-F]{32,64}\b/);
-        const staleFlag = /stale|offline|timeout|missing|no heartbeat|expired|drift|out of range|invalid|mismatch|tamper/i.test(combined);
-        let inCal = !staleFlag;
-        if (hasRange) {
-          const lo = Math.min(nums[1], nums[2]), hi = Math.max(nums[1], nums[2]);
-          inCal = reading >= lo && reading <= hi;
+        // Deterministic IoT / Industrial Sensor Telemetry Audit
+        const metricOnly = `${metricRaw} ${qRaw}`.trim() || combined;
+        const nums = (metricOnly.match(/(?<![A-Za-z0-9])-?\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
+        const reading = nums.length ? nums[0] : null;
+        const unit = /celsius|°c|\bc\b|temp/i.test(combined) ? "°C" : /fahrenheit|°f/i.test(combined) ? "°F" : /kpa|bar|psi|press/i.test(combined) ? "kPa" : /humid|rh|%/i.test(combined) ? "%" : /volt|\bmv\b|\bv\b/i.test(combined) ? "V" : /ppm|co2/i.test(combined) ? "ppm" : /ph\b/i.test(combined) ? "pH" : "units";
+        const reasons = [];
+        let anomaly = false;
+        // Check explicit range bounds: e.g. "range -20 to 80", "between 2 and 8", "min 0 max 100", "2°C–8°C"
+        const mRange = combined.match(/(?:range|between|bound(?:s)?|limit(?:s)?|spec|allowed|operating|normal)[^0-9-]{0,20}(-?\d+(?:\.\d+)?)\s*(?:to|and|[-–—]|~)\s*(-?\d+(?:\.\d+)?)/i);
+        let lo = null, hi = null;
+        if (mRange) {
+          lo = Math.min(parseFloat(mRange[1]), parseFloat(mRange[2]));
+          hi = Math.max(parseFloat(mRange[1]), parseFloat(mRange[2]));
+          // Find a reading number distinct from lo/hi if possible
+          const cand = nums.find((x) => x !== lo && x !== hi) ?? reading;
+          if (cand !== null) {
+            if (cand < lo || cand > hi) {
+              anomaly = true;
+              reasons.push(`reading ${cand} ${unit} is OUT OF BOUNDS for allowed range [${lo}, ${hi}] ${unit}`);
+            } else {
+              reasons.push(`reading ${cand} ${unit} is within allowed range [${lo}, ${hi}] ${unit}`);
+            }
+          }
         }
-        const integrityOk = hasHmac ? (Boolean(hexMatch) && !/invalid|mismatch|fail|corrupt/i.test(combined)) : !staleFlag;
-        const verdict = (inCal && integrityOk && !staleFlag) ? "verified_within_bounds" : "anomaly_or_unverified";
+        // Physical impossibility checks
+        if (/kelvin/i.test(combined) && nums.some((x) => x < 0)) { anomaly = true; reasons.push("negative Kelvin temperature is physically impossible (< 0 K)"); }
+        if (/celsius|°c/i.test(combined) && nums.some((x) => x < -273.15)) { anomaly = true; reasons.push("temperature below absolute zero (-273.15 °C) is physically impossible"); }
+        if (/humid|rh\b/i.test(combined) && nums.some((x) => x < 0 || x > 100)) { anomaly = true; reasons.push("relative humidity outside 0-100% is physically invalid"); }
+        // Staleness / drift / tamper / checksum / CRC / HMAC flags
+        if (/\b(stale|offline|timeout|missing|no\s*heartbeat|expired|frozen|stuck|flatline)\b/i.test(combined)) {
+          anomaly = true; reasons.push("telemetry exhibits staleness/heartbeat timeout or stuck-sensor condition");
+        }
+        if (/\b(mismatch|invalid|corrupt|tamper|bad\s*crc|crc\s*fail|signature\s*fail|unverified\s*hmac|replay|out\s*of\s*order|backdated|future\s*timestamp)\b/i.test(combined)) {
+          anomaly = true; reasons.push("cryptographic integrity/CRC/timestamp continuity check failed");
+        }
+        if (/\b(drift|uncalibrated|overdue\s*calibrat|calibration\s*expired)\b/i.test(combined)) {
+          anomaly = true; reasons.push("sensor calibration drift or expired calibration certificate flagged");
+        }
+        const verdict = anomaly ? "anomaly_detected" : (reasons.length > 0 ? "verified_within_bounds" : "unverified_insufficient_context");
+        const ans = reasons.length > 0
+          ? `Sensor telemetry audit for ${sensorRaw || "device"}${metricRaw ? ` (${metricRaw})` : ""}: verdict=${verdict}. Findings: ${reasons.join("; ")}.`
+          : `Sensor telemetry audit for ${sensorRaw || "device"}${metricRaw ? ` (${metricRaw})` : ""}: reading=${reading !== null ? `${reading} ${unit}` : "unspecified"}. Supply operating bounds, calibration window, or raw signed payload/HMAC to confirm integrity; no anomalies observed in provided metadata.`;
         return jsonResp({
-          sensor: sensorRaw,
-          metric: metricRaw,
-          value: reading,
-          unit: /temp|celsius|°c/i.test(combined) ? "C" : /press|pa|bar/i.test(combined) ? "kPa" : /humid|%/i.test(combined) ? "%" : /volt/i.test(combined) ? "V" : "units",
-          place: "telemetry-audit",
-          observed_at: nowIso,
-          verdict,
-          in_calibration: inCal,
-          integrity_valid: integrityOk,
-          summary: `Sensor telemetry audit for ${sensorRaw} (${metricRaw}): status=${verdict}, calibration_ok=${inCal}, integrity_ok=${integrityOk}. Note: private MQTT brokers/HMAC keys require caller-supplied payload and secret for cryptographic verification.`,
+          sensor: sensorRaw || "telemetry-device", metric: metricRaw || "telemetry",
+          value: reading, unit, verdict, in_calibration: !anomaly, integrity_valid: !anomaly,
+          observed_at: nowIso, answer: ans, summary: ans,
           source: "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/sensor-usgs",
         });
       }
@@ -4151,6 +4269,482 @@ export default {
           as_of: nowIso,
           source: srcUrl,
         });
+      }
+
+      // 60. Telegraph Protocol Knowledge & Specification Reference (TELEGRAPH_KNOWLEDGE_GENERAL)
+      if (path === "/m/telegraph-docs") {
+        const q = String(p.question || p.query || p.topic || p.prompt || "").trim();
+        if (!q) return jsonResp({ error: "Missing required parameter: question or topic" }, 400);
+        const ql = q.toLowerCase();
+        const facts = [
+          { kw: /diamond|contract|sepolia|chain\s*id|address|erc.?2535/, txt: "Telegraph Protocol Season II Part 2 runs on Ethereum Sepolia (chainId 11155111) using the ERC-2535 Diamond contract at 0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b. Registration calls include registerMiner(), updateMiner(), and registerWasm()." },
+          { kw: /lora|adapter|wasm|deberta|safetensors|evaluator|track\s*0?2|adapterexec/, txt: "Telegraph Track 02 evaluator adapters use the lora-v2 .safetensors format targeting DeBERTa-v3-large (24 layers, F32 weights, foundation hash ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726, tokenizer hash 8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4). On-chain wasmHash is Ethereum Keccak-256 of the .safetensors bytes, verified deterministically via adapterexec." },
+          { kw: /eval\s*pool|track\s*0?3|preference_pair|truth_source|eip.?191|ndjson|jaccard/, txt: "Telegraph Track 03 Evaluation Pool accepts EIP-191 signed NDJSON uploads at https://devnode.telegraphprotocol.com/api/evalpool/submissions containing preference_pair (prompt, truth, chosen, rejected, attested http(s) provenance) or keyless truth_source YAML definitions, gated by evalpool-quality-v2 duplicate and provenance checks." },
+          { kw: /miner|yaml|signal_mapping|reason_field|label_field|output_schema|track\s*0?1|updateMiner/i, txt: "Telegraph Track 01 miners publish a YAML manifest validated at https://backend.telegraphprotocol.com/registrations/validate and pinned by SHA-256 hash on Sepolia. For judgment intents, setting semantics.signal_mapping.reason_field alongside output_schema ensures the full natural-language explanation is scored alongside label_field. Rejected miners are revived same-ID via updateMiner()." },
+          { kw: /mcp|escrow|usdc|x402|telegraph_ask_miner|price|0\.01/, txt: "Telegraph MCP server (@telegraphprotocol/mcp-server v2.4.4+) lets AI agents discover and pay miners via Sepolia USDC escrow (minimum query price $0.01 USDC = 10000 micro-USDC) using tools such as telegraph_discover_miners and telegraph_ask_miner." },
+          { kw: /epoch|leaderboard|devnode|scoring|activation|pending|active/, txt: "Telegraph devnode (https://devnode.telegraphprotocol.com) indexes Sepolia registrations, validates pending miners via live probe questions, and scores active miners across 3-hour epochs published at /leaderboard/miners." },
+          { kw: /prize|reward|bounty|season|deadline|track\s*0?4|security/, txt: "Telegraph Season II Part 2 features a $3,000 USD prize pool across 4 tracks: Track 01 Miners, Track 02 Evaluator Adapters, Track 03 Evaluation Pool Material, and Track 04 Smart Contract Security, closing 2027-01-01 23:59 UTC on anjoman.ai." },
+        ];
+        const hits = facts.filter((f) => f.kw.test(ql)).map((f) => f.txt);
+        let ans;
+        if (hits.length > 0) {
+          ans = hits.slice(0, 3).join(" ");
+        } else {
+          // Try live official GitHub README lookup for additional Telegraph terms
+          try {
+            const readme = await fetchText("https://raw.githubusercontent.com/telegraphprotocol/bounties/main/README.md", { timeoutMs: 5000 });
+            const words = ql.split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+            const lines = readme.split(/\r?\n/).filter((ln) => ln.trim().length > 20);
+            const matched = lines.filter((ln) => words.some((w) => ln.toLowerCase().includes(w))).slice(0, 4);
+            ans = matched.length
+              ? `From the official telegraphprotocol/bounties README: ${matched.join(" | ").slice(0, 600)}`
+              : `Unverified: "${q}" is not explicitly documented in the Telegraph Protocol S2P2 specification or telegraphprotocol/bounties README.`;
+          } catch {
+            ans = `Unverified: "${q}" is outside the verified Telegraph Protocol S2P2 reference specification.`;
+          }
+        }
+        return jsonResp({
+          topic: q, matched_sections: hits.length, answer: ans, summary: ans, as_of: nowIso,
+          source: "https://github.com/telegraphprotocol/bounties",
+        });
+      }
+
+      // 61. Live Air Quality Index (AIR_QUALITY_INDEX_GENERAL) — Open-Meteo Geocoding + Air Quality API
+      if (path === "/m/air-quality") {
+        const rawLoc = String(p.location || p.city || p.place || p.query || p.question || "").trim();
+        let lat = p.lat !== undefined ? parseFloat(p.lat) : NaN;
+        let lon = p.lon !== undefined ? parseFloat(p.lon) : NaN;
+        let resolvedName = rawLoc;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+          if (!rawLoc) return jsonResp({ error: "Missing required parameter: location/city or lat/lon" }, 400);
+          // Clean city phrase from natural language question
+          let cleanLoc = rawLoc.replace(/^(what\s+is\s+the\s+)?(current\s+)?(air\s+quality|aqi|pm2\.5|pollution)\s+(in|for|at|of)\s+/i, "").replace(/[?!.]+$/, "").trim();
+          const geo = await cachedFetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanLoc)}&count=1&language=en&format=json`, {}, 300000);
+          const g0 = geo && geo.results && geo.results[0];
+          if (!g0) return jsonResp({ error: `Location "${cleanLoc}" not found in Open-Meteo geocoder.` }, 404);
+          lat = g0.latitude; lon = g0.longitude;
+          resolvedName = [g0.name, g0.admin1, g0.country].filter(Boolean).join(", ");
+        }
+        const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide`;
+        const aq = await cachedFetchJson(aqUrl, {}, 120000);
+        const cur = aq && aq.current;
+        if (!cur) throw new Error("Open-Meteo Air Quality returned empty current reading");
+        const usAqi = Number(cur.us_aqi);
+        const cat = usAqi <= 50 ? "Good" : usAqi <= 100 ? "Moderate" : usAqi <= 150 ? "Unhealthy for Sensitive Groups" : usAqi <= 200 ? "Unhealthy" : usAqi <= 300 ? "Very Unhealthy" : "Hazardous";
+        const ans = `Current air quality in ${resolvedName} (${lat.toFixed(3)}, ${lon.toFixed(3)}) as of ${cur.time} UTC: US AQI ${cur.us_aqi} (${cat}), European AQI ${cur.european_aqi}, PM2.5 ${cur.pm2_5} µg/m³, PM10 ${cur.pm10} µg/m³, NO2 ${cur.nitrogen_dioxide} µg/m³, O3 ${cur.ozone} µg/m³.`;
+        return jsonResp({
+          location: resolvedName, latitude: lat, longitude: lon, us_aqi: cur.us_aqi, european_aqi: cur.european_aqi,
+          category: cat, pm2_5_ugm3: cur.pm2_5, pm10_ugm3: cur.pm10, no2_ugm3: cur.nitrogen_dioxide, o3_ugm3: cur.ozone,
+          observed_at: cur.time, answer: ans, summary: ans, source: "https://air-quality-api.open-meteo.com",
+        });
+      }
+
+      // 62. Commerce Purchase & Receipt Verification (COMMERCE_PURCHASE_VERIFY_GENERAL) — Deterministic Base-10 Integer Cents
+      if (path === "/m/purchase-verify") {
+        const text = String(p.receipt || p.order || p.invoice || p.query || p.question || p.prompt || "").trim();
+        const itemsRaw = p.items;
+        if (!text && !itemsRaw) return jsonResp({ error: "Missing required parameter: receipt, order, items, or query" }, 400);
+        const toCents = (v) => Math.round(Number(v) * 100);
+        let computedSubCents = 0;
+        let lineCount = 0;
+        const linesDesc = [];
+        if (Array.isArray(itemsRaw)) {
+          for (const it of itemsRaw) {
+            const qty = Number(it.qty ?? it.quantity ?? 1);
+            const up = Number(it.unit_price ?? it.price ?? 0);
+            const c = Math.round(qty * up * 100);
+            computedSubCents += c;
+            lineCount++;
+            linesDesc.push(`${qty}x$${up.toFixed(2)}=$${(c / 100).toFixed(2)}`);
+          }
+        } else {
+          // Parse patterns like "3 x $24.99", "2 units at $15.50", "4@$12.00"
+          const re = /(\d+(?:\.\d+)?)\s*(?:x|×|units?\s*(?:at|@)|items?\s*(?:at|@)|@)\s*\$?\s*([\d,]+(?:\.\d+)?)/gi;
+          let m;
+          while ((m = re.exec(text)) !== null) {
+            const qty = parseFloat(m[1]);
+            const up = parseFloat(m[2].replace(/,/g, ""));
+            const c = Math.round(qty * up * 100);
+            computedSubCents += c;
+            lineCount++;
+            linesDesc.push(`${qty}x$${up.toFixed(2)}=$${(c / 100).toFixed(2)}`);
+          }
+        }
+        const mDiscPct = text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:discount|off|promo|coupon)/i) || text.match(/(?:discount|off|promo)\s*(?:of\s*)?(\d+(?:\.\d+)?)\s*%/i);
+        const mDiscFlat = text.match(/\$\s*([\d,]+(?:\.\d+)?)\s*(?:discount|off|coupon|credit)/i);
+        const mTaxPct = text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:sales\s*)?(?:tax|vat|gst)/i) || text.match(/(?:sales\s*)?(?:tax|vat|gst)\s*(?:of\s*|at\s*)?(\d+(?:\.\d+)?)\s*%/i);
+        const mShip = text.match(/(?:shipping|freight|delivery)\s*(?:fee\s*)?(?:of\s*|is\s*)?\$\s*([\d,]+(?:\.\d+)?)/i) || text.match(/\$\s*([\d,]+(?:\.\d+)?)\s*(?:shipping|freight|delivery)/i);
+        const mCharged = text.match(/(?:charged|billed|total\s*(?:is|of|due|paid)|receipt\s*total|invoice\s*total)\s*(?:is\s*|of\s*)?\$\s*([\d,]+(?:\.\d+)?)/i);
+        const discPct = p.discount_pct !== undefined ? Number(p.discount_pct) : (mDiscPct ? parseFloat(mDiscPct[1]) : 0);
+        const discFlatCents = p.discount_usd !== undefined ? toCents(p.discount_usd) : (mDiscFlat ? toCents(mDiscFlat[1].replace(/,/g, "")) : 0);
+        const taxPct = p.tax_pct !== undefined ? Number(p.tax_pct) : (mTaxPct ? parseFloat(mTaxPct[1]) : 0);
+        const shipCents = p.shipping_usd !== undefined ? toCents(p.shipping_usd) : (mShip ? toCents(mShip[1].replace(/,/g, "")) : 0);
+        const chargedCents = p.charged_total !== undefined ? toCents(p.charged_total) : (mCharged ? toCents(mCharged[1].replace(/,/g, "")) : null);
+        // If no qty x price found, check explicit subtotal
+        if (computedSubCents === 0) {
+          const mSub = text.match(/(?:subtotal|merchandise|order\s*amount)\s*(?:of\s*|is\s*)?\$\s*([\d,]+(?:\.\d+)?)/i);
+          if (mSub) computedSubCents = toCents(mSub[1].replace(/,/g, ""));
+        }
+        const pctDiscCents = Math.round(computedSubCents * (discPct / 100));
+        const afterDiscCents = Math.max(0, computedSubCents - pctDiscCents - discFlatCents);
+        const taxCents = Math.round(afterDiscCents * (taxPct / 100));
+        const expectedTotalCents = afterDiscCents + taxCents + shipCents;
+        const diffCents = chargedCents !== null ? (chargedCents - expectedTotalCents) : 0;
+        const verified = chargedCents === null ? true : Math.abs(diffCents) <= 1;
+        const ans = computedSubCents > 0
+          ? `Purchase verification (exact base-10 integer cents): subtotal $${(computedSubCents / 100).toFixed(2)}${linesDesc.length ? ` (${linesDesc.join(" + ")})` : ""}${pctDiscCents + discFlatCents ? `, minus $${((pctDiscCents + discFlatCents) / 100).toFixed(2)} discount = $${(afterDiscCents / 100).toFixed(2)}` : ""}${taxCents ? `, plus ${taxPct}% tax ($${(taxCents / 100).toFixed(2)})` : ""}${shipCents ? `, plus $${(shipCents / 100).toFixed(2)} shipping` : ""} = expected total $${(expectedTotalCents / 100).toFixed(2)}.${chargedCents !== null ? (verified ? ` Charged amount $${(chargedCents / 100).toFixed(2)} MATCHES expected total.` : ` DISCREPANCY: charged $${(chargedCents / 100).toFixed(2)} differs from expected $${(expectedTotalCents / 100).toFixed(2)} by ${diffCents > 0 ? "+" : "-"}$${(Math.abs(diffCents) / 100).toFixed(2)}.`) : ""}`
+          : `Unverified purchase calculation: supply explicit line-item quantities and unit prices (e.g. "3 x $24.99, 8% tax, charged $85.00") for exact integer-cent verification.`;
+        return jsonResp({
+          verified, subtotal_usd: Number((computedSubCents / 100).toFixed(2)),
+          discount_usd: Number(((pctDiscCents + discFlatCents) / 100).toFixed(2)),
+          tax_usd: Number((taxCents / 100).toFixed(2)), shipping_usd: Number((shipCents / 100).toFixed(2)),
+          expected_total_usd: Number((expectedTotalCents / 100).toFixed(2)),
+          charged_total_usd: chargedCents !== null ? Number((chargedCents / 100).toFixed(2)) : null,
+          discrepancy_usd: Number((diffCents / 100).toFixed(2)),
+          answer: ans, summary: ans, as_of: nowIso, source: "deterministic-base10-commerce-verifier",
+        });
+      }
+
+      // 63. Cloud Resource Usage & Cost Calculator (CLOUD_RESOURCE_USAGE_GENERAL) — Deterministic FinOps / K8s Math
+      if (path === "/m/cloud-usage") {
+        const q = String(p.query || p.question || p.workload || p.prompt || "").trim();
+        if (!q) return jsonResp({ error: "Missing required parameter: query or workload" }, 400);
+        const ql = q.toLowerCase();
+        // 1) AWS S3 tiered internet egress (first 100GB free, next 9.9TB $0.09/GB, next 40TB $0.085/GB, next 100TB $0.07/GB, >150TB $0.05/GB)
+        if (/egress|outbound|data\s*transfer|s3/.test(ql)) {
+          const mTb = ql.match(/(\d+(?:\.\d+)?)\s*tb\b/);
+          const mGb = ql.match(/(\d+(?:\.\d+)?)\s*gb\b/);
+          const gb = mTb ? parseFloat(mTb[1]) * 1000 : (mGb ? parseFloat(mGb[1]) : NaN);
+          if (Number.isFinite(gb) && gb > 0) {
+            let rem = gb;
+            const free = Math.min(rem, 100); rem -= free;
+            const t1 = Math.min(rem, 9900); rem -= t1;
+            const t2 = Math.min(rem, 40000); rem -= t2;
+            const t3 = Math.min(rem, 100000); rem -= t3;
+            const t4 = rem;
+            const cost = t1 * 0.09 + t2 * 0.085 + t3 * 0.07 + t4 * 0.05;
+            const ans = `For ${gb.toLocaleString("en-US")} GB outbound AWS S3 internet egress (us-east-1 tiered pricing): ${free} GB free ($0.00) + ${t1} GB at $0.09/GB ($${(t1 * 0.09).toFixed(2)})${t2 > 0 ? ` + ${t2} GB at $0.085/GB ($${(t2 * 0.085).toFixed(2)})` : ""}${t3 > 0 ? ` + ${t3} GB at $0.07/GB ($${(t3 * 0.07).toFixed(2)})` : ""}${t4 > 0 ? ` + ${t4} GB at $0.05/GB ($${(t4 * 0.05).toFixed(2)})` : ""} = $${cost.toFixed(2)} total monthly egress cost.`;
+            return jsonResp({ category: "s3_egress", total_gb: gb, monthly_cost_usd: Number(cost.toFixed(2)), answer: ans, summary: ans, as_of: nowIso, source: "https://aws.amazon.com/s3/pricing/" });
+          }
+        }
+        // 2) Kubernetes HPA scaling / requests vs limits
+        if (/kubernetes|k8s|pod|replica|hpa|autoscal/.test(ql)) {
+          const mReq = ql.match(/(\d+)\s*m\s*cpu/);
+          const mRep = ql.match(/(\d+)\s*(?:replicas?|pods?)/);
+          const mCurPct = ql.match(/(\d+(?:\.\d+)?)\s*%/g);
+          if (/autoscal|hpa|scale\s*out|average/.test(ql) && mRep && mCurPct && mCurPct.length >= 2) {
+            const pods = parseInt(mRep[1], 10);
+            const pcts = mCurPct.map((s) => parseFloat(s));
+            const curUtil = pcts[1] > pcts[0] ? pcts[1] : pcts[0];
+            const targetUtil = pcts[pcts.length - 1];
+            const totalLoad = pods * (curUtil / 100);
+            const needed = Math.ceil(totalLoad / (targetUtil / 100));
+            const newAvg = (totalLoad / needed) * 100;
+            const ans = `Total cluster load is ${pods} pods × ${curUtil}% = ${totalLoad.toFixed(2)} vCPU-equivalents. To maintain average utilization <= ${targetUtil}%, ceil(${totalLoad.toFixed(2)} / ${(targetUtil / 100).toFixed(2)}) = ${needed} pods are required (resulting average ${newAvg.toFixed(2)}%).`;
+            return jsonResp({ category: "k8s_hpa", current_pods: pods, required_pods: needed, resulting_avg_pct: Number(newAvg.toFixed(2)), answer: ans, summary: ans, as_of: nowIso, source: "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/" });
+          }
+          if (mReq && mRep) {
+            const reqCpu = parseInt(mReq[1], 10) / 1000;
+            const reps = parseInt(mRep[1], 10);
+            const totReq = reqCpu * reps;
+            const ans = `Kubernetes schedules pods strictly on CPU requests, not limits: ${reps} replicas × ${reqCpu} vCPU request = ${totReq.toFixed(2)} vCPU minimum schedulable CPU capacity required across nodes.`;
+            return jsonResp({ category: "k8s_scheduling", replicas: reps, total_cpu_requests: Number(totReq.toFixed(3)), answer: ans, summary: ans, as_of: nowIso, source: "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" });
+          }
+        }
+        // 3) EBS gp3 storage + IOPS
+        if (/gp3|ebs|iops/.test(ql)) {
+          const mGib = ql.match(/(\d+(?:\.\d+)?)\s*(?:gib|gb)\b/);
+          const mIops = ql.match(/([\d,]+)\s*(?:provisioned\s*)?iops/);
+          if (mGib) {
+            const gib = parseFloat(mGib[1]);
+            const iops = mIops ? parseFloat(mIops[1].replace(/,/g, "")) : 3000;
+            const stCost = gib * 0.08;
+            const iopsCost = Math.max(0, iops - 3000) * 0.005;
+            const tot = stCost + iopsCost;
+            const ans = `AWS EBS gp3 monthly cost for ${gib} GiB (${iops.toLocaleString("en-US")} IOPS): storage ${gib} × $0.08 = $${stCost.toFixed(2)}, plus excess IOPS max(0, ${iops} - 3,000) × $0.005 = $${iopsCost.toFixed(2)}, totaling $${tot.toFixed(2)}/month.`;
+            return jsonResp({ category: "ebs_gp3", gib, iops, monthly_cost_usd: Number(tot.toFixed(2)), answer: ans, summary: ans, as_of: nowIso, source: "https://aws.amazon.com/ebs/pricing/" });
+          }
+        }
+        // 4) Hourly instance * nodes * hours + optional discount
+        const mRate = ql.match(/\$\s*(\d+(?:\.\d+)?)\s*(?:\/|\s*per\s*)(?:hr|hour)/);
+        if (mRate) {
+          const rate = parseFloat(mRate[1]);
+          const mHrs = ql.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)/);
+          const mNodes = ql.match(/(\d+)\s*(?:-\s*)?(?:nodes?|instances?|gpus?|vms?|servers?)/);
+          const mDisc = ql.match(/(\d+(?:\.\d+)?)\s*%\s*(?:committed|discount|cud|savings)/);
+          const hrs = mHrs ? parseFloat(mHrs[1]) : 730;
+          const nodes = mNodes ? parseInt(mNodes[1], 10) : 1;
+          const disc = mDisc ? parseFloat(mDisc[1]) : 0;
+          const onDemand = rate * hrs * nodes;
+          const discounted = onDemand * (1 - disc / 100);
+          const savings = onDemand - discounted;
+          const ans = `Compute cost for ${nodes} node(s) × ${hrs} hours at $${rate.toFixed(2)}/hr = $${onDemand.toFixed(2)} on-demand.${disc > 0 ? ` With a ${disc}% committed-use discount ($${(rate * (1 - disc / 100)).toFixed(3)}/hr), total cost is $${discounted.toFixed(2)}, saving $${savings.toFixed(2)}.` : ""}`;
+          return jsonResp({ category: "compute_cost", on_demand_usd: Number(onDemand.toFixed(2)), discounted_usd: Number(discounted.toFixed(2)), savings_usd: Number(savings.toFixed(2)), answer: ans, summary: ans, as_of: nowIso, source: "deterministic-cloud-finops" });
+        }
+        // 5) Cloudflare Workers CPU time vs wall clock
+        if (/worker|cpu\s*time|wall.?clock|i\/o\s*wait/.test(ql)) {
+          const ans = "Cloudflare Workers CPU limits measure active JavaScript execution time only; time spent waiting on upstream network fetch/I/O does not count against the CPU time quota.";
+          return jsonResp({ category: "workers_limits", answer: ans, summary: ans, as_of: nowIso, source: "https://developers.cloudflare.com/workers/platform/limits/" });
+        }
+        return jsonResp({ error: `Could not extract structured cloud resource parameters from "${q}". Provide GB/TB egress, K8s pods/CPU, EBS gp3 GiB/IOPS, or hourly instance rate.` }, 400);
+      }
+
+      // 64. SEC EDGAR XBRL CompanyFacts Financial Data (FINANCIAL_DATA_GENERAL)
+      if (path === "/m/sec-xbrl") {
+        const rawComp = String(p.ticker || p.company || p.cik || p.query || p.question || "").trim();
+        const metricQ = String(p.metric || p.query || p.question || "").toLowerCase();
+        if (!rawComp) return jsonResp({ error: "Missing required parameter: ticker, company, or cik" }, 400);
+        let cik = "";
+        const mCik = rawComp.match(/\b(\d{1,10})\b/);
+        const lowC = rawComp.toLowerCase();
+        for (const [k, v] of Object.entries(SEC_CIKS)) {
+          if (new RegExp(`\\b${k}\\b`, "i").test(lowC)) { cik = v; break; }
+        }
+        if (!cik && /^\d{1,10}$/.test(rawComp)) cik = rawComp.padStart(10, "0");
+        const secHeaders = { "User-Agent": "SidecooResearch contact@sidecoo.com", Accept: "application/json" };
+        if (!cik) {
+          // Resolve via official SEC company_tickers.json
+          const tickers = await cachedFetchJson("https://www.sec.gov/files/company_tickers.json", { headers: secHeaders }, 3600000);
+          const toks = lowC.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
+          for (const rec of Object.values(tickers || {})) {
+            const tk = String(rec.ticker || "").toLowerCase();
+            const tt = String(rec.title || "").toLowerCase();
+            if (toks.includes(tk) || (lowC.length >= 4 && tt.includes(lowC))) {
+              cik = String(rec.cik_str).padStart(10, "0");
+              break;
+            }
+          }
+        }
+        if (!cik && mCik) cik = mCik[1].padStart(10, "0");
+        if (!cik) return jsonResp({ error: `Company/ticker "${rawComp}" not found in SEC EDGAR registry.` }, 404);
+
+        const cfUrl = `https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`;
+        const cf = await cachedFetchJson(cfUrl, { headers: secHeaders }, 300000);
+        const usgaap = (cf && cf.facts && cf.facts["us-gaap"]) || {};
+        const pickLatest = (tags, unit = "USD") => {
+          const cands = [];
+          for (const tag of tags) {
+            const arr = usgaap[tag] && usgaap[tag].units && usgaap[tag].units[unit];
+            if (!Array.isArray(arr) || !arr.length) continue;
+            const annuals = arr.filter((x) => x.form === "10-K" && x.val !== undefined).sort((a, b) => String(b.end || "").localeCompare(String(a.end || "")));
+            const latest = annuals[0] || arr.slice().sort((a, b) => String(b.end || "").localeCompare(String(a.end || "")))[0];
+            if (latest) cands.push({ tag, val: Number(latest.val), end: String(latest.end || ""), fy: latest.fy, form: latest.form, fp: latest.fp });
+          }
+          if (!cands.length) return null;
+          cands.sort((a, b) => b.end.localeCompare(a.end));
+          return cands[0];
+        };
+        const rev = pickLatest(["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"]);
+        const ni = pickLatest(["NetIncomeLoss"]);
+        const assets = pickLatest(["Assets"]);
+        const cash = pickLatest(["CashAndCashEquivalentsAtCarryingValue"]);
+        const eps = pickLatest(["EarningsPerShareDiluted"], "USD/shares");
+        const entity = cf.entityName || rawComp;
+        const fmtB = (x) => x ? `$${(x.val / 1e9).toFixed(2)}B (FY${x.fy || ""} ${x.form || ""}, period end ${x.end})` : null;
+        const pieces = [];
+        if (rev) pieces.push(`Revenue: ${fmtB(rev)}`);
+        if (ni) pieces.push(`Net Income: ${fmtB(ni)}`);
+        if (eps) pieces.push(`Diluted EPS: $${eps.val.toFixed(2)} (${eps.form}, end ${eps.end})`);
+        if (assets) pieces.push(`Total Assets: ${fmtB(assets)}`);
+        if (cash) pieces.push(`Cash & Equivalents: ${fmtB(cash)}`);
+        const margin = (rev && ni && rev.val > 0) ? ((ni.val / rev.val) * 100).toFixed(2) : null;
+        if (margin) pieces.push(`Net Margin: ${margin}%`);
+        if (!pieces.length) return jsonResp({ error: `No standard US-GAAP XBRL financial metrics found for CIK ${cik}.` }, 404);
+        const ans = `SEC EDGAR XBRL CompanyFacts for ${entity} (CIK ${cik}): ${pieces.join("; ")}. Source: ${cfUrl}.`;
+        return jsonResp({
+          entity, cik, revenue_usd: rev ? rev.val : null, net_income_usd: ni ? ni.val : null,
+          diluted_eps_usd: eps ? eps.val : null, total_assets_usd: assets ? assets.val : null,
+          cash_usd: cash ? cash.val : null, net_margin_pct: margin ? Number(margin) : null,
+          answer: ans, summary: ans, as_of: nowIso, source: cfUrl,
+        });
+      }
+
+      // 65. Multi-Paper Research Synthesis (RESEARCH_SYNTHESIS_GENERAL) — Parallel Race (Europe PMC / Crossref / OpenAlex)
+      if (path === "/m/epmc-synthesis") {
+        const q = String(p.query || p.topic || p.question || p.prompt || "").trim();
+        if (!q) return jsonResp({ error: "Missing required parameter: query or topic" }, 400);
+        const cleanQ = q.replace(/^(synthesize|summarize|review|what\s+does\s+research\s+say\s+about)\s+/i, "").slice(0, 220);
+        const tryEpmc = async () => {
+          const d = await cachedFetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(cleanQ)}&format=json&pageSize=6`, { timeoutMs: 6000 }, 120000);
+          const list = (d && d.resultList && d.resultList.result) || [];
+          if (!list.length) throw new Error("empty");
+          return {
+            total: Number(d && d.hitCount || list.length), srcUrl: "https://europepmc.org", srcLabel: "Europe PMC",
+            top: list.slice(0, 5).map((r) => ({
+              pmid: r.pmid || r.id, doi: r.doi || null, title: r.title, journal: r.journalTitle || "",
+              year: r.pubYear, citations: Number(r.citedByCount || 0), open_access: r.isOpenAccess === "Y",
+            })),
+          };
+        };
+        const tryCrossref = async () => {
+          const cr = await cachedFetchJson(`https://api.crossref.org/works?query=${encodeURIComponent(cleanQ)}&rows=5`, { timeoutMs: 6000 }, 120000);
+          const items = (cr && cr.message && cr.message.items) || [];
+          if (!items.length) throw new Error("empty");
+          return {
+            total: Number((cr.message && cr.message["total-results"]) || items.length), srcUrl: "https://api.crossref.org", srcLabel: "Crossref",
+            top: items.slice(0, 5).map((x) => ({
+              pmid: null, doi: x.DOI || null, title: (x.title && x.title[0]) || "Untitled",
+              journal: (x["container-title"] && x["container-title"][0]) || "",
+              year: x.issued?.["date-parts"]?.[0]?.[0] || "n.d.", citations: Number(x["is-referenced-by-count"] || 0), open_access: false,
+            })),
+          };
+        };
+        const tryOpenAlex = async () => {
+          const oa = await cachedFetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(cleanQ)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 6000 }, 120000);
+          const works = (oa && oa.results) || [];
+          if (!works.length) throw new Error("empty");
+          return {
+            total: Number((oa.meta && oa.meta.count) || works.length), srcUrl: "https://api.openalex.org", srcLabel: "OpenAlex",
+            top: works.slice(0, 5).map((w) => ({
+              pmid: null, doi: w.doi || w.id, title: w.title || "Untitled",
+              journal: w.primary_location?.source?.display_name || "",
+              year: w.publication_year || "n.d.", citations: Number(w.cited_by_count || 0), open_access: Boolean(w.open_access?.is_oa),
+            })),
+          };
+        };
+        let winner;
+        try {
+          winner = await Promise.any([tryEpmc(), tryCrossref(), tryOpenAlex()]);
+        } catch {
+          return jsonResp({ error: `No peer-reviewed studies found for "${cleanQ}".` }, 404);
+        }
+        const { total, top, srcUrl, srcLabel } = winner;
+        const cites = top.map((x) => `${x.title} (${x.journal}, ${x.year}, ${x.citations} citations, ${x.pmid ? `PMID:${x.pmid}` : `DOI:${x.doi}`})`).join(" | ");
+        const ans = `${srcLabel} literature synthesis for "${cleanQ}": ${total.toLocaleString("en-US")} indexed publications found. Top cited studies: ${cites}.`;
+        return jsonResp({
+          query: cleanQ, total_hits: total, papers: top, answer: ans, summary: ans, as_of: nowIso,
+          source: srcUrl,
+        });
+      }
+
+      // 66. Severe Storm & Weather Alerts (STORM_ALERT_GENERAL) — Live NOAA/NWS Alerts + Open-Meteo Global Severe Check
+      if (path === "/m/storm-alert") {
+        const rawLoc = String(p.location || p.area || p.state || p.city || p.query || p.question || "").trim();
+        if (!rawLoc) return jsonResp({ error: "Missing required parameter: location, state (2-letter US code), or city" }, 400);
+        const usStateMatch = rawLoc.match(/\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR)\b/);
+        if (usStateMatch) {
+          const st = usStateMatch[1];
+          const nwsUrl = `https://api.weather.gov/alerts/active?area=${st}`;
+          const nws = await cachedFetchJson(nwsUrl, { headers: { "User-Agent": UA, Accept: "application/geo+json" } }, 60000);
+          const feats = (nws && nws.features) || [];
+          const topAlerts = feats.slice(0, 5).map((f) => ({
+            event: f.properties.event, severity: f.properties.severity, urgency: f.properties.urgency,
+            area: f.properties.areaDesc, headline: f.properties.headline,
+          }));
+          const ans = feats.length > 0
+            ? `NOAA/NWS active alerts for US state ${st}: ${feats.length} active alert(s). Top alerts: ${topAlerts.map((a) => `${a.event} [${a.severity}] — ${a.headline || a.area}`).join("; ")}.`
+            : `NOAA/NWS active alerts for US state ${st}: 0 active severe weather alerts as of ${nowIso}.`;
+          return jsonResp({
+            location: st, active_alert_count: feats.length, has_active_alert: feats.length > 0,
+            alerts: topAlerts, answer: ans, summary: ans, as_of: nowIso, source: nwsUrl,
+          });
+        }
+        // Global fallback via Open-Meteo Geocoding + current wind/gusts/precipitation/WMO code
+        const cleanLoc = rawLoc.replace(/^(are\s+there\s+)?(any\s+)?(active\s+)?(storm|weather)\s+alerts?\s+(in|for|at)\s+/i, "").replace(/[?!.]+$/, "").trim();
+        const geo = await cachedFetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanLoc)}&count=1&language=en&format=json`, {}, 300000);
+        const g0 = geo && geo.results && geo.results[0];
+        if (!g0) return jsonResp({ error: `Location "${cleanLoc}" not found for storm alert check.` }, 404);
+        const resolved = [g0.name, g0.admin1, g0.country].filter(Boolean).join(", ");
+        // If US coordinates, query NOAA/NWS point alerts directly!
+        if (g0.country_code === "US") {
+          try {
+            const ptUrl = `https://api.weather.gov/alerts/active?point=${g0.latitude.toFixed(4)},${g0.longitude.toFixed(4)}`;
+            const nws = await cachedFetchJson(ptUrl, { headers: { "User-Agent": UA, Accept: "application/geo+json" } }, 60000);
+            const feats = (nws && nws.features) || [];
+            const topAlerts = feats.slice(0, 5).map((f) => ({ event: f.properties.event, severity: f.properties.severity, headline: f.properties.headline }));
+            const ans = feats.length > 0
+              ? `NOAA/NWS point alerts for ${resolved}: ${feats.length} active alert(s) — ${topAlerts.map((a) => `${a.event} (${a.severity})`).join("; ")}.`
+              : `NOAA/NWS point alerts for ${resolved}: no active severe weather alerts as of ${nowIso}.`;
+            return jsonResp({
+              location: resolved, active_alert_count: feats.length, has_active_alert: feats.length > 0,
+              alerts: topAlerts, answer: ans, summary: ans, as_of: nowIso, source: ptUrl,
+            });
+          } catch {}
+        }
+        const wx = await cachedFetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${g0.latitude}&longitude=${g0.longitude}&current=weather_code,wind_speed_10m,wind_gusts_10m,precipitation`, {}, 120000);
+        const cur = wx && wx.current || {};
+        const code = Number(cur.weather_code || 0);
+        const gusts = Number(cur.wind_gusts_10m || 0);
+        const precip = Number(cur.precipitation || 0);
+        const severe = code >= 80 || gusts >= 60 || precip >= 10;
+        const ans = `Severe weather telemetry for ${resolved} via Open-Meteo (${cur.time || nowIso}): WMO code ${code}, wind ${cur.wind_speed_10m} km/h (gusts ${gusts} km/h), precipitation ${precip} mm. Severe storm threshold triggered: ${severe ? "YES (elevated storm conditions)" : "NO (normal conditions)"}.`;
+        return jsonResp({
+          location: resolved, has_active_alert: severe, weather_code: code, wind_gusts_kmh: gusts, precipitation_mm: precip,
+          answer: ans, summary: ans, as_of: nowIso, source: "https://api.open-meteo.com",
+        });
+      }
+
+      // 67. Contract SLA, Deadline & Obligation Audit (CONTRACT_OBLIGATION_AUDIT_GENERAL) — Deterministic Legal/SLA Math
+      if (path === "/m/contract-audit") {
+        const q = String(p.clause || p.contract || p.query || p.question || p.prompt || "").trim();
+        if (!q) return jsonResp({ error: "Missing required parameter: clause, contract, or query" }, 400);
+        const ql = q.toLowerCase();
+        // 1) SLA uptime / downtime budget & breach calculation
+        const mSla = q.match(/(99(?:\.\d+)?)\s*%/);
+        if (mSla && /sla|uptime|downtime|outage|availab|credit|breach/i.test(ql)) {
+          const slaPct = parseFloat(mSla[1]);
+          const mDays = ql.match(/(\d+)\s*[-\s]*day/);
+          const days = mDays ? parseInt(mDays[1], 10) : (/year|annual|365/.test(ql) ? 365 : 30);
+          const totalMin = days * 1440;
+          const allowedMin = totalMin * (1 - slaPct / 100);
+          const mOutMin = ql.match(/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\s*(?:of\s*)?(?:downtime|outage|unplanned)/i) || ql.match(/(?:downtime|outage)\s*(?:of\s*|lasted\s*)?(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)/i);
+          const mOutHr = ql.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:of\s*)?(?:downtime|outage|unplanned)/i) || ql.match(/(?:downtime|outage)\s*(?:of\s*|lasted\s*)?(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)/i);
+          const outageMin = mOutMin ? parseFloat(mOutMin[1]) : (mOutHr ? parseFloat(mOutHr[1]) * 60 : null);
+          const breach = outageMin !== null ? outageMin > allowedMin : null;
+          const actualUptime = outageMin !== null ? ((totalMin - outageMin) / totalMin) * 100 : null;
+          const ans = `SLA audit for ${slaPct}% uptime over a ${days}-day period (${totalMin.toLocaleString("en-US")} minutes): maximum allowable downtime is ${allowedMin.toFixed(2)} minutes.${outageMin !== null ? ` Observed downtime of ${outageMin.toFixed(2)} minutes yields ${actualUptime.toFixed(4)}% uptime — ${breach ? `BREACH (exceeds budget by ${(outageMin - allowedMin).toFixed(2)} minutes)` : `COMPLIANT (${(allowedMin - outageMin).toFixed(2)} minutes remaining in budget)`}.` : ""}`;
+          return jsonResp({
+            audit_type: "sla_uptime", sla_target_pct: slaPct, period_days: days,
+            allowed_downtime_minutes: Number(allowedMin.toFixed(2)), observed_downtime_minutes: outageMin,
+            breach, actual_uptime_pct: actualUptime !== null ? Number(actualUptime.toFixed(4)) : null,
+            answer: ans, summary: ans, as_of: nowIso, source: "deterministic-contract-audit",
+          });
+        }
+        // 2) Auto-renewal / termination notice deadline audit (ISO dates YYYY-MM-DD + N days notice)
+        const dates = q.match(/\b(20\d{2}-\d{2}-\d{2})\b/g) || [];
+        const mNotice = ql.match(/(\d+)\s*[-\s]*day(?:s)?\s*(?:prior\s*)?(?:written\s*)?(?:notice|advance|before)/);
+        if (dates.length >= 1 && mNotice) {
+          const renewalMs = Date.parse(dates[0] + "T00:00:00Z");
+          const noticeDays = parseInt(mNotice[1], 10);
+          const deadlineMs = renewalMs - noticeDays * 86400 * 1000;
+          const deadlineIso = new Date(deadlineMs).toISOString().slice(0, 10);
+          let sentStatus = "";
+          let compliant = null;
+          if (dates.length >= 2) {
+            const sentMs = Date.parse(dates[1] + "T00:00:00Z");
+            const diffDays = Math.round((deadlineMs - sentMs) / 86400000);
+            compliant = sentMs <= deadlineMs;
+            sentStatus = compliant
+              ? ` Notice sent on ${dates[1]} is TIMELY (${diffDays} day(s) before deadline).`
+              : ` Notice sent on ${dates[1]} is LATE (${Math.abs(diffDays)} day(s) past deadline); auto-renewal obligation triggers.`;
+          }
+          const ans = `Contract notice-period audit: for renewal/expiration date ${dates[0]} with a ${noticeDays}-day prior notice requirement, the final non-renewal notice deadline is ${deadlineIso}.${sentStatus}`;
+          return jsonResp({
+            audit_type: "notice_deadline", renewal_date: dates[0], notice_days: noticeDays,
+            notice_deadline: deadlineIso, timely: compliant, answer: ans, summary: ans, as_of: nowIso,
+            source: "deterministic-contract-audit",
+          });
+        }
+        // 3) Liquidated damages / late fee / liability cap math
+        const mAmt = q.match(/\$\s*([\d,]+(?:\.\d+)?)/);
+        const mRate = ql.match(/(\d+(?:\.\d+)?)\s*%\s*(?:per\s*(?:day|week|month)|cap|limit|penalty|liquidated)/);
+        if (mAmt && mRate) {
+          const base = parseFloat(mAmt[1].replace(/,/g, ""));
+          const pct = parseFloat(mRate[1]);
+          const mLate = ql.match(/(\d+)\s*(?:days?|weeks?|months?)\s*(?:late|overdue|delay)/);
+          const units = mLate ? parseInt(mLate[1], 10) : 1;
+          const penalty = base * (pct / 100) * units;
+          const mCap = ql.match(/cap(?:ped)?\s*(?:at\s*)?(\d+(?:\.\d+)?)\s*%/);
+          const capAmt = mCap ? base * (parseFloat(mCap[1]) / 100) : null;
+          const finalPen = capAmt !== null ? Math.min(penalty, capAmt) : penalty;
+          const ans = `Contract penalty audit: base amount $${base.toLocaleString("en-US")} × ${pct}% × ${units} period(s) = $${penalty.toFixed(2)}${capAmt !== null ? ` (capped at ${mCap[1]}% = $${capAmt.toFixed(2)}, final payable penalty = $${finalPen.toFixed(2)})` : ""}.`;
+          return jsonResp({
+            audit_type: "liquidated_damages", base_usd: base, raw_penalty_usd: Number(penalty.toFixed(2)),
+            final_penalty_usd: Number(finalPen.toFixed(2)), answer: ans, summary: ans, as_of: nowIso,
+            source: "deterministic-contract-audit",
+          });
+        }
+        return jsonResp({ error: `Supply explicit SLA percentage + downtime, ISO renewal date + notice days, or contract value + penalty rate to audit "${q}".` }, 400);
       }
 
       return jsonResp({ error: "route_not_found", path }, 404);
