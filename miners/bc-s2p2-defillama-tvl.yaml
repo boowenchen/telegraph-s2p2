@@ -42,7 +42,8 @@
       "TVL_LOOKUP_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "tvl_usd"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -56,6 +57,17 @@
     "required": [
       "protocol"
     ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "protocol_or_chain": { "type": "string" },
+      "tvl_usd": { "type": "number" },
+      "chain_tvl_usd": { "type": "number" },
+      "answer": { "type": "string" },
+      "as_of": { "type": "string" }
+    }
   },
   "errors": {
     "message_path": "error"
@@ -83,6 +95,9 @@
         },
         "as_of": {
           "path": "as_of"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     }

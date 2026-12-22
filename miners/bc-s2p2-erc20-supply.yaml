@@ -42,7 +42,8 @@
       "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "total_supply"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -56,6 +57,17 @@
     "required": [
       "token"
     ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "token": { "type": "string" },
+      "total_supply": { "type": "number" },
+      "circulating_supply": { "type": "number" },
+      "answer": { "type": "string" },
+      "as_of": { "type": "string" }
+    }
   },
   "errors": {
     "message_path": "error"
@@ -74,6 +86,9 @@
       "output": {
         "total_supply": {
           "path": "total_supply"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     }

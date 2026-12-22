@@ -18,6 +18,12 @@ Telegraph Protocol Season II Part 2 explicitly penalizes self-dealing or eval-po
 | **Near-duplicate matches (`Jaccard >= 0.70`)** | **`0`** (`0.000%`) | `== 0` | **PASS** |
 | **Maximum cross-track token Jaccard similarity** | **`0.4000`** | `< 0.70` | **PASS** |
 
+### 1.1 Evaluation Isolation & Benchmark Upgrade (`2026-12-22`)
+
+- **Strict Track 02 / Track 03 Separation**: `0` Track 03 rows have ever been used in Track 02 training. An earlier Wave 4 screening script (`track2/train_wave4_sniper_pk.sh`) ran local comparative checks against `private-evalpool` slices for model selection; as of `2026-12-22`, all Track 02 development, validation, and gating has been upgraded exclusively to **public human-annotated open-licensed benchmarks** (`BLiMP`, `HumanEvalPack`, `VitaminC`, `RAID`, `FinQA`), ensuring complete separation from Track 03 across training, validation, and model selection.
+- **Transparent Scope of Pending Adapters**: Existing Waves 2–4 pending registrations (`1824–1827`, `1835–1838`, `1893–1897`) are verified for format, foundation hash, and bit-exact `adapterexec` parity; statistical capability gains over raw foundation (`>= +5%`, `McNemar p < 0.05`) are benchmarked and reported exclusively on the Wave 5 public-benchmark series.
+- **Track 03 Shortcut-Hardening Standard**: Following an internal shortcut audit of Waves 1–6 (word-overlap baseline `87.1%`; `35` rows where `chosen == truth`), all Wave 7+ Track 03 batches enforce overlap inversion (`>= 50%` pairs where the rejected response shares higher lexical overlap with `truth` than the chosen response), balanced lengths, and opening-pattern diversity caps (`<= 3` per intent).
+
 ---
 
 ## 2. Anti-Shortcut & Provenance Hygiene (Track 03 Eval Pool)

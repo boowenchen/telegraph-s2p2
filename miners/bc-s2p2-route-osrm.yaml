@@ -50,7 +50,8 @@
       "ROUTE_ETA_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "duration"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -68,6 +69,17 @@
       "origin",
       "destination"
     ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "origin": { "type": "string" },
+      "destination": { "type": "string" },
+      "duration": { "type": "number" },
+      "distance_km": { "type": "number" },
+      "answer": { "type": "string" }
+    }
   },
   "errors": {
     "message_path": "error"
@@ -89,6 +101,9 @@
       "output": {
         "duration": {
           "path": "duration"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     }
