@@ -1,0 +1,59 @@
+{
+  "intent": "URL_SCAN",
+  "rank": 8,
+  "alpha": 16.0,
+  "targets": [
+    "attn.query",
+    "attn.value"
+  ],
+  "best_seed": 42,
+  "wise_ft_lambda": 1.0,
+  "seed_logs": [
+    {
+      "seed": 42,
+      "dev_acc": 0.9083,
+      "wise_ft_lambda": 1.0,
+      "seconds": 1569.0
+    },
+    {
+      "seed": 1024,
+      "dev_acc": 0.5292,
+      "wise_ft_lambda": 1.0,
+      "seconds": 1734.0
+    }
+  ],
+  "foundation": {
+    "dev_acc": 0.4208,
+    "test_a_wins": 188,
+    "test_a_n": 400,
+    "test_a_acc": 0.47,
+    "test_b_wins": 95,
+    "test_b_n": 200,
+    "test_b_acc": 0.475,
+    "guard_acc": 0.5033
+  },
+  "adapter": {
+    "test_a_wins": 376,
+    "test_a_n": 400,
+    "test_a_acc": 0.94,
+    "test_a_delta": 0.47,
+    "mcnemar_p": 2.0239443250000055e-45,
+    "mcnemar_base_only": 12,
+    "mcnemar_cand_only": 200,
+    "test_b_wins": 166,
+    "test_b_n": 200,
+    "test_b_acc": 0.83,
+    "test_b_delta": 0.355,
+    "guard_acc": 0.5733,
+    "guard_drop": -0.07
+  },
+  "gate_checks": {
+    "test_a_gain_ge_5pct": true,
+    "test_a_mcnemar_lt_0_05": true,
+    "test_a_acc_ge_80pct": true,
+    "test_b_gain_gt_0": true,
+    "guard_drop_le_2pct": true
+  },
+  "gate_passed": true,
+  "artifact": "/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/wave5/URL_SCAN.safetensors"
+}
