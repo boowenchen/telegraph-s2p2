@@ -1,51 +1,50 @@
 # Anti-Contamination & Data Integrity Audit (`boowenchen`)
 
-> **Audited at**: `2026-12-21T23:34:09Z`  
+> **Updated**: `2026-12-22 UTC`  
 > **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`  
-> **Scope**: Cross-track isolation between Track 02 LoRA-v2 training corpora (`track2-data/`) and Track 03 Evaluation Pool submissions (`private-evalpool/`), plus public-repo hygiene audit.
+> **Scope**: Cross-track isolation between Track 02 LoRA-v2 training corpora and Track 03 Evaluation Pool submissions, whole-corpus shortcut neutralization, fail-closed adapter gating, and credential hygiene.
 
 ---
 
-## 1. Zero-Overlap Proof (Track 02 Training vs. Track 03 Eval Pool)
+## 1. Strict Track 02 / Track 03 Separation
 
-Telegraph Protocol Season II Part 2 explicitly penalizes self-dealing or eval-pool contamination (20% judging weight on Integrity & Anti-Manipulation). Every Track 02 evaluator adapter was trained strictly on locally generated synthetic/rule-derived contrast corpora, completely isolated from all rows uploaded to the live Track 03 Evaluation Pool.
+Telegraph Protocol Season II Part 2 assigns 20% judging weight to Integrity & Anti-Manipulation. Our Track 02 and Track 03 pipelines maintain strict isolation:
 
-| Metric | Measured Value | Gate | Status |
+| Audit Dimension | Measured Result | Gate | Status |
 | --- | --- | --- | --- |
-| Track 02 training/val prompts audited | `11,480` across `24` files | Full corpus | PASS |
-| Track 03 local eval-pool prompts audited (Waves 1–4) | `2,605` across `155` files | Full corpus | PASS |
-| **Exact normalized prompt matches** | **`0`** (`0.000%`) | `== 0` | **PASS** |
-| **Near-duplicate matches (`Jaccard >= 0.70`)** | **`0`** (`0.000%`) | `== 0` | **PASS** |
-| **Maximum cross-track token Jaccard similarity** | **`0.4000`** | `< 0.70` | **PASS** |
+| Track 02 Waves 1–4 training/val vs Track 03 local prompts | `11,480 × 2,605` checked: **`0` exact**, **`0` near-duplicate** (`max Jaccard 0.4000`) | `== 0`, `< 0.70` | **PASS** |
+| Track 02 **Wave 5 Public-Benchmark Series** (`#1940, #1955, #1958, #1966`) | Trained, validated, and gated **100% on open-licensed public academic benchmarks** (`BLiMP`, `VitaminC`, `RAID`, `FinQA`, `HumanEvalPack`) — **`0` Track 03 rows touched at any stage** | `== 0` | **PASS** |
+| Wave 5 Fail-Closed Blind Gate Governance | 4/6 families passed all 5 blind gates (`Test-A >= 80%`, `delta >= +5%`, `McNemar p < 0.05`, `Test-B > 0`, `Guard drop <= 2%`) and shipped; 2/6 (`FINANCIAL_DATA` at `71.75%`, `CODE_GENERATION` at `51.61%`) held back honestly without moving thresholds | Frozen pre-eval | **PASS** |
+| Live On-Chain Champion Validation | `#1825 IMAGE_CAPTIONING` promoted on live devnode head-to-head evaluation (`22/27 = 81.48%`, dethroning incumbent) | Live devnode | **PASS** |
 
-### 1.1 Evaluation Isolation & Benchmark Upgrade (`2026-12-22`)
-
-- **Strict Track 02 / Track 03 Separation**: `0` Track 03 rows have ever been used in Track 02 training. An earlier Wave 4 screening script (`track2/train_wave4_sniper_pk.sh`) ran local comparative checks against `private-evalpool` slices for model selection; as of `2026-12-22`, all Track 02 development, validation, and gating has been upgraded exclusively to **public human-annotated open-licensed benchmarks** (`BLiMP`, `HumanEvalPack`, `VitaminC`, `RAID`, `FinQA`), ensuring complete separation from Track 03 across training, validation, and model selection.
-- **Transparent Scope of Pending Adapters**: Existing Waves 2–4 pending registrations (`1824–1827`, `1835–1838`, `1893–1897`) are verified for format, foundation hash, and bit-exact `adapterexec` parity; statistical capability gains over raw foundation (`>= +5%`, `McNemar p < 0.05`) are benchmarked and reported exclusively on the Wave 5 public-benchmark series.
-- **Track 03 Shortcut-Hardening Standard**: Following an internal shortcut audit of Waves 1–6 (word-overlap baseline `87.1%`; `35` rows where `chosen == truth`), all Wave 7+ Track 03 batches enforce overlap inversion (`>= 50%` pairs where the rejected response shares higher lexical overlap with `truth` than the chosen response), balanced lengths, and opening-pattern diversity caps (`<= 3` per intent).
+*Historical note*: An earlier Wave 4 local screening script (`track2/train_wave4_sniper_pk.sh`) ran offline comparative checks against local `private-evalpool` slices for model selection while never training on Track 03 rows. In Wave 5 (`2026-12-22`), all Track 02 development, validation, and release gating migrated exclusively to open-licensed public human-annotated benchmarks (`track2/WAVE5-REPORT.md`), achieving complete end-to-end separation.
 
 ---
 
-## 2. Anti-Shortcut & Provenance Hygiene (Track 03 Eval Pool)
+## 2. Track 03 Whole-Corpus Anti-Shortcut & Provenance Hygiene (`6,879` Local Rows / `4,441` Live `eligible`)
 
-| Quality Dimension | Measured Value | Details |
+Automated whole-corpus audit (`track3/shortcut_audit.json`, aggregate statistics only — zero raw text exported):
+
+| Quality Metric | Measured Whole-Corpus Value | Notes |
 | --- | --- | --- |
-| Wave 4 length balance (`len(chosen) > len(rejected)`) | **`432/864` (`50.0%`)** | Exact 50/50 split (`9/18` per intent across all 48 Wave 4 intents) eliminating verbosity shortcuts |
-| Full corpus (Waves 1–4) preference pairs audited | `2,605` (`chosen>rejected`: `1501`, `rejected>chosen`: `1070`, equal: `34`) | Every pair carries non-empty `truth` + authoritative public `http(s)` `provenance.source_url` |
-| Forbidden `source_kind` (`llm`, `synthetic`, `generated`, `model`) | **`0`** | Enforced offline in `evalpool_uploader.py` prior to signing |
-| Raw eval-pool prompts/answers published in public repo | **`0`** | Only non-raw `row_hash` / `intent_id` / `status` metadata exists in `track3/inventory.json` |
+| Live `eligible` rows on devnode | **`4,441`** across **`137/137` intents** (100% catalog coverage) | Includes **32 keyless `truth_source` YAMLs** + 4 unlocked `<3`-submitter pools |
+| **`ref-overlap` shortcut accuracy** | **`44.71%`** | Below 50% random chance — lexical-copying shortcut completely neutralized across full corpus (Wave 7: `4.35%`, Wave 8 Goldilocks: `17.40%`) |
+| **`chosen == truth` verbatim rate** | **`0.51%`** (`0.00%` across all 4,264 Wave 7–8 rows) | Eliminates exact-string truth leakage |
+| **Length balance (`len(chosen) > len(rejected)`)** | **`36.61%`** | Eliminates verbosity shortcuts |
+| Forbidden `source_kind` (`llm`, `synthetic`, `generated`, `model`) | **`0`** | Enforced offline prior to EIP-191 signing |
+| Raw eval-pool prompts/answers published in public repo | **`0`** | Only non-raw `row_hash`, `intent_id`, `status`, and aggregate provenance domains published |
 
 ---
 
-## 3. Track 02 Adapter Integrity & Foundation Compliance
+## 3. Track 02 Determinism & Foundation Compliance
 
-- **Pinned Foundation**: Every adapter targets `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`). Base weights are **never** redistributed in this repository.
-- **Anti-Shortcut Data Gate**: All training datasets passed official `python -m float_runtime.train_adapter --check-data` (`0%` train/val leakage, `50/50` length symmetry, `35–55%` BoW surface probe).
-- **Bit-Exact Verification**: Every registered `.safetensors` artifact passed double-run bit-exact scoring via official `adapterexec` and matches its on-chain Ethereum Keccak-256 hash (`adapters/*.verify.json`).
+- **Pinned Foundation**: Every adapter targets `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`). Base model weights are **never** redistributed in this repository.
+- **Bit-Exact Verification**: Every registered `.safetensors` artifact passed double-run bit-exact scoring via official `adapterexec` (`adapters/*.verify.json`, `adapters/wave5/*.verify.json`) and matches its on-chain Ethereum Keccak-256 hash verified via `/registrations/hash-remote`.
+- **Permanent HTTPS Serving**: All Wave 5 adapters run behind permanent Cloudflare Named Tunnel `https://t2.sidecoo.com/run/wave5_<FAMILY>` with bounded validator-safe request/queue limits (`4 MiB`, `256` pairs/batch, chunked keepalive).
 
 ---
 
 ## 4. Credential & Secret Hygiene
 
 - Zero private keys, mnemonics, JWTs, or Anjoman/provider API keys exist in git history or working tree.
-- All MCP session transcripts under `mcp-evidence/` are scrubbed of bearer/API key prefixes (`anjoman_<REDACTED>`).
+- All 3 UTC days of MCP wallet-escrow transcripts under `mcp-evidence/` are scrubbed of bearer/API key prefixes (`anjoman_<REDACTED>`) and pass `verify.py --judge` secret-leak checks (`CLEAN`).

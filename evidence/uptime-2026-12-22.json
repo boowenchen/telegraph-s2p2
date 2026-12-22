@@ -1,17 +1,17 @@
 {
-  "captured_at_utc": "2026-12-22T00:09:37Z",
+  "captured_at_utc": "2026-12-22T16:38:31Z",
   "wallet": "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B",
   "worker_base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "routes_tested": 60,
+  "routes_tested": 68,
   "samples_per_route": 2,
-  "routes_100pct_http_200": 59,
-  "latency_ms_p50": 602.6,
-  "latency_ms_p95": 5336.1,
-  "devnode_registered_miners": 59,
+  "routes_100pct_http_200": 67,
+  "latency_ms_p50": 678.8,
+  "latency_ms_p95": 5295.2,
+  "devnode_registered_miners": 67,
   "devnode_status_counts": {
-    "active": 34,
-    "pending": 22,
-    "rejected": 3
+    "active": 25,
+    "pending": 38,
+    "rejected": 4
   },
   "devnode_unreachable_count": 0,
   "devnode_disqualified_count": 0,
@@ -43,12 +43,12 @@
     },
     "6602": {
       "slug": "bc-s2p2-weather-openmeteo",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6603": {
       "slug": "bc-s2p2-weather-era5",
-      "status": "pending",
+      "status": "active",
       "disqualified": false
     },
     "6604": {
@@ -58,17 +58,17 @@
     },
     "6605": {
       "slug": "bc-s2p2-defillama-yields",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6606": {
       "slug": "bc-s2p2-token-holders",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6607": {
       "slug": "bc-s2p2-honeypot-fraud",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6608": {
@@ -88,17 +88,17 @@
     },
     "6611": {
       "slug": "bc-s2p2-btc-blockstream",
-      "status": "pending",
+      "status": "rejected",
       "disqualified": false
     },
     "6612": {
       "slug": "bc-s2p2-evm-balance",
-      "status": "rejected",
+      "status": "pending",
       "disqualified": false
     },
     "6613": {
       "slug": "bc-s2p2-erc20-supply",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6614": {
@@ -123,22 +123,22 @@
     },
     "6618": {
       "slug": "bc-s2p2-biomed-pubmed",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6619": {
       "slug": "bc-s2p2-trials-ctgov",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6620": {
       "slug": "bc-s2p2-fda-openfda",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6621": {
       "slug": "bc-s2p2-chem-pubchem",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6622": {
@@ -158,12 +158,12 @@
     },
     "6625": {
       "slug": "bc-s2p2-rates-ustreasury",
-      "status": "rejected",
+      "status": "pending",
       "disqualified": false
     },
     "6626": {
       "slug": "bc-s2p2-sensor-usgs",
-      "status": "rejected",
+      "status": "pending",
       "disqualified": false
     },
     "6627": {
@@ -183,12 +183,12 @@
     },
     "6630": {
       "slug": "bc-s2p2-wiki-factcheck",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6631": {
       "slug": "bc-s2p2-invoice-reconcile",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6739": {
@@ -208,7 +208,7 @@
     },
     "6742": {
       "slug": "bc-s2p2-fedreg-rules",
-      "status": "pending",
+      "status": "rejected",
       "disqualified": false
     },
     "6743": {
@@ -228,7 +228,7 @@
     },
     "6746": {
       "slug": "bc-s2p2-threat-feodo",
-      "status": "pending",
+      "status": "active",
       "disqualified": false
     },
     "6747": {
@@ -243,12 +243,12 @@
     },
     "6749": {
       "slug": "bc-s2p2-news-gdelt",
-      "status": "pending",
+      "status": "rejected",
       "disqualified": false
     },
     "6750": {
       "slug": "bc-s2p2-reserves-defillama",
-      "status": "pending",
+      "status": "rejected",
       "disqualified": false
     },
     "6799": {
@@ -283,7 +283,7 @@
     },
     "6805": {
       "slug": "bc-s2p2-depsdev-sec",
-      "status": "active",
+      "status": "pending",
       "disqualified": false
     },
     "6806": {
@@ -293,7 +293,7 @@
     },
     "6807": {
       "slug": "bc-s2p2-rdap-domain",
-      "status": "pending",
+      "status": "active",
       "disqualified": false
     },
     "6808": {
@@ -310,6 +310,46 @@
       "slug": "bc-s2p2-cve-circl",
       "status": "pending",
       "disqualified": false
+    },
+    "6885": {
+      "slug": "bc-s2p2-telegraph-docs",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6886": {
+      "slug": "bc-s2p2-air-quality",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6887": {
+      "slug": "bc-s2p2-purchase-verify",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6888": {
+      "slug": "bc-s2p2-cloud-usage",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6889": {
+      "slug": "bc-s2p2-sec-xbrl",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6890": {
+      "slug": "bc-s2p2-epmc-synthesis",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6891": {
+      "slug": "bc-s2p2-storm-alert",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6892": {
+      "slug": "bc-s2p2-contract-audit",
+      "status": "pending",
+      "disqualified": false
     }
   },
   "routes": [
@@ -317,421 +357,477 @@
       "path": "/health",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 209.8,
-      "max_ms": 308.4
+      "min_ms": 242.6,
+      "max_ms": 434.0
     },
     {
       "path": "/m/fx-frankfurter",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 228.8,
-      "max_ms": 333.0
+      "min_ms": 266.5,
+      "max_ms": 485.5
     },
     {
       "path": "/m/fx-erapi",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1020.2,
-      "max_ms": 1072.7
+      "min_ms": 534.9,
+      "max_ms": 1115.5
     },
     {
       "path": "/m/crypto-coinbase",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 472.7,
-      "max_ms": 553.2
+      "min_ms": 531.3,
+      "max_ms": 1334.0
     },
     {
       "path": "/m/crypto-kraken",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 256.3,
-      "max_ms": 308.8
+      "min_ms": 249.3,
+      "max_ms": 482.7
     },
     {
       "path": "/m/crypto-binanceus",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 487.9,
-      "max_ms": 603.0
+      "min_ms": 246.5,
+      "max_ms": 900.5
     },
     {
       "path": "/m/weather-openmeteo",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 942.9,
-      "max_ms": 1047.9
+      "min_ms": 987.1,
+      "max_ms": 1126.5
     },
     {
       "path": "/m/weather-era5",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 934.5,
-      "max_ms": 1078.9
+      "min_ms": 942.8,
+      "max_ms": 1021.4
     },
     {
       "path": "/m/defillama-tvl",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 215.9,
-      "max_ms": 268.5
+      "min_ms": 261.2,
+      "max_ms": 347.9
     },
     {
       "path": "/m/defillama-yields",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 313.3,
-      "max_ms": 395.8
+      "min_ms": 530.5,
+      "max_ms": 661.7
     },
     {
       "path": "/m/goplus-holders",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 436.3,
-      "max_ms": 567.5
+      "min_ms": 456.4,
+      "max_ms": 495.5
     },
     {
       "path": "/m/honeypot-fraud",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 414.2,
-      "max_ms": 426.4
+      "min_ms": 449.4,
+      "max_ms": 473.1
     },
     {
       "path": "/m/evm-gas",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 488.8,
-      "max_ms": 628.2
+      "min_ms": 556.0,
+      "max_ms": 3938.1
     },
     {
       "path": "/m/btc-hashprice",
-      "ok_samples": 2,
+      "ok_samples": 1,
       "total_samples": 2,
-      "min_ms": 1968.1,
-      "max_ms": 2314.8
+      "min_ms": 2485.3,
+      "max_ms": 11106.2
     },
     {
       "path": "/m/evm-tx",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 599.8,
-      "max_ms": 722.2
+      "min_ms": 583.4,
+      "max_ms": 4126.1
     },
     {
       "path": "/m/btc-blockstream",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 311.7,
-      "max_ms": 321.8
+      "min_ms": 364.6,
+      "max_ms": 5547.6
     },
     {
       "path": "/m/evm-balance",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 372.9,
-      "max_ms": 418.3
+      "min_ms": 388.0,
+      "max_ms": 3956.3
     },
     {
       "path": "/m/erc20-supply",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 370.7,
-      "max_ms": 7086.2
+      "min_ms": 403.1,
+      "max_ms": 4480.2
     },
     {
       "path": "/m/cve-github",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1283.0,
-      "max_ms": 1532.6
+      "min_ms": 736.7,
+      "max_ms": 807.7
     },
     {
       "path": "/m/vuln-osv",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1952.2,
-      "max_ms": 2299.4
+      "min_ms": 1681.0,
+      "max_ms": 1759.1
     },
     {
       "path": "/m/scholar-openalex",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 480.7,
-      "max_ms": 5336.1
+      "min_ms": 570.6,
+      "max_ms": 813.8
     },
     {
       "path": "/m/scholar-crossref",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 4129.9,
-      "max_ms": 4872.7
+      "min_ms": 4991.7,
+      "max_ms": 7054.3
     },
     {
       "path": "/m/biomed-pubmed",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1270.2,
-      "max_ms": 2299.7
+      "min_ms": 1268.2,
+      "max_ms": 1821.2
     },
     {
       "path": "/m/trials-ctgov",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 512.0,
-      "max_ms": 600.8
+      "min_ms": 591.4,
+      "max_ms": 731.0
     },
     {
       "path": "/m/fda-openfda",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1060.8,
-      "max_ms": 1423.2
+      "min_ms": 1060.3,
+      "max_ms": 1729.7
     },
     {
       "path": "/m/chem-pubchem",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1057.9,
-      "max_ms": 1255.0
+      "min_ms": 1242.2,
+      "max_ms": 1404.8
     },
     {
       "path": "/m/corp-gleif",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1204.6,
-      "max_ms": 1249.9
+      "min_ms": 1249.7,
+      "max_ms": 1607.6
     },
     {
       "path": "/m/sec-edgar",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 234.7,
-      "max_ms": 273.7
+      "min_ms": 249.0,
+      "max_ms": 296.6
     },
     {
       "path": "/m/macro-worldbank",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 229.5,
-      "max_ms": 277.3
+      "min_ms": 262.1,
+      "max_ms": 2372.9
     },
     {
       "path": "/m/rates-ustreasury",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 582.6,
-      "max_ms": 612.8
+      "min_ms": 225.6,
+      "max_ms": 1515.8
     },
     {
       "path": "/m/sensor-usgs",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 974.6,
-      "max_ms": 1022.5
+      "min_ms": 829.5,
+      "max_ms": 1298.0
     },
     {
       "path": "/m/dns-google",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 236.0,
-      "max_ms": 259.8
+      "min_ms": 246.2,
+      "max_ms": 296.4
     },
     {
       "path": "/m/geo-ipwho",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 252.7,
-      "max_ms": 257.4
+      "min_ms": 275.7,
+      "max_ms": 366.7
     },
     {
       "path": "/m/route-osrm",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 849.2,
-      "max_ms": 904.2
+      "min_ms": 828.5,
+      "max_ms": 870.8
     },
     {
       "path": "/m/wiki-factcheck",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 587.0,
-      "max_ms": 602.2
+      "min_ms": 854.2,
+      "max_ms": 983.4
     },
     {
       "path": "/m/invoice-reconcile",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 237.3,
-      "max_ms": 239.9
+      "min_ms": 253.1,
+      "max_ms": 284.7
     },
     {
       "path": "/m/stock-yahoo",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 385.9,
-      "max_ms": 432.2
+      "min_ms": 409.6,
+      "max_ms": 514.8
     },
     {
       "path": "/m/ssl-crtsh",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 981.7,
-      "max_ms": 1156.0
+      "min_ms": 5295.2,
+      "max_ms": 5324.5
     },
     {
       "path": "/m/vies-vat",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 886.3,
-      "max_ms": 1025.5
+      "min_ms": 1076.3,
+      "max_ms": 1127.6
     },
     {
       "path": "/m/fedreg-rules",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 963.6,
-      "max_ms": 976.4
+      "min_ms": 981.0,
+      "max_ms": 1021.0
     },
     {
       "path": "/m/arxiv-preprints",
-      "ok_samples": 1,
+      "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 244.2,
-      "max_ms": 5933.9
+      "min_ms": 338.7,
+      "max_ms": 737.1
     },
     {
       "path": "/m/gecko-dex",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 336.0,
-      "max_ms": 1055.6
+      "min_ms": 451.6,
+      "max_ms": 458.8
     },
     {
       "path": "/m/urlhaus-phish",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 4409.1,
-      "max_ms": 4445.2
+      "min_ms": 4499.7,
+      "max_ms": 4504.1
     },
     {
       "path": "/m/threat-feodo",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 451.5,
-      "max_ms": 858.4
+      "min_ms": 695.8,
+      "max_ms": 1084.0
     },
     {
       "path": "/m/who-health",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 1484.4,
-      "max_ms": 1914.0
+      "min_ms": 1230.7,
+      "max_ms": 3478.0
     },
     {
       "path": "/m/news-hn",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 680.7,
-      "max_ms": 862.0
+      "min_ms": 656.9,
+      "max_ms": 657.7
     },
     {
       "path": "/m/news-gdelt",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 6068.1,
-      "max_ms": 6108.0
+      "min_ms": 6113.4,
+      "max_ms": 6203.4
     },
     {
       "path": "/m/reserves-defillama",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 227.4,
-      "max_ms": 266.5
+      "min_ms": 302.8,
+      "max_ms": 362.2
     },
     {
       "path": "/m/sanctions-un",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 5122.9,
-      "max_ms": 5408.5
+      "min_ms": 5064.0,
+      "max_ms": 5152.6
     },
     {
       "path": "/m/malware-cymru",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 925.9,
-      "max_ms": 978.1
+      "min_ms": 936.5,
+      "max_ms": 1120.1
     },
     {
       "path": "/m/beacon-val",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 236.3,
-      "max_ms": 736.5
+      "min_ms": 440.6,
+      "max_ms": 444.2
     },
     {
       "path": "/m/grid-energycharts",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 2007.4,
-      "max_ms": 2316.5
+      "min_ms": 1968.3,
+      "max_ms": 2333.6
     },
     {
       "path": "/m/goplus-addr",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 322.3,
-      "max_ms": 330.7
+      "min_ms": 472.0,
+      "max_ms": 475.2
     },
     {
       "path": "/m/email-dmarc",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 264.7,
-      "max_ms": 265.3
+      "min_ms": 280.0,
+      "max_ms": 362.4
     },
     {
       "path": "/m/depsdev-sec",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 580.2,
-      "max_ms": 907.0
+      "min_ms": 613.0,
+      "max_ms": 878.5
     },
     {
       "path": "/m/code-review",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 200.0,
-      "max_ms": 254.6
+      "min_ms": 205.5,
+      "max_ms": 268.6
     },
     {
       "path": "/m/rdap-domain",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 385.4,
-      "max_ms": 411.6
+      "min_ms": 474.3,
+      "max_ms": 542.0
     },
     {
       "path": "/m/crypto-okx",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 332.2,
-      "max_ms": 1297.1
+      "min_ms": 456.6,
+      "max_ms": 1329.7
     },
     {
       "path": "/m/crypto-bybit",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 432.7,
-      "max_ms": 435.3
+      "min_ms": 388.1,
+      "max_ms": 496.6
     },
     {
       "path": "/m/cve-circl",
       "ok_samples": 2,
       "total_samples": 2,
-      "min_ms": 803.9,
-      "max_ms": 1497.7
+      "min_ms": 763.3,
+      "max_ms": 1194.0
+    },
+    {
+      "path": "/m/telegraph-docs",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 251.6,
+      "max_ms": 264.3
+    },
+    {
+      "path": "/m/air-quality",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1610.5,
+      "max_ms": 1640.1
+    },
+    {
+      "path": "/m/purchase-verify",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 241.8,
+      "max_ms": 246.3
+    },
+    {
+      "path": "/m/cloud-usage",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 211.4,
+      "max_ms": 293.7
+    },
+    {
+      "path": "/m/sec-xbrl",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 496.8,
+      "max_ms": 949.8
+    },
+    {
+      "path": "/m/epmc-synthesis",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1299.9,
+      "max_ms": 1336.7
+    },
+    {
+      "path": "/m/storm-alert",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 476.3,
+      "max_ms": 586.8
+    },
+    {
+      "path": "/m/contract-audit",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 261.2,
+      "max_ms": 283.5
     }
   ]
 }
