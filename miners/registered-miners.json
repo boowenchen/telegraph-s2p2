@@ -179,14 +179,14 @@
   "bc-s2p2-btc-blockstream": {
     "slug": "bc-s2p2-btc-blockstream",
     "registrationId": 6611,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-btc-blockstream.yaml",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/e5d8b9f0a2d100569412236bf5388f015f8167bb/miners/bc-s2p2-btc-blockstream.yaml",
     "yamlHash": "0x33d7eb0e85b9870c631035d806b5ffbdc878bab1f060b4936a317ac7df202768",
     "intents": [
       "WALLET_BALANCE_CHECK_GENERAL"
     ],
     "txHash": "0xe16b59cd466751ddaac162f26eb75e260c040a56fa12189fd2cd9afe81564cd1",
     "status": "0x1",
-    "lastUpdateTx": "0xd2b21502e263777bdd4b807d5faaac7e34dc1776197cf44f0b1957507bfd31e6"
+    "lastUpdateTx": "0xea433f8e05708f247a89a393aacc18c70f66bfda44e1c1845d9ab1c898eb3832"
   },
   "bc-s2p2-evm-balance": {
     "slug": "bc-s2p2-evm-balance",
@@ -283,14 +283,14 @@
   "bc-s2p2-trials-ctgov": {
     "slug": "bc-s2p2-trials-ctgov",
     "registrationId": 6619,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-trials-ctgov.yaml",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/e5d8b9f0a2d100569412236bf5388f015f8167bb/miners/bc-s2p2-trials-ctgov.yaml",
     "yamlHash": "0xdbd3f5154837b85b1488b8d75074a05b4ac4f0948fe70ad54da20b9c52244a4c",
     "intents": [
       "RESEARCH_QUERY_GENERAL"
     ],
     "txHash": "0xdbafa595b45ebf869c17e569792bb2332a5d3f1c2e2d6ba90a49752fa0f4ada9",
     "status": "0x1",
-    "lastUpdateTx": "0xecfe5b5de4ec346f333cda997ab9ddd64911ff87179c94b3d1bc5339eda8d207"
+    "lastUpdateTx": "0x4bf1a73a9c6a269e3a4585ae96c7c6c0a465d49a74f7cfc7723479cf18d2a8c8"
   },
   "bc-s2p2-fda-openfda": {
     "slug": "bc-s2p2-fda-openfda",
@@ -487,13 +487,14 @@
   "bc-s2p2-fedreg-rules": {
     "slug": "bc-s2p2-fedreg-rules",
     "registrationId": 6742,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-fedreg-rules.yaml",
-    "yamlHash": "0xda2c812368bf2e63c86ef68680dd630c56f07a4a996efcc6840d019e5cb6da9c",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/e5d8b9f0a2d100569412236bf5388f015f8167bb/miners/bc-s2p2-fedreg-rules.yaml",
+    "yamlHash": "0x20a998bcaaedb402a9a0c423affc221720d6d8f0f2fe028a9a08f06e5eaa6be0",
     "intents": [
       "REGULATORY_FILING_MONITOR_GENERAL"
     ],
     "txHash": "0x30422cdc6edd57f32eae4463fc6ad6f76fac78220b6cd7d8cff9710464964d86",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xacfdd768c2b60e90c77e1198aac00874e72548bd0396fee6e0c510a9722e2778"
   },
   "bc-s2p2-arxiv-preprints": {
     "slug": "bc-s2p2-arxiv-preprints",
@@ -567,19 +568,20 @@
   "bc-s2p2-news-gdelt": {
     "slug": "bc-s2p2-news-gdelt",
     "registrationId": 6749,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-news-gdelt.yaml",
-    "yamlHash": "0x79b2d7c12a87028c5db343b66c14f65c750b7400ffa2adbc6e90043a31874584",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/e5d8b9f0a2d100569412236bf5388f015f8167bb/miners/bc-s2p2-news-gdelt.yaml",
+    "yamlHash": "0xe8468b1bba9b4c3a936cd91fa8a91e3327eb3f8ba56646bb804b01b8206501a5",
     "intents": [
       "NEWS_SEARCH_GENERAL"
     ],
     "txHash": "0xc9ae433c248244813cc9277e98a91858c6cdc695481b948849f25805788c6e2d",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xca5e439ea4d3ddd4e1a727b81380b9f3e3b17804157de8fa847713d5cfe6c45b"
   },
   "bc-s2p2-reserves-defillama": {
     "slug": "bc-s2p2-reserves-defillama",
     "registrationId": 6750,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6487fb379fa04d568de13f108591b2d5fa490bb1/miners/bc-s2p2-reserves-defillama.yaml",
-    "yamlHash": "0x376d52cdf34f4943a3b52fc511e93ba580dc9e9089bd9665eb6d3beb7eb4bfba",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/e5d8b9f0a2d100569412236bf5388f015f8167bb/miners/bc-s2p2-reserves-defillama.yaml",
+    "yamlHash": "0xa45cb5ce79de753f85bdc32c953be8c8b82de17d48e769a8e7f3c8c21e749c63",
     "intents": [
       "ASSET_RESERVE_ATTESTATION_GENERAL"
     ],
@@ -587,7 +589,8 @@
     "status": "0x1",
     "previousIds": [
       6750
-    ]
+    ],
+    "lastUpdateTx": "0xdb219b9a9c4d56e81e17ed469888fd300c1a0a1e937ef9f7ecc5fd9813232acb"
   },
   "bc-s2p2-sanctions-un": {
     "slug": "bc-s2p2-sanctions-un",
