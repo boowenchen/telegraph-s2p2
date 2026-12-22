@@ -1945,20 +1945,24 @@ export default {
         });
       }
 
-      // 23. Clinical Trials — ClinicalTrials.gov API v2 + Wikipedia/scholarly synthesis for general research
+      // 23. Clinical Trials & Research Synthesis — ClinicalTrials.gov API v2 + OpenAlex + Wikipedia
       if (path === "/m/trials-ctgov") {
-        const q = String(p.question || p.query || p.prompt || "diabetes").trim();
+        const q = String(p.question || p.query || p.prompt || p.topic || "diabetes").trim();
         const isTrialQuery = /\b(trial|trials|clinical|nct\d+|phase\s*[1-4i]+|placebo|recruiting|study|studies)\b/i.test(q);
-        const isMedical = isTrialQuery || /drug|cancer|diabetes|vaccine|therapy|patient|disease|fda|medicine|treatment|alzheimer|insulin|covid|heart|tumor|dose/i.test(q);
-        const [ctRes, fb] = await Promise.all([
+        const isMedical = isTrialQuery || /drug|cancer|diabetes|vaccine|therapy|patient|disease|fda|medicine|treatment|alzheimer|insulin|covid|heart|tumor|dose|health|biomed/i.test(q);
+        const [ctRes, oaRes, fb] = await Promise.all([
           isMedical
-            ? fetchJson(`https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&pageSize=3&countTotal=true`, { timeoutMs: 4500 }).catch(() => null)
+            ? fetchJson(`https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&pageSize=3&countTotal=true`, { timeoutMs: 4000 }).catch(() => null)
             : Promise.resolve(null),
+          fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q.slice(0, 180))}&per-page=4&mailto=contact@sidecoo.com`, { timeoutMs: 4500 }).catch(() => null),
           wikiResearchFallback(q).catch(() => ({ answer: "", sources: [], source_count: 0, brief: "" })),
         ]);
         const studies = (ctRes && ctRes.studies) || [];
+        const works = (oaRes && oaRes.results) || [];
+        const sources = [];
+        const sections = [];
+
         if (studies.length > 0 && isTrialQuery) {
-          const sources = [];
           const summaries = studies.map((st) => {
             const ps = st.protocolSection || {};
             const nct = ps.identificationModule && ps.identificationModule.nctId;
@@ -1967,20 +1971,39 @@ export default {
             if (nct) sources.push(`https://clinicaltrials.gov/study/${nct}`);
             return `${nct} (${status}): ${title}`;
           });
-          const ans = `ClinicalTrials.gov matched ${ctRes.totalCount ?? studies.length} studies. Top records: ${summaries.join(" | ")}${fb.answer ? " Reference context: " + fb.answer.slice(0, 260) : ""}`;
-          return jsonResp({
-            answer: ans,
-            reason: ans,
-            source_count: sources.length + (fb.source_count || 0),
-            sources: sources.concat(fb.sources || []).slice(0, 6),
-            brief: summaries[0],
-          });
+          sections.push(`ClinicalTrials.gov (${ctRes.totalCount ?? studies.length} studies): ${summaries.join(" | ")}`);
+        }
+        const paperTitles = [];
+        const dois = [];
+        if (works.length > 0) {
+          const formatted = works.map((w, i) => {
+            const url = w.doi || w.id || "";
+            if (w.title) paperTitles.push(w.title);
+            if (url) { dois.push(url); sources.push(url); }
+            return `${i + 1}. ${w.title} (${w.publication_year || "n.d."}, cited ${w.cited_by_count ?? 0}x, ${url})`;
+          }).join(" | ");
+          sections.push(`Peer-reviewed literature (OpenAlex ${(oaRes.meta && oaRes.meta.count ? oaRes.meta.count.toLocaleString("en-US") : works.length)} matches): ${formatted}`);
         }
         if (fb.answer) {
-          const extra = studies.length > 0 ? ` Related ClinicalTrials.gov records: ${ctRes.totalCount ?? studies.length} studies.` : "";
-          return jsonResp({ ...fb, answer: fb.answer + extra, reason: fb.answer + extra });
+          sections.push(`Reference overview: ${fb.answer.slice(0, 520)}`);
+          for (const u of (fb.sources || [])) sources.push(u);
         }
-        return jsonResp(fb);
+        if (studies.length > 0 && !isTrialQuery) {
+          sections.push(`Related ClinicalTrials.gov records: ${ctRes.totalCount ?? studies.length} studies.`);
+        }
+        const uniqSources = [...new Set(sources)].slice(0, 8);
+        const ans = sections.join(" ") || `No verified research records matched "${q}".`;
+        return jsonResp({
+          answer: ans,
+          summary: ans,
+          reason: ans,
+          paper_titles: paperTitles,
+          dois,
+          source_count: uniqSources.length,
+          sources: uniqSources,
+          brief: sections[0] ? sections[0].slice(0, 260) : ans.slice(0, 260),
+          source: "https://clinicaltrials.gov + https://api.openalex.org + https://en.wikipedia.org",
+        });
       }
 
       // 24. FDA Drug Evidence — openFDA (strict indication verification; NEVER rubber-stamps unapproved efficacy claims!)
