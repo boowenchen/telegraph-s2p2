@@ -1,0 +1,19 @@
+{
+  "endpoint": "https://t2.sidecoo.com/run/wave5_GRAMMAR_SPELL_CHECK",
+  "bit_exact_two_run_match": true,
+  "latencies_ms": [
+    96475.0,
+    4074.2
+  ],
+  "sample_response": {
+    "results": [
+      {
+        "score": 3225694142
+      },
+      {
+        "score": 3225845866
+      }
+    ]
+  },
+  "verified_at": "2026-12-22T09:26:08Z"
+}
