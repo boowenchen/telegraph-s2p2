@@ -3804,11 +3804,39 @@ export default {
 
       // 51. Wholesale Grid Power LMP — Official CAISO OASIS DAM/RTM + Fraunhofer ISE Energy-Charts (EU)
       if (path === "/m/grid-energycharts") {
-        const nodeRaw = String(p.node_or_zone || p.zone || p.node || "TH_NP15_GEN-APND").trim();
-        const intervalRaw = String(p.interval_start || p.date || new Date(Date.now() - 86400000).toISOString()).trim();
-        const euZones = new Set(["DE-LU", "FR", "ES", "PT", "NL", "BE", "AT", "CH", "IT-NORTH", "IT-SOUTH", "SE1", "SE2", "SE3", "SE4", "NO1", "NO2", "NO3", "NO4", "NO5", "DK1", "DK2", "PL", "CZ", "FI", "GB"]);
-        const upperNode = nodeRaw.toUpperCase();
-        const isEu = euZones.has(upperNode) || /^[A-Z]{2}(?:-[A-Z0-9]+)?$/.test(upperNode) && !upperNode.includes("_") && !upperNode.includes("CAISO");
+        const qText = String(p.question || p.query || p.prompt || "").trim();
+        let nodeRaw = String(p.node_or_zone || p.zone || p.node || p.region || "").trim();
+        let intervalRaw = String(p.interval_start || p.date || "").trim();
+        const euNameMap = {
+          GERMANY: "DE-LU", "DE-LU": "DE-LU", DE: "DE-LU",
+          FRANCE: "FR", FR: "FR", SPAIN: "ES", ES: "ES", PORTUGAL: "PT", PT: "PT",
+          NETHERLANDS: "NL", NL: "NL", BELGIUM: "BE", BE: "BE", AUSTRIA: "AT", AT: "AT",
+          SWITZERLAND: "CH", CH: "CH", ITALY: "IT-NORTH", "IT-NORTH": "IT-NORTH", "IT-SOUTH": "IT-SOUTH",
+          SWEDEN: "SE3", SE1: "SE1", SE2: "SE2", SE3: "SE3", SE4: "SE4",
+          NORWAY: "NO1", NO1: "NO1", NO2: "NO2", NO3: "NO3", NO4: "NO4", NO5: "NO5",
+          DENMARK: "DK1", DK1: "DK1", DK2: "DK2", POLAND: "PL", PL: "PL",
+          CZECH: "CZ", CZ: "CZ", FINLAND: "FI", FI: "FI",
+        };
+        if (!nodeRaw && qText) {
+          const mCaiso = qText.match(/\b(TH_[A-Z0-9_-]+|NP15|SP15|ZP26|CAISO)\b/i);
+          if (mCaiso) {
+            nodeRaw = mCaiso[1].toUpperCase();
+          } else {
+            for (const [k, v] of Object.entries(euNameMap)) {
+              if (new RegExp(`\\b${k}\\b`, "i").test(qText)) { nodeRaw = v; break; }
+            }
+            if (!nodeRaw && /california|ercot|pjm|miso|nyiso|us\b/i.test(qText)) nodeRaw = "TH_NP15_GEN-APND";
+          }
+        }
+        if (!nodeRaw) nodeRaw = "TH_NP15_GEN-APND";
+        if (!intervalRaw && qText) {
+          const mDt = qText.match(/\b(20\d{2}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?)\b/);
+          if (mDt) intervalRaw = mDt[1];
+        }
+        if (!intervalRaw) intervalRaw = new Date(Date.now() - 86400000).toISOString();
+        const euZones = new Set(["DE-LU", "FR", "ES", "PT", "NL", "BE", "AT", "CH", "IT-NORTH", "IT-SOUTH", "SE1", "SE2", "SE3", "SE4", "NO1", "NO2", "NO3", "NO4", "NO5", "DK1", "DK2", "PL", "CZ", "FI"]);
+        const upperNode = euNameMap[nodeRaw.toUpperCase()] || nodeRaw.toUpperCase();
+        const isEu = euZones.has(upperNode);
 
         // Helper: decompress single-entry ZIP using Web Standard DecompressionStream("deflate-raw")
         const unzipSingleCsv = async (arrBuf) => {
@@ -3892,9 +3920,14 @@ export default {
 
         if (lmpUsd === null) {
           // Fraunhofer ISE Energy-Charts European Day-Ahead Bidding Zone Price (converted EUR/MWh -> USD/MWh via ECB Frankfurter)
-          const bzn = isEu ? nodeRaw : "DE-LU";
+          const bzn = isEu ? upperNode : "DE-LU";
           const ecUrl = `https://api.energy-charts.info/price?bzn=${encodeURIComponent(bzn)}`;
-          const ec = await cachedFetchJson(ecUrl, { timeoutMs: 6500 }, 60000);
+          let ec = null;
+          try {
+            ec = await cachedFetchJson(ecUrl, { timeoutMs: 6500 }, 60000);
+          } catch {
+            ec = await cachedFetchJson("https://api.energy-charts.info/price?bzn=DE-LU", { timeoutMs: 6500 }, 60000);
+          }
           const prices = ec.price || [];
           const times = ec.unix_seconds || [];
           if (!prices.length) throw new Error(`No power price data for zone "${nodeRaw}"`);
