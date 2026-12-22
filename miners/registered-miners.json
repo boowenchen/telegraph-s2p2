@@ -63,8 +63,8 @@
   "bc-s2p2-weather-openmeteo": {
     "slug": "bc-s2p2-weather-openmeteo",
     "registrationId": 6602,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6487fb379fa04d568de13f108591b2d5fa490bb1/miners/bc-s2p2-weather-openmeteo.yaml",
-    "yamlHash": "0xcc8daa7843fe768769e5241ca566c6dd53b371081e4cb163a3f80c953052647f",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-weather-openmeteo.yaml",
+    "yamlHash": "0x8c2d09171a68120e0beeb98aa93f43790d7ba9472e69c991d18f68ed517f7aa2",
     "intents": [
       "WEATHER_CHECK_TEMPERATURE",
       "WEATHER_FORECAST_GENERAL"
@@ -73,7 +73,8 @@
     "status": "0x1",
     "previousIds": [
       6602
-    ]
+    ],
+    "lastUpdateTx": "0xaf4e8eec23418671788d4ae1eeb681929b46677f6fb58e4aa083df2004b1dc1a"
   },
   "bc-s2p2-weather-era5": {
     "slug": "bc-s2p2-weather-era5",
@@ -103,19 +104,20 @@
   "bc-s2p2-defillama-yields": {
     "slug": "bc-s2p2-defillama-yields",
     "registrationId": 6605,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-defillama-yields.yaml",
-    "yamlHash": "0xacf7bbcb3f6341d4b024f66e0d10557e6b5358d3898c8319033c840f10d7b68a",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-defillama-yields.yaml",
+    "yamlHash": "0x03db3a41a41c885e8f4d920a6e3d90361ce94c45a41bfb091fea0880a1277df4",
     "intents": [
       "CRYPTO_YIELD_RATE_GENERAL"
     ],
     "txHash": "0xb11be17f3113ccf02e5335feb11c0bebbcac58f345ac547565dc127762300811",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0x865d512c2986c444164bbafc57644f8f06678252a43fdda00e9fa785f8b5ac62"
   },
   "bc-s2p2-token-holders": {
     "slug": "bc-s2p2-token-holders",
     "registrationId": 6606,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6487fb379fa04d568de13f108591b2d5fa490bb1/miners/bc-s2p2-token-holders.yaml",
-    "yamlHash": "0x140417d90c9dfbe92266627d58d9bcb82f12940df62367fa9f8c5ec363340157",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-token-holders.yaml",
+    "yamlHash": "0xd4f97e49883ee9d93550fa6ea25144fa122db951e9890ab77c8de1d9cf74dcd9",
     "intents": [
       "TOKEN_HOLDER_COUNT_GENERAL"
     ],
@@ -123,18 +125,20 @@
     "status": "0x1",
     "previousIds": [
       6606
-    ]
+    ],
+    "lastUpdateTx": "0xaaaa11f75a85446b2ffddb042ff3fc14b477ce9ec2eac8164cfc5a27362f4ddb"
   },
   "bc-s2p2-honeypot-fraud": {
     "slug": "bc-s2p2-honeypot-fraud",
     "registrationId": 6607,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-honeypot-fraud.yaml",
-    "yamlHash": "0xdd5d5a4daf745a2d90efab7bb240fbb3e4fc61751a17ded48ad802390e6f986a",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-honeypot-fraud.yaml",
+    "yamlHash": "0x804a61d0409360185cde6823c46dd5259887d17489c5bf15969dcce44cd03672",
     "intents": [
       "FRAUD_DETECTION_GENERAL"
     ],
     "txHash": "0x8efaee4015b3b17d04a8c5b65b93fabe64bdc1be4f84f1c7dc18115b3465849f",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0x4ecbb663cc1b80a44b604e415ca6faeeacb0bb7cf9a60865a240efabae20c7ce"
   },
   "bc-s2p2-evm-gas": {
     "slug": "bc-s2p2-evm-gas",
@@ -175,13 +179,14 @@
   "bc-s2p2-btc-blockstream": {
     "slug": "bc-s2p2-btc-blockstream",
     "registrationId": 6611,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-btc-blockstream.yaml",
-    "yamlHash": "0xf356fcb9e0f36a78bee8b3617cfa708b43667db51a6d5bf882c42832c0aa9695",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-btc-blockstream.yaml",
+    "yamlHash": "0x33d7eb0e85b9870c631035d806b5ffbdc878bab1f060b4936a317ac7df202768",
     "intents": [
       "WALLET_BALANCE_CHECK_GENERAL"
     ],
     "txHash": "0xe16b59cd466751ddaac162f26eb75e260c040a56fa12189fd2cd9afe81564cd1",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xd2b21502e263777bdd4b807d5faaac7e34dc1776197cf44f0b1957507bfd31e6"
   },
   "bc-s2p2-evm-balance": {
     "slug": "bc-s2p2-evm-balance",
@@ -198,8 +203,8 @@
   "bc-s2p2-erc20-supply": {
     "slug": "bc-s2p2-erc20-supply",
     "registrationId": 6613,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1782889b80a253bfcd9a6b424f8d4642fb766972/miners/bc-s2p2-erc20-supply.yaml",
-    "yamlHash": "0xc4e26a9080359f8251395b98f0799972d0879e5790d8595fd25d38285f29c7d3",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-erc20-supply.yaml",
+    "yamlHash": "0xe4c644e2534dba4a01a1f09beb442fef70825338a315bff25e6dd2f82796d74d",
     "intents": [
       "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
     ],
@@ -207,19 +212,21 @@
     "status": "0x1",
     "previousIds": [
       6613
-    ]
+    ],
+    "lastUpdateTx": "0x4b6deb1303bb1b1fb0ffe771cd79d4a7108b9a33211690e43048c1e960d279ae"
   },
   "bc-s2p2-cve-nvd": {
     "slug": "bc-s2p2-cve-nvd",
     "registrationId": 6614,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-cve-nvd.yaml",
-    "yamlHash": "0x873be7257dc646a2d1800667a17c3011bbc612465163eb796b9625d20a18eec8",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-cve-nvd.yaml",
+    "yamlHash": "0xa1ef2d169eb87b6668b5c2df9d19ede69a068131b04e6109b4167336f5e3ddfe",
     "intents": [
       "CVE_LOOKUP_CVSS",
       "VULNERABILITY_TRIAGE_GENERAL"
     ],
     "txHash": "0xb656125856cf9427cd5553217ab245b6127f38d58f11ee8b3f04b55fd92a0e53",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xd29bd5a63af1d2abee4f7129f7de8c956fa6dea62f3e985e3e24c7af64f65581"
   },
   "bc-s2p2-vuln-osv": {
     "slug": "bc-s2p2-vuln-osv",
@@ -263,46 +270,48 @@
   "bc-s2p2-biomed-pubmed": {
     "slug": "bc-s2p2-biomed-pubmed",
     "registrationId": 6618,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-biomed-pubmed.yaml",
-    "yamlHash": "0x67492cc30e6fafaecb17c43356391eecfbd1323255d0ea3ddd4c507571d029e5",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-biomed-pubmed.yaml",
+    "yamlHash": "0x770ca2ba334d039098b320acf4b89f88e64a376a8e66c83336ce9dac5bb9b69b",
     "intents": [
       "ACADEMIC_SEARCH_GENERAL",
       "RESEARCH_QUERY_GENERAL"
     ],
     "txHash": "0x480e223e99742feaafeba62188c9d954630afa7b5e185b83e53ab471609caf71",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xb845f244e572782a4ff194071718831bde6a3bb6fb48927cedaa201ea3d25baa"
   },
   "bc-s2p2-trials-ctgov": {
     "slug": "bc-s2p2-trials-ctgov",
     "registrationId": 6619,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-trials-ctgov.yaml",
-    "yamlHash": "0x64ec2a148b094cf999032dfbde4b3e369540d732c1ba25b98e2e17b6e4bb7b80",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-trials-ctgov.yaml",
+    "yamlHash": "0xdbd3f5154837b85b1488b8d75074a05b4ac4f0948fe70ad54da20b9c52244a4c",
     "intents": [
       "RESEARCH_QUERY_GENERAL"
     ],
     "txHash": "0xdbafa595b45ebf869c17e569792bb2332a5d3f1c2e2d6ba90a49752fa0f4ada9",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xecfe5b5de4ec346f333cda997ab9ddd64911ff87179c94b3d1bc5339eda8d207"
   },
   "bc-s2p2-fda-openfda": {
     "slug": "bc-s2p2-fda-openfda",
     "registrationId": 6620,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6487fb379fa04d568de13f108591b2d5fa490bb1/miners/bc-s2p2-fda-openfda.yaml",
-    "yamlHash": "0xd70d3c516346a9b16b428df027afc1dc27f22681e382cc8d756f8534bab969d4",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/d09735cfce9a61c759daac20b317da6d9b4dca91/miners/bc-s2p2-fda-openfda.yaml",
+    "yamlHash": "0xb1e2fe7b0be550fb4d2faf5f82fca4c75b6657823f9e06ad938050111bbf7ad7",
     "intents": [
-      "FACT_CHECK_GENERAL",
       "RESEARCH_QUERY_GENERAL"
     ],
     "txHash": "0x6f862eb39345c5efd903fb2009ff39ab9b8fbae44199c318388579e498239b16",
     "status": "0x1",
     "previousIds": [
       6620
-    ]
+    ],
+    "lastUpdateTx": "0xf7510f675f5b9179840bb94a2a02e58c8d2d4434c29bfc8384a53648f116fd58"
   },
   "bc-s2p2-chem-pubchem": {
     "slug": "bc-s2p2-chem-pubchem",
     "registrationId": 6621,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6487fb379fa04d568de13f108591b2d5fa490bb1/miners/bc-s2p2-chem-pubchem.yaml",
-    "yamlHash": "0x9881c25ee810bbb5410de8fcd5633d7562121964c48b4ce12d09aad2df3e623c",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-chem-pubchem.yaml",
+    "yamlHash": "0xd93a728e75df1ad6fdbef21806105b9410a8c46352d0bafc6e245ecfa354a814",
     "intents": [
       "RESEARCH_QUERY_GENERAL",
       "FACT_CHECK_GENERAL"
@@ -311,7 +320,8 @@
     "status": "0x1",
     "previousIds": [
       6621
-    ]
+    ],
+    "lastUpdateTx": "0xda04991e83befda15c83ac861a54a430fa7591399649e4af5157fa0036b8a9c2"
   },
   "bc-s2p2-corp-gleif": {
     "slug": "bc-s2p2-corp-gleif",
@@ -417,8 +427,8 @@
   "bc-s2p2-wiki-factcheck": {
     "slug": "bc-s2p2-wiki-factcheck",
     "registrationId": 6630,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6487fb379fa04d568de13f108591b2d5fa490bb1/miners/bc-s2p2-wiki-factcheck.yaml",
-    "yamlHash": "0xb59ff7a781a3caa2dcaa9fbcbb05ca6e07f2e6916a11517e2e6ebe60bd93d21c",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/d09735cfce9a61c759daac20b317da6d9b4dca91/miners/bc-s2p2-wiki-factcheck.yaml",
+    "yamlHash": "0xdc423a29d525567a24c4696acf70fb11c08bd167816c5885db8a137dc0388938",
     "intents": [
       "FACT_CHECK_GENERAL"
     ],
@@ -426,18 +436,20 @@
     "status": "0x1",
     "previousIds": [
       6630
-    ]
+    ],
+    "lastUpdateTx": "0x1d53b515b063199bfdade196f54ccac701c84a6acb24e22dba6a8a2da2021740"
   },
   "bc-s2p2-invoice-reconcile": {
     "slug": "bc-s2p2-invoice-reconcile",
     "registrationId": 6631,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-invoice-reconcile.yaml",
-    "yamlHash": "0x32a4c92350689541cf645d637b94d7ed8f580cef8f47c54790fceda7861b4983",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-invoice-reconcile.yaml",
+    "yamlHash": "0xfaa9149b2e3f46865ca71a22503a2ffa0688a94e4bb3b3b3ab8dd7c2393cd032",
     "intents": [
       "INVOICE_LEDGER_RECONCILE_GENERAL"
     ],
     "txHash": "0xfc77a29e97736d88f96d1b011d9c73e5d772e368fabd5e53c81d4fdc06e90b2b",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0xa9636f25d04737c217763b51b28cb48c1b454aa9b1aa50c4d920b31febbd1ade"
   },
   "bc-s2p2-stock-yahoo": {
     "slug": "bc-s2p2-stock-yahoo",
@@ -635,24 +647,26 @@
   "bc-s2p2-email-dmarc": {
     "slug": "bc-s2p2-email-dmarc",
     "registrationId": 6804,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-email-dmarc.yaml",
-    "yamlHash": "0xb450c71d69c120779fdccdf9ac5c74298ec803bff40eecbcf3b931463103e9d4",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/d09735cfce9a61c759daac20b317da6d9b4dca91/miners/bc-s2p2-email-dmarc.yaml",
+    "yamlHash": "0xc378af4c086baeb4e1bf86543ded00ff881ef9fe7102d5b2da4d1d5b9b654636",
     "intents": [
       "EMAIL_SECURITY_GENERAL"
     ],
     "txHash": "0x460f77d17f8b2360d5ba1635b0f85eeb381b32be89389b624cda8a9bbad530b5",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0x60258d070349bc3b06bfe5af311f589ba1e1fb2349de7135933b862bd5633a28"
   },
   "bc-s2p2-depsdev-sec": {
     "slug": "bc-s2p2-depsdev-sec",
     "registrationId": 6805,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-depsdev-sec.yaml",
-    "yamlHash": "0xc26f5626c87ec240ccefdb56ec6b61414032ff1825c2086a9b211ea26ab80fe1",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-depsdev-sec.yaml",
+    "yamlHash": "0x651bddb71a47b0876338161b6adb584c40fafdfff0fcb76ed31237a4312a2896",
     "intents": [
       "SECURITY_REVIEW_GENERAL"
     ],
     "txHash": "0xe6f91186cfa44f07347f5481eb4f94d88177f08702476b2ba65662f5469b1b28",
-    "status": "0x1"
+    "status": "0x1",
+    "lastUpdateTx": "0x9322f565af668d535fe536cd147ee68ef41f19b87b898883d82f7d36e3ee61f2"
   },
   "bc-s2p2-code-review": {
     "slug": "bc-s2p2-code-review",
@@ -714,88 +728,96 @@
     "registrationId": 6885,
     "txHash": "0xc824c30cf54ff08f07d63bbb0f710f1e851ce3b230a85cecf5989d6133b2390e",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-telegraph-docs.yaml",
-    "yamlHash": "0x26ff319011b63c1f543f64ba96c3b0459a0dd8b54b4a9df1b5ad0afdec3ca186",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-telegraph-docs.yaml",
+    "yamlHash": "0xb2c97cf3a4a54745e2a0c6d5abccd1be4de032d20da9165f91f1a705fd08c87a",
     "intents": [
       "TELEGRAPH_KNOWLEDGE_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x7e8b02dce092f65397744f76a4f193ee135a5fa454a161f8eb57307f563d06dc"
   },
   "bc-s2p2-air-quality": {
     "slug": "bc-s2p2-air-quality",
     "registrationId": 6886,
     "txHash": "0xc8e1dfa44f077eba4419b3a38745e371df71861218e86f8da15481bff2bb5fcc",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-air-quality.yaml",
-    "yamlHash": "0x0ad93862749bed1c53124f84606f02d7957902797f4328ac2719b2d8b2e8080d",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-air-quality.yaml",
+    "yamlHash": "0xb2bfce75ca44e1b26cdd3ed338bfcf6895867507524b50aad8340e3406114679",
     "intents": [
       "AIR_QUALITY_INDEX_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x3e4ab84975d3d63d6a192a1f08b17fe0a7c687dca6c865652f8347a74eeb27d5"
   },
   "bc-s2p2-purchase-verify": {
     "slug": "bc-s2p2-purchase-verify",
     "registrationId": 6887,
     "txHash": "0xc63a0b648701f2a25a2b8631bd9143abd8e6030e8a4a12b2a020e5532c04dcf5",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-purchase-verify.yaml",
-    "yamlHash": "0xd29f1df9611a0b9e579a045fd6d1cd7852b3ee6f2f6cc6afb75e0c2074b00e69",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-purchase-verify.yaml",
+    "yamlHash": "0x6a9522d9d9141018af9a085eec3dcd626c634bfddc009ba206e82f8394f0895f",
     "intents": [
       "COMMERCE_PURCHASE_VERIFY_GENERAL",
       "PURCHASE_ORDER_VERIFY_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x2bd845d21ebff93d58062ff20d5bf19f36af152a3441f5574513e8fbfe2c5b47"
   },
   "bc-s2p2-cloud-usage": {
     "slug": "bc-s2p2-cloud-usage",
     "registrationId": 6888,
     "txHash": "0x349db8244419611c12ed9250589a5a4d837436be4b8de118e8332789bffc1a33",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-cloud-usage.yaml",
-    "yamlHash": "0xde6bf2dbad2f29275837bb48300e5e9c5a159af8462be057e0ce6ba2003e7d41",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-cloud-usage.yaml",
+    "yamlHash": "0xc1ed1fa297d47287eb0a9eba2610f6748b62b890af149cf7a87b6843f79cc1db",
     "intents": [
       "CLOUD_RESOURCE_USAGE_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x25aad332d48d3db2d96f9d21cbeed6403f29f8c967f98e84c0ac9124fd6b221d"
   },
   "bc-s2p2-sec-xbrl": {
     "slug": "bc-s2p2-sec-xbrl",
     "registrationId": 6889,
     "txHash": "0x2c6faae5a4e995ef86c03493294be0a776f731ba93c99b2be5d48ffb0d2e9f97",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-sec-xbrl.yaml",
-    "yamlHash": "0x76c7c7b753494b63342e5e493e93278623405d42648cfbc73909f8126568eea7",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-sec-xbrl.yaml",
+    "yamlHash": "0x01cc668f8835dccd7487493bfd847bc95e15914328e0cbb75c0fa7c329cc6152",
     "intents": [
       "FINANCIAL_DATA_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x72e55ae9c5e25a5f2f6e8b0204cd8b3d3f584209762bb7fd3b39e95a2a3ac718"
   },
   "bc-s2p2-epmc-synthesis": {
     "slug": "bc-s2p2-epmc-synthesis",
     "registrationId": 6890,
     "txHash": "0x30d65941a14dc7669dc2cc4b1fd0fd89f7a39fab533d35e8cb79efd4905b347d",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-epmc-synthesis.yaml",
-    "yamlHash": "0x1c7d0076e20a03a1d5391416e1a655c5f433e343ee9ae0a96245d0dda2f04e50",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-epmc-synthesis.yaml",
+    "yamlHash": "0x7b8820ac2f2863d43d97fbe57fd6a3eb38dc558cbd9a6894267d69e2bab656bf",
     "intents": [
       "RESEARCH_SYNTHESIS_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x598e3bfed30c877af9dd5121d65232db6a0d0e70d0776dace481f1a4a8c3b32a"
   },
   "bc-s2p2-storm-alert": {
     "slug": "bc-s2p2-storm-alert",
     "registrationId": 6891,
     "txHash": "0xd7ee8791c0b21ec6014052853b85f46d4eea2055901bae615c2d2ecf872a530c",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-storm-alert.yaml",
-    "yamlHash": "0x5b5d60b50ecc2e12df2e50d5282bebc3fd607b3f059c2ad4f1d483fda8bc668a",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-storm-alert.yaml",
+    "yamlHash": "0x91b489a3d17c4bab55cc47fbbebc5cacd876fccf3e69b24619191176a540dd5b",
     "intents": [
       "STORM_ALERT_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0xe3992cadf3e01b9d87942d9a9c5ca595cf05af9c108556345764cd1e8e8926d5"
   },
   "bc-s2p2-contract-audit": {
     "slug": "bc-s2p2-contract-audit",
     "registrationId": 6892,
     "txHash": "0x7c065e95402e9e3fcd62e9abc4a3df97867c42fa920f80ecf554c5651f167a5a",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-contract-audit.yaml",
-    "yamlHash": "0xe823217a3f40404450ec072931e0f1059909574cb07e4ead0fd864059d1ca727",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-contract-audit.yaml",
+    "yamlHash": "0x5ec1b19fba251577a686d24063d54da440989a50ac34efa3709871ade53b5c94",
     "intents": [
       "CONTRACT_OBLIGATION_AUDIT_GENERAL"
-    ]
+    ],
+    "lastUpdateTx": "0x3699cf0fd88585de484367d5fca683d0f6a683077205160aa5845d86547fc698"
   }
 }
