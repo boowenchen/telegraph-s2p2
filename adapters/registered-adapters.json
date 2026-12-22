@@ -255,5 +255,17 @@
     "registrationId": 1955,
     "txHash": "0x67ab1897fb1dd81b0eeba037c804aead3812c6d2fb63774e2cbc4e520be51297",
     "status": "0x1"
+  },
+  "wave5_CONTENT_VERIFICATION": {
+    "intent": "CONTENT_VERIFICATION",
+    "wave": 5,
+    "file": "adapters/wave5/wave5_CONTENT_VERIFICATION.safetensors",
+    "size_bytes": 3162928,
+    "keccak256": "0xdc2965b2fc3be72e21c12565006f882996d77fbfed60372609149eab6527afee",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/de9ea8d47a74fc7657d74a706eaa1c55d35919d2/adapters/wave5/wave5_CONTENT_VERIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/wave5_CONTENT_VERIFICATION",
+    "registrationId": 1958,
+    "txHash": "0x899e25e1006bcdf92b766f03ce22f1d1031891eed2bf8d98ebf69ae9f87c201a",
+    "status": "0x1"
   }
 }
