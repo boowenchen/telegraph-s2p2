@@ -42,7 +42,8 @@
       "SANCTIONS_SCREENING_MATCH_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "matched"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -92,8 +93,31 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "name": {},
+      "matched": {},
+      "matches": {},
+      "lists": {},
+      "match_score": {}
     }
   }
 }

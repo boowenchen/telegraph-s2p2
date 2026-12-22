@@ -50,7 +50,8 @@
       "WEATHER_FORECAST_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "temp_max_c"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -104,8 +105,32 @@
         },
         "condition": {
           "path": "condition"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "location": {},
+      "date": {},
+      "temp_max_c": {},
+      "temp_min_c": {},
+      "precipitation_mm": {},
+      "condition": {}
     }
   }
 }

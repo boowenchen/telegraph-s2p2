@@ -42,7 +42,8 @@
       "IP_GEOLOCATION_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "country"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -89,8 +90,32 @@
         },
         "isp": {
           "path": "isp"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "ip": {},
+      "country": {},
+      "city": {},
+      "latitude": {},
+      "longitude": {},
+      "isp": {}
     }
   }
 }

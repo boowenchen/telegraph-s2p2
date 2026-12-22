@@ -58,7 +58,8 @@
       "CRYPTO_YIELD_RATE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "supply_apy"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -104,8 +105,27 @@
       "output": {
         "supply_apy": {
           "path": "supply_apy"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "supply_apy": {}
     }
   }
 }

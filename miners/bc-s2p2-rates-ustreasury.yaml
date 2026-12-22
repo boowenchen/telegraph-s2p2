@@ -30,7 +30,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Which published rate"
+              "description": "Interest rate, mortgage tenor, Treasury yield, or loan quote query (e.g. '30-year mortgage', 'SOFR', '10-year Treasury')"
             }
           ]
         }
@@ -42,7 +42,8 @@
       "LOAN_INTEREST_RATE_QUOTE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "rate_pct"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -74,8 +75,27 @@
       "output": {
         "rate_pct": {
           "path": "rate_pct"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "rate_pct": {}
     }
   }
 }

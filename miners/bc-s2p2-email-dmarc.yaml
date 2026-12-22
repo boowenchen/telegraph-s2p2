@@ -50,7 +50,8 @@
       "EMAIL_SECURITY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "lookup_ok"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -95,8 +96,27 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "lookup_ok": {}
     }
   }
 }

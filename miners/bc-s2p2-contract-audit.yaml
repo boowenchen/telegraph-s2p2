@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122208,
+  "slug": "bc-s2p2-contract-audit",
+  "protocol": "generic",
+  "name": "Deterministic Contract SLA, Notice & Penalty Auditor",
+  "description": "Exact deterministic auditor for SLA uptime/downtime budgets, auto-renewal notice deadlines, and capped liquidated damages calculations.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/contract-audit",
+      "external_path": "/m/contract-audit",
+      "method": "GET",
+      "description": "Exact deterministic auditor for SLA uptime/downtime budgets, auto-renewal notice deadlines, and capped liquidated damages calculations.",
+      "intents": [
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "clause",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Contract SLA, renewal deadline, or penalty clause to audit"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "clause": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "clause"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CONTRACT_OBLIGATION_AUDIT_GENERAL": {
+      "endpoint": "/m/contract-audit",
+      "input": {
+        "clause": {
+          "from": "clause"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -42,7 +42,8 @@
       "NEWS_HEADLINES_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "top_headline"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -92,8 +93,31 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "topic": {},
+      "headlines": {},
+      "urls": {},
+      "window": {},
+      "top_headline": {}
     }
   }
 }

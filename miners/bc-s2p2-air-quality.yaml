@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122202,
+  "slug": "bc-s2p2-air-quality",
+  "protocol": "generic",
+  "name": "Open-Meteo Global Air Quality Index Oracle",
+  "description": "Live US AQI, European AQI, PM2.5, PM10, NO2, and O3 readings with EPA health categories via Open-Meteo Geocoding and Air Quality APIs.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/air-quality",
+      "external_path": "/m/air-quality",
+      "method": "GET",
+      "description": "Live US AQI, European AQI, PM2.5, PM10, NO2, and O3 readings with EPA health categories via Open-Meteo Geocoding and Air Quality APIs.",
+      "intents": [
+        "AIR_QUALITY_INDEX_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "location",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "City or place name for live air quality lookup"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "AIR_QUALITY_INDEX_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "location": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "location"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "AIR_QUALITY_INDEX_GENERAL": {
+      "endpoint": "/m/air-quality",
+      "input": {
+        "location": {
+          "from": "location"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

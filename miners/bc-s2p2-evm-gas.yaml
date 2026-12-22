@@ -42,7 +42,8 @@
       "GAS_PRICE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "gas_price_gwei"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -95,8 +96,33 @@
         },
         "as_of": {
           "path": "as_of"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "chain": {},
+      "gas_price_gwei": {},
+      "base_fee_gwei": {},
+      "priority_fee_gwei": {},
+      "unit": {},
+      "transfer_fee_usd": {},
+      "as_of": {}
     }
   }
 }

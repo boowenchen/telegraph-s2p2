@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122205,
+  "slug": "bc-s2p2-sec-xbrl",
+  "protocol": "generic",
+  "name": "SEC EDGAR XBRL CompanyFacts Financial Data Feed",
+  "description": "Live audited US-GAAP Revenue, Net Income, Diluted EPS, Total Assets, Cash, and Net Margin fetched directly from SEC EDGAR XBRL CompanyFacts API.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/sec-xbrl",
+      "external_path": "/m/sec-xbrl",
+      "method": "GET",
+      "description": "Live audited US-GAAP Revenue, Net Income, Diluted EPS, Total Assets, Cash, and Net Margin fetched directly from SEC EDGAR XBRL CompanyFacts API.",
+      "intents": [
+        "FINANCIAL_DATA_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "ticker",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "US public company ticker, name, or SEC CIK"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "FINANCIAL_DATA_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "ticker": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticker"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "FINANCIAL_DATA_GENERAL": {
+      "endpoint": "/m/sec-xbrl",
+      "input": {
+        "ticker": {
+          "from": "ticker"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

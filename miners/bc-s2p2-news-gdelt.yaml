@@ -42,7 +42,8 @@
       "NEWS_SEARCH_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -91,6 +92,24 @@
           "path": "source"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "result_count": {},
+      "sources": {},
+      "brief": {}
     }
   }
 }

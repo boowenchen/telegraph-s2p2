@@ -60,7 +60,8 @@
       "WALLET_BALANCE_CHECK_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "balance"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -117,8 +118,31 @@
         },
         "as_of": {
           "path": "as_of"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "address": {},
+      "chain": {},
+      "balance": {},
+      "token_symbol": {},
+      "as_of": {}
     }
   }
 }

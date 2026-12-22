@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122201,
+  "slug": "bc-s2p2-telegraph-docs",
+  "protocol": "generic",
+  "name": "Telegraph Protocol Specification & Architecture Reference",
+  "description": "Authoritative Telegraph Protocol S2P2 reference covering Sepolia Diamond contracts, LoRA-v2 adapter format, Eval Pool rules, MCP escrow, and miner schema.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/telegraph-docs",
+      "external_path": "/m/telegraph-docs",
+      "method": "GET",
+      "description": "Authoritative Telegraph Protocol S2P2 reference covering Sepolia Diamond contracts, LoRA-v2 adapter format, Eval Pool rules, MCP escrow, and miner schema.",
+      "intents": [
+        "TELEGRAPH_KNOWLEDGE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Telegraph Protocol question or specification topic"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "TELEGRAPH_KNOWLEDGE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "question"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "TELEGRAPH_KNOWLEDGE_GENERAL": {
+      "endpoint": "/m/telegraph-docs",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

@@ -42,7 +42,8 @@
       "VULNERABILITY_TRIAGE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "cvss_base_score"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -74,8 +75,27 @@
       "output": {
         "cvss_base_score": {
           "path": "cvss_base_score"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "cvss_base_score": {}
     }
   }
 }

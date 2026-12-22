@@ -60,7 +60,8 @@
       "SENSOR_TELEMETRY_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "verdict"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -129,8 +130,34 @@
         },
         "observed_at": {
           "path": "observed_at"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "sensor": {},
+      "metric": {},
+      "value": {},
+      "unit": {},
+      "verdict": {},
+      "in_calibration": {},
+      "integrity_valid": {},
+      "observed_at": {}
     }
   }
 }

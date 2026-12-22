@@ -50,7 +50,8 @@
       "ONCHAIN_TX_LOOKUP_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "status"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -116,8 +117,35 @@
         },
         "summary": {
           "path": "summary"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "tx_hash": {},
+      "chain": {},
+      "status": {},
+      "from": {},
+      "to": {},
+      "block_number": {},
+      "value_eth": {},
+      "gas_used": {},
+      "fee_eth": {}
     }
   }
 }

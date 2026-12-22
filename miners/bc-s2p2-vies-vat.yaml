@@ -50,7 +50,8 @@
       "VENDOR_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "valid"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -107,8 +108,31 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "vendor": {},
+      "vat_number": {},
+      "valid": {},
+      "registered_name": {},
+      "registered_address": {}
     }
   }
 }

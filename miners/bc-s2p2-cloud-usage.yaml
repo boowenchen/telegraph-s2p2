@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122204,
+  "slug": "bc-s2p2-cloud-usage",
+  "protocol": "generic",
+  "name": "Cloud FinOps & Kubernetes Resource Cost Calculator",
+  "description": "Deterministic calculator for AWS S3 tiered egress, Kubernetes requests vs limits, HPA pod scaling, EBS gp3 storage/IOPS, and GPU cluster discounts.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/cloud-usage",
+      "external_path": "/m/cloud-usage",
+      "method": "GET",
+      "description": "Deterministic calculator for AWS S3 tiered egress, Kubernetes requests vs limits, HPA pod scaling, EBS gp3 storage/IOPS, and GPU cluster discounts.",
+      "intents": [
+        "CLOUD_RESOURCE_USAGE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Cloud infrastructure usage, Kubernetes scaling, or FinOps cost query"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CLOUD_RESOURCE_USAGE_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "query": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "CLOUD_RESOURCE_USAGE_GENERAL": {
+      "endpoint": "/m/cloud-usage",
+      "input": {
+        "query": {
+          "from": "query"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

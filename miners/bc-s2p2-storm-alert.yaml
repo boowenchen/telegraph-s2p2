@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122207,
+  "slug": "bc-s2p2-storm-alert",
+  "protocol": "generic",
+  "name": "NOAA NWS & Open-Meteo Severe Storm Alert Oracle",
+  "description": "Real-time US severe weather alerts from NOAA/NWS api.weather.gov plus global storm wind-gust and WMO severe weather telemetry via Open-Meteo.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/storm-alert",
+      "external_path": "/m/storm-alert",
+      "method": "GET",
+      "description": "Real-time US severe weather alerts from NOAA/NWS api.weather.gov plus global storm wind-gust and WMO severe weather telemetry via Open-Meteo.",
+      "intents": [
+        "STORM_ALERT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "location",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "US 2-letter state code or global city name"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "STORM_ALERT_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "location": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "location"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "STORM_ALERT_GENERAL": {
+      "endpoint": "/m/storm-alert",
+      "input": {
+        "location": {
+          "from": "location"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    }
+  }
+}

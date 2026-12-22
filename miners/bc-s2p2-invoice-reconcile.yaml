@@ -50,7 +50,8 @@
       "INVOICE_LEDGER_RECONCILE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "reconciled"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -95,8 +96,29 @@
         },
         "explanation": {
           "path": "explanation"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "reconciled": {},
+      "discrepancy": {},
+      "explanation": {}
     }
   }
 }

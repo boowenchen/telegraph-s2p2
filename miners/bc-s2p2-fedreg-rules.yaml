@@ -50,7 +50,8 @@
       "REGULATORY_FILING_MONITOR_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "filing_count"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -104,8 +105,30 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "entity": {},
+      "filing_count": {},
+      "filings": {},
+      "urls": {}
     }
   }
 }

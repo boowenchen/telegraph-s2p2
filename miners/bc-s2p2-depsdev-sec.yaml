@@ -42,7 +42,8 @@
       "SECURITY_REVIEW_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "verdict"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -86,8 +87,29 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "verdict": {},
+      "vulnerability_count": {},
+      "issues": {}
     }
   }
 }

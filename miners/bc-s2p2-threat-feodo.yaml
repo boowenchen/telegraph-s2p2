@@ -42,7 +42,8 @@
       "THREAT_INTELLIGENCE_INDICATOR"
     ],
     "signal_mapping": {
-      "label_field": "malicious"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
@@ -80,8 +81,27 @@
         },
         "source": {
           "path": "source"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "malicious": {}
     }
   }
 }
