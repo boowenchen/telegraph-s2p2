@@ -303,5 +303,17 @@
     "registrationId": 1973,
     "txHash": "0x61648a671a3969d62aa3b5cf767f90ec5859d87e0eb1833273cb06c40cc23567",
     "status": "0x1"
+  },
+  "wave5_FRAUD_DETECTION": {
+    "intent": "FRAUD_DETECTION",
+    "wave": 5,
+    "file": "adapters/wave5/wave5_FRAUD_DETECTION.safetensors",
+    "size_bytes": 3162928,
+    "keccak256": "0xdffd69a87c9fd332661e65e45d5d70009d93aade1d92affb664be443594e0936",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/08b3d74a9af183174a69afd8b99c8a9ee67ecb2d/adapters/wave5/wave5_FRAUD_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/wave5_FRAUD_DETECTION",
+    "registrationId": 1978,
+    "txHash": "0xddace5bf97fd1766bdc6095a893466e403125fd37da0b21006a5414c8ee4358c",
+    "status": "0x1"
   }
 }
