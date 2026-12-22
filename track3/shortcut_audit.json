@@ -1,0 +1,76 @@
+{
+  "overall": {
+    "total_rows": 6879,
+    "preference_pairs": 6847,
+    "truth_source_rows": 32,
+    "chosen_eq_truth_pct": 0.51,
+    "len_chosen_gt_rejected_pct": 36.61,
+    "ref_overlap_acc_pct": 44.71
+  },
+  "by_wave": {
+    "wave1": {
+      "total_rows": 221,
+      "preference_pairs": 211,
+      "truth_source_rows": 10,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 93.36,
+      "ref_overlap_acc_pct": 97.16
+    },
+    "wave2": {
+      "total_rows": 119,
+      "preference_pairs": 119,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 99.16,
+      "ref_overlap_acc_pct": 98.32
+    },
+    "wave3": {
+      "total_rows": 176,
+      "preference_pairs": 176,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 76.14,
+      "ref_overlap_acc_pct": 98.01
+    },
+    "wave4": {
+      "total_rows": 864,
+      "preference_pairs": 864,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 1.85,
+      "len_chosen_gt_rejected_pct": 50.0,
+      "ref_overlap_acc_pct": 95.31
+    },
+    "wave5": {
+      "total_rows": 752,
+      "preference_pairs": 752,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.66,
+      "len_chosen_gt_rejected_pct": 50.27,
+      "ref_overlap_acc_pct": 95.68
+    },
+    "wave6": {
+      "total_rows": 483,
+      "preference_pairs": 483,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 2.9,
+      "len_chosen_gt_rejected_pct": 50.1,
+      "ref_overlap_acc_pct": 96.07
+    },
+    "wave7": {
+      "total_rows": 1391,
+      "preference_pairs": 1369,
+      "truth_source_rows": 22,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 27.68,
+      "ref_overlap_acc_pct": 4.35
+    },
+    "wave8_goldilocks": {
+      "total_rows": 2873,
+      "preference_pairs": 2873,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 21.82,
+      "ref_overlap_acc_pct": 17.4
+    }
+  }
+}
