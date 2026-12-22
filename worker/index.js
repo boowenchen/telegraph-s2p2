@@ -1343,15 +1343,34 @@ export default {
             source: `https://blockstream.info/tx/${tx.txid}`,
           });
         }
-        let addr = String(p.address || "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa").trim();
-        const chainRaw = String(p.chain || "").toLowerCase();
+        const fullQ = String(p.question || p.query || p.prompt || "").trim();
+        let addr = String(p.address || "").trim();
+        if (!addr && fullQ) {
+          const mEvm = fullQ.match(/0x[0-9a-fA-F]{40}/);
+          const mBtc = fullQ.match(/\b(bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\b/);
+          const mEns = fullQ.match(/\b([a-z0-9-]+\.eth)\b/i);
+          if (mEvm) addr = mEvm[0];
+          else if (mBtc) addr = mBtc[1];
+          else if (mEns) addr = mEns[1];
+        }
+        if (!addr) addr = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
+        let chainRaw = String(p.chain || "").toLowerCase();
+        if (!chainRaw && fullQ) {
+          const cm = fullQ.match(/\b(ethereum|eth|base|arbitrum|arb|optimism|polygon|matic|pol|bsc|bnb|avalanche|avax|sepolia|bitcoin|btc)\b/i);
+          if (cm) chainRaw = cm[1].toLowerCase();
+        }
+        let tokParam = String(p.token || "").trim();
+        if (!tokParam && fullQ) {
+          const tm = fullQ.match(/\b(USDC|USDT|WETH|WBTC|DAI|LINK|UNI|AAVE)\b/i);
+          if (tm) tokParam = tm[1].toUpperCase();
+        }
         if (addr.startsWith("0x") || addr.endsWith(".eth") || ["ethereum","eth","base","arbitrum","arb","optimism","polygon","matic","pol","bsc","bnb","avalanche","avax","sepolia"].some((c) => chainRaw.includes(c))) {
           const chain = normalizeEvmChain(chainRaw || "ethereum");
           if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
             const ens = await fetchJson(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(addr)}`).catch(() => null);
             if (ens && ens.address) addr = ens.address;
           }
-          const tokRaw = String(p.token || "").trim();
+          const tokRaw = tokParam;
           if (tokRaw && !["eth", "matic", "pol", "bnb", "avax", "native"].includes(tokRaw.toLowerCase())) {
             const tinfo = parseChainAndAddr(tokRaw, chain);
             if (!tinfo.addr) return jsonResp({ error: `Unknown ERC-20 token "${tokRaw}" on chain "${chain}"; provide contract address or known token symbol` }, 400);
@@ -1926,34 +1945,41 @@ export default {
         });
       }
 
-      // 23. Clinical Trials — ClinicalTrials.gov API v2 (with Wikipedia/scholarly fallback for general research)
+      // 23. Clinical Trials — ClinicalTrials.gov API v2 + Wikipedia/scholarly synthesis for general research
       if (path === "/m/trials-ctgov") {
-        const q = String(p.question || p.query || "diabetes").trim();
-        const isMedical = /trial|clinical|drug|cancer|diabetes|vaccine|therapy|patient|disease|fda|medicine|treatment|alzheimer|insulin|covid|heart|tumor|dose|placebo|nct\d+/i.test(q);
-        if (isMedical) {
-          try {
-            const d = await fetchJson(`https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&pageSize=4&countTotal=true`);
-            const studies = d.studies || [];
-            if (studies.length > 0) {
-              const sources = [];
-              const summaries = studies.map((st) => {
-                const ps = st.protocolSection || {};
-                const nct = ps.identificationModule && ps.identificationModule.nctId;
-                const title = ps.identificationModule && ps.identificationModule.briefTitle;
-                const status = ps.statusModule && ps.statusModule.overallStatus;
-                if (nct) sources.push(`https://clinicaltrials.gov/study/${nct}`);
-                return `${nct} (${status}): ${title}`;
-              });
-              return jsonResp({
-                answer: `ClinicalTrials.gov matched ${d.totalCount ?? studies.length} studies. Top records: ${summaries.join(" | ")}`,
-                source_count: sources.length,
-                sources,
-                brief: summaries[0],
-              });
-            }
-          } catch {}
+        const q = String(p.question || p.query || p.prompt || "diabetes").trim();
+        const isTrialQuery = /\b(trial|trials|clinical|nct\d+|phase\s*[1-4i]+|placebo|recruiting|study|studies)\b/i.test(q);
+        const isMedical = isTrialQuery || /drug|cancer|diabetes|vaccine|therapy|patient|disease|fda|medicine|treatment|alzheimer|insulin|covid|heart|tumor|dose/i.test(q);
+        const [ctRes, fb] = await Promise.all([
+          isMedical
+            ? fetchJson(`https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&pageSize=3&countTotal=true`, { timeoutMs: 4500 }).catch(() => null)
+            : Promise.resolve(null),
+          wikiResearchFallback(q).catch(() => ({ answer: "", sources: [], source_count: 0, brief: "" })),
+        ]);
+        const studies = (ctRes && ctRes.studies) || [];
+        if (studies.length > 0 && isTrialQuery) {
+          const sources = [];
+          const summaries = studies.map((st) => {
+            const ps = st.protocolSection || {};
+            const nct = ps.identificationModule && ps.identificationModule.nctId;
+            const title = ps.identificationModule && ps.identificationModule.briefTitle;
+            const status = ps.statusModule && ps.statusModule.overallStatus;
+            if (nct) sources.push(`https://clinicaltrials.gov/study/${nct}`);
+            return `${nct} (${status}): ${title}`;
+          });
+          const ans = `ClinicalTrials.gov matched ${ctRes.totalCount ?? studies.length} studies. Top records: ${summaries.join(" | ")}${fb.answer ? " Reference context: " + fb.answer.slice(0, 260) : ""}`;
+          return jsonResp({
+            answer: ans,
+            reason: ans,
+            source_count: sources.length + (fb.source_count || 0),
+            sources: sources.concat(fb.sources || []).slice(0, 6),
+            brief: summaries[0],
+          });
         }
-        const fb = await wikiResearchFallback(q);
+        if (fb.answer) {
+          const extra = studies.length > 0 ? ` Related ClinicalTrials.gov records: ${ctRes.totalCount ?? studies.length} studies.` : "";
+          return jsonResp({ ...fb, answer: fb.answer + extra, reason: fb.answer + extra });
+        }
         return jsonResp(fb);
       }
 
@@ -2932,10 +2958,22 @@ export default {
         });
       }
 
-      // 39. U.S. Federal Register Regulatory Filings & Rules Monitor (honors date ranges, YYYY-MM, Q1-Q4 YYYY, calendar months + 30s cache)
+      // 39. U.S. Federal Register Regulatory Filings & Rules Monitor (supports natural-language question/prompt + date ranges)
       if (path === "/m/fedreg-rules") {
-        const entity = String(p.entity || p.query || "SEC").trim();
-        const period = String(p.period || "recent").trim();
+        const fullQ = String(p.question || p.prompt || "").trim();
+        let entity = String(p.entity || p.query || "").trim();
+        if (!entity && fullQ) {
+          const agM = fullQ.match(/\b(SEC|FDA|EPA|FTC|CFTC|FCC|FAA|OCC|CFPB|FINRA|FDIC|OSHA|USDA|DOE|DOT|HHS|Treasury|Federal Reserve|Securities and Exchange Commission)\b/i);
+          if (agM) entity = agM[1];
+          else entity = fullQ.replace(/^(what|find|list|show|check|monitor|recent|latest|regulatory|filings?|rules?|notices?|for|from|by|in|on|the|about)\s+/gi, "").replace(/[?!.]+$/g, "").split(/\s+/).slice(0, 4).join(" ") || "SEC";
+        }
+        if (!entity) entity = "SEC";
+        let period = String(p.period || "").trim();
+        if (!period && fullQ) {
+          const pm = fullQ.match(/\b(20\d{2}-\d{2}-\d{2}\s*(?:to|-|\.\.)\s*20\d{2}-\d{2}-\d{2}|q[1-4]\s*(?:19|20)\d{2}|(?:19|20)\d{2}\s*q[1-4]|(?:19|20)\d{2}-\d{2}|(?:19|20)\d{2}|last\s+\d+\s+(?:days?|months?|years?))\b/i);
+          if (pm) period = pm[1];
+        }
+        if (!period) period = "recent";
         const lowPer = period.toLowerCase();
         let dateQuery = "";
         const rangeM = period.match(/\b(20\d{2}-\d{2}-\d{2})\s*(?:to|-|\.\.)\s*(20\d{2}-\d{2}-\d{2})\b/);
@@ -3373,12 +3411,15 @@ export default {
         });
       }
 
-      // 46. Global News Search — GDELT 2.0 Doc API + Hacker News Algolia failover
+      // 46. Global News Search — GDELT 2.0 Doc API + Hacker News Algolia parallel failover
       if (path === "/m/news-gdelt") {
-        const query = String(p.query || p.topic || "semiconductor").trim();
+        const rawQ = String(p.query || p.topic || p.question || p.prompt || "semiconductor").trim();
+        const query = rawQ.length > 48
+          ? rawQ.replace(/\b(what|are|the|latest|recent|news|articles|headlines|stories|find|search|about|regarding|for|today|current|events|please|give|me|on|in|of)\b/gi, " ").replace(/[?!.,'"]+/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" ") || rawQ.slice(0, 40)
+          : rawQ;
         let items = [], urls = [], srcUrl = "https://api.gdeltproject.org/";
         try {
-          const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=ArtList&maxrecords=8&format=json&sort=datedesc`, { timeoutMs: 5500 });
+          const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=ArtList&maxrecords=8&format=json&sort=datedesc`, { timeoutMs: 4500 });
           for (const a of gd.articles || []) {
             if (a.title) {
               items.push(`${a.title} (${a.domain || "news"}, ${(a.seendate || "").slice(0, 8)})`);
@@ -3387,14 +3428,24 @@ export default {
           }
         } catch {}
         if (!items.length) {
-          const hn = await fetchJson(`https://hn.algolia.com/api/v1/search?tags=story&query=${encodeURIComponent(query)}&hitsPerPage=6`, { timeoutMs: 5000 });
-          for (const h of hn.hits || []) {
-            if (h.title) {
-              items.push(`${h.title} (HN, ${(h.created_at || "").slice(0, 10)})`);
-              urls.push(h.url || `https://news.ycombinator.com/item?id=${h.objectID}`);
+          try {
+            const hn = await fetchJson(`https://hn.algolia.com/api/v1/search?tags=story&query=${encodeURIComponent(query)}&hitsPerPage=6`, { timeoutMs: 4500 });
+            for (const h of hn.hits || []) {
+              if (h.title) {
+                items.push(`${h.title} (HN, ${(h.created_at || "").slice(0, 10)})`);
+                urls.push(h.url || `https://news.ycombinator.com/item?id=${h.objectID}`);
+              }
             }
+            srcUrl = "https://hn.algolia.com/";
+          } catch {}
+        }
+        if (!items.length) {
+          const fb = await wikiResearchFallback(query).catch(() => null);
+          if (fb && fb.answer) {
+            items.push(fb.answer.slice(0, 260));
+            urls.push(...(fb.sources || []));
+            srcUrl = (fb.sources && fb.sources[0]) || "https://en.wikipedia.org/";
           }
-          srcUrl = "https://hn.algolia.com/";
         }
         const ans = items.length ? `News coverage for "${query}": ${items.slice(0, 4).join(" | ")}.` : `No news articles found for "${query}".`;
         return jsonResp({
@@ -3411,10 +3462,26 @@ export default {
 
       // 47. Tokenized Asset Proof-of-Reserve Attestation — Chainlink On-Chain PoR Feeds + DeFiLlama Reserve Feed (micro-units per spec!)
       if (path === "/m/reserves-defillama") {
-        const assetRaw = String(p.asset || p.symbol || "WBTC").trim();
+        const fullQ = String(p.question || p.query || p.prompt || "").trim();
+        let assetRaw = String(p.asset || p.symbol || "").trim();
+        if (!assetRaw && fullQ) {
+          const mSym = fullQ.match(/\b(WBTC|USDC|USDT|DAI|FDUSD|PYUSD|TUSD|USDE|EURC|PAXG|CBBTC|TBTC|USDD|FRAX|GHO|LUSD|USDS|RLUSD|BUSD|CRVUSD)\b/i);
+          if (mSym) assetRaw = mSym[1].toUpperCase();
+          else if (/wrapped\s+bitcoin/i.test(fullQ)) assetRaw = "WBTC";
+          else if (/tether/i.test(fullQ)) assetRaw = "USDT";
+          else if (/usd\s*coin|circle/i.test(fullQ)) assetRaw = "USDC";
+          else if (/pax\s*gold/i.test(fullQ)) assetRaw = "PAXG";
+          else if (/paypal/i.test(fullQ)) assetRaw = "PYUSD";
+        }
+        if (!assetRaw) assetRaw = "WBTC";
         const sym = assetRaw.toUpperCase().split(/[\s/,()]+/)[0];
-        const blockTag = p.block && /^\d+$/.test(String(p.block).trim()) ? "0x" + parseInt(String(p.block).trim(), 10).toString(16) : "latest";
-        let reserveMicro = null, wholeUnits = null, name = assetRaw, pegMech = "proof-of-reserve", blockStr = p.block ? String(p.block) : "latest", srcUrl = "";
+        let blkRaw = String(p.block || "").trim();
+        if (!blkRaw && fullQ) {
+          const bm = fullQ.match(/\bblock\s+#?(\d{5,9})\b/i);
+          if (bm) blkRaw = bm[1];
+        }
+        const blockTag = blkRaw && /^\d+$/.test(blkRaw) ? "0x" + parseInt(blkRaw, 10).toString(16) : "latest";
+        let reserveMicro = null, wholeUnits = null, name = assetRaw, pegMech = "proof-of-reserve", blockStr = blkRaw || "latest", srcUrl = "";
 
         // 1) Primary: Verified on-chain Chainlink Proof-of-Reserve AggregatorV3Interface (latestRoundData)
         const porFeed = CHAINLINK_POR_FEEDS[sym];
