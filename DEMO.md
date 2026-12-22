@@ -1,6 +1,6 @@
 # Telegraph Protocol Season II · Part 2 — Walkthrough & Live Demo Evidence
 
-- **Demo Video (2m 45s, 1280×720 MP4)**: [`telegraph-s2p2-demo.mp4` (Release `v1.0-demo`)](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.0-demo)
+- **Demo Video (`v1.1-demo`, 2m 45s, 1280×720 MP4)**: [`telegraph-s2p2-demo.mp4` (Release `v1.1-demo`)](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.1-demo)
 - **Submitter Wallet (Sepolia)**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
 - **Live Edge Runtime**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
 
@@ -18,15 +18,16 @@ curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/de
 curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/btc-hashprice?block_height=870000"
 ```
 
-## 2. Telegraph MCP (`v2.4.3`) Multi-Day Real Consumption
+## 2. Telegraph MCP (`v2.4.4`) Multi-Day Real Consumption (3 Distinct UTC Dates)
 
-Funded with `$10.00` Sepolia test USDC escrow (`tx 0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`), spanning **2 distinct UTC dates** with 18/18 tool calls succeeding and zero secrets logged:
-- **Day 1 (`2026-12-20 UTC`)**: [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) — 5 paid ranked `telegraph_ask` queries + `telegraph_account` reconciliation.
-- **Day 2 (`2026-12-21 UTC`)**: [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) — `telegraph_find_miners` (14 active `bc-s2p2-*`), 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` queries (`6597`, `6599`, `6604`).
+Funded with `$10.00` Sepolia test USDC escrow (`tx 0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`), spanning **3 distinct UTC dates** with 27/27 tool calls succeeding and zero secrets logged:
+- **Day 1 (`2026-12-20 UTC`, `v2.4.3`)**: [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) — 5 paid ranked `telegraph_ask` queries + `telegraph_account` reconciliation.
+- **Day 2 (`2026-12-21 UTC`, `v2.4.3`)**: [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) — `telegraph_find_miners`, 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` queries (`6597`, `6599`, `6604`).
+- **Day 3 (`2026-12-22 UTC`, `v2.4.4`)**: [`mcp-evidence/2026-12-22-utc-mcp-wallet.json`](mcp-evidence/2026-12-22-utc-mcp-wallet.json) — `telegraph_find_miners` (34 active `bc-s2p2-*`), 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` hits on Wave 2/3 active miners (`6739`, `6808`, `6805`).
 
-## 3. Track 02 — 14 Bit-Exact Verified LoRA-v2 Adapters (`id=1762–1767, 1824–1827, 1835–1838`)
+## 3. Track 02 — 14 Pending Bit-Exact Verified LoRA-v2 Challengers (5 Verified Head-to-Head PK Winners)
 
-Trained on RTX 3060 Ti against pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (Waves 1–2: `rank=8, alpha=16`; Wave 3 gentle calibration: `rank=4, alpha=8`, `max_tokens=512`), 14/14 `--check-data` PASS, double-scored bit-exact via `adapterexec` (`adapters/*.verify.json`), locally benchmark-gated via `track2/compare.py`, and served with HTTP 200 chunked RFC-8259 whitespace keepalive + HTTP 405 GET probe parity + validator-safe request/queue limits.
+Trained on RTX 3060 Ti against pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (`max_tokens=512`), 100% `--check-data` PASS, double-scored bit-exact via `adapterexec` (`adapters/*.verify.json`), locally head-to-head PK gated via `track2/compare.py` (`1893–1897` beat downloaded incumbents by `+5.88%` to `+16.67%`, `adapters/*.pk.json`), and served with HTTP 200 chunked RFC-8259 whitespace keepalive + HTTP 405 GET probe parity + validator-safe request/queue limits.
 
 ## 4. Track 03 — Evaluation Pool Material (`2,601 eligible` / `119` Distinct Intents = 100% Platform Coverage)
 

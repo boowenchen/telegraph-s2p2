@@ -5,7 +5,7 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 - **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
 - **GitHub / Discord**: [`boowenchen`](https://github.com/boowenchen)
 - **Live Miner Edge Runtime (60 routes)**: `https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev`
-- **2m 45s Demo Walkthrough**: [`v1.0-demo` Release](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.0-demo) ([`DEMO.md`](DEMO.md))
+- **2m 45s Demo Walkthrough (`v1.1-demo`)**: [`v1.1-demo` Release](https://github.com/boowenchen/telegraph-s2p2/releases/tag/v1.1-demo) ([`DEMO.md`](DEMO.md))
 - **One-Command Zero-Dependency Verification**: `python3 verify.py`
 - **License**: Apache-2.0
 
@@ -17,9 +17,9 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | --- | --- |
 | **One-Command End-to-End Verification** | [`verify.py`](verify.py) (`python3 verify.py` — zero pip installs, zero API keys; verifies all 3 tracks live against `devnode.telegraphprotocol.com` + Worker edge) |
 | **Track 01 · Breadth & Distinct Public APIs (40%)** | **59 distinct zero-key public-API Miners** (`id=6597–6631, 6739–6750, 6799–6810`), all passing official `/registrations/validate`: [`miners/`](miners/), [`miners/registered-miners.json`](miners/registered-miners.json), [`worker/index.js`](worker/index.js) |
-| **Track 01 · Reliability, Latency & Zero Disqualified (20%)** | Dated 60-route p50/p95 latency + live devnode zero-disqualified snapshot: [`evidence/uptime-2026-12-21.json`](evidence/uptime-2026-12-21.json) (`60/60 HTTP 200 OK`, global 8s upstream timeout + multi-upstream failovers + `25/25` regression suite) |
-| **Track 01 · Live Consumption & MCP (10% + Mandatory)** | Multi-UTC-day redacted wallet-escrow transcripts (`@telegraphprotocol/telegraph-protocol-mcp`, `$10` Sepolia test USDC escrow): [`mcp-evidence/`](mcp-evidence/) |
-| **Track 02 · Baseline Beating & Local A/B Gate (40%)** | **14 registered LoRA-v2 adapters** (`id=1762–1767, 1824–1827, 1835–1838`) + Foundation-vs-Adapter A/B benchmark gate [`track2/compare.py`](track2/compare.py) + live `adapterexec` bit-exact receipts [`adapters/`](adapters/) |
+| **Track 01 · Reliability, Latency & Zero Disqualified (20%)** | Dated 60-route p50/p95 latency + live devnode zero-disqualified snapshot: [`evidence/uptime-2026-12-22.json`](evidence/uptime-2026-12-22.json) (`60/60 HTTP 200 OK` smoke, `p50=602.6ms`, global 8s upstream timeout + multi-upstream failovers + `25/25` regression suite) |
+| **Track 01 · Live Consumption & MCP (10% + Mandatory)** | **3 distinct UTC dates** (`2026-12-20`, `2026-12-21`, `2026-12-22 UTC`) redacted wallet-escrow transcripts (`@telegraphprotocol/telegraph-protocol-mcp@latest` `v2.4.4`, `$10` Sepolia test USDC escrow): [`mcp-evidence/`](mcp-evidence/) |
+| **Track 02 · Baseline Beating & Local A/B Gate (40%)** | **18 canonical-family LoRA-v2 adapters** (`14 pending`: `1762, 1824–1827, 1835–1838, 1893–1897`) + Head-to-Head Incumbent PK benchmark gate [`track2/compare.py`](track2/compare.py) (Wave 4 PK beats 5 degraded incumbents by **`+5.9%` to `+16.7%`**) + live `adapterexec` bit-exact receipts [`adapters/`](adapters/) |
 | **Track 02 · Reproducibility & Foundation Hygiene (15%)** | Pinned foundation `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726` (never redistributed); reproducible builders [`track2/build_datasets.py`](track2/build_datasets.py), [`track2/train_pipeline.sh`](track2/train_pipeline.sh) |
 | **Track 03 · Coverage, Quality & Provenance (40% + 40%)** | **`2,601` eligible rows** (**`0.12%`** rejection rate) across **`119` distinct intents (100% of active canonical judgment intents)**, unlocking **4** `<3`-submitter pools: [`track3/inventory.json`](track3/inventory.json) + [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
 | **Cross-Track Anti-Contamination & Integrity (20%)** | Automated cross-track overlap audit (**`0` exact, `0` near-duplicate across `12,480` Track 02 × `2,605` Track 03 prompts**) + exact 50/50 length balance: [`INTEGRITY.md`](INTEGRITY.md) |
@@ -94,9 +94,9 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 
 ---
 
-## Track 02 — Evaluator Adapters (14 Registered On-Chain: `id=1762–1767, 1824–1827, 1835–1838`)
+## Track 02 — Evaluator Adapters (18 Canonical Families: `14 Pending` including 5 Head-to-Head PK Winners `1893–1897`)
 
-14 LoRA-v2 evaluator adapters on pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), trained on symmetric shortcut-free `--check-data`-passing datasets (`0%` overlap with Track 03 — see [`INTEGRITY.md`](INTEGRITY.md)), bit-exact verified via live `adapterexec`, served behind HTTP 200 chunked RFC-8259 whitespace keepalive HTTPS (eliminating Cloudflare 100s timeouts on 30-item validator batches), and gated locally via [`track2/compare.py`](track2/compare.py). Full receipts: [`adapters/registered-adapters.json`](adapters/registered-adapters.json).
+LoRA-v2 evaluator adapters on pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), trained on symmetric shortcut-free `--check-data`-passing datasets (`0%` overlap with Track 03 — see [`INTEGRITY.md`](INTEGRITY.md)), bit-exact verified via live `adapterexec`, served behind HTTP 200 chunked RFC-8259 whitespace keepalive HTTPS (eliminating Cloudflare 100s timeouts on 30-item validator batches), and locally head-to-head PK gated via [`track2/compare.py`](track2/compare.py) (`Wave 4`: `5/5` beat downloaded incumbents by `+5.88%` to `+16.67%`). Full receipts: [`adapters/registered-adapters.json`](adapters/registered-adapters.json).
 
 | Intent Family | Reg ID | Ethereum Keccak-256 | Size (bytes) | Sepolia Tx |
 | --- | --- | --- | ---: | --- |
@@ -104,7 +104,7 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | `MINING_HASHPRICE_VERIFY` | `1763` | `0x819fbe551074...` | `3162936` | `0x0a8736e211bf...` |
 | `VULNERABILITY_TRIAGE` | `1764` | `0x44dbd7808d60...` | `3162928` | `0x174c70ee1519...` |
 | `INVOICE_LEDGER_RECONCILE` | `1765` | `0x2abefe622b06...` | `3162936` | `0x9faaeb4dbb63...` |
-| `CODE_PATCH_VERIFY` | `1766` | `0x1b5bdd9ec489...` | `3162928` | `0xd1d5fb97b36a...` |
+| `CODE_PATCH_VERIFY` | `1895` | `0x1b0928440e89...` | `1590000` | `0x73812e41435b...` |
 | `SECURITY_REVIEW` | `1767` | `0xcb5274c699a4...` | `3162928` | `0x11b0b3c34a3f...` |
 | `PLAGIARISM_DETECTION` | `1824` | `0x27bd5c0a7d3e...` | `3162928` | `0x81e441377647...` |
 | `IMAGE_CAPTIONING` | `1825` | `0x321fc11f7978...` | `3162928` | `0x5c59c0b89c9c...` |
@@ -114,6 +114,10 @@ Unified, fully verifiable open-source submission across **Track 01 (Miners)**, *
 | `FARE_RULE_VERIFY` | `1836` | `0x51967b1a9f6d...` | `1589992` | `0xe0e501d9b4d3...` |
 | `WEATHER_FORECAST_VERIFY` | `1837` | `0x9c4b64187c7a...` | `1590000` | `0x18e337a1e06f...` |
 | `EVENT_OUTCOME_RESOLUTION` | `1838` | `0xf3c705d255aa...` | `1590000` | `0x93b73a4a011a...` |
+| `FRAUD_RISK` | `1893` | `0x03888f6d59b2...` | `1589992` | `0x6a9bd59c71ee...` |
+| `IP_GEOLOCATION` | `1894` | `0x3b7c626e06ea...` | `1589992` | `0x1ab675451f37...` |
+| `SANCTIONS_SCREENING_MATCH` | `1896` | `0x938d372dbc4a...` | `1590008` | `0x5d643fc3b9d2...` |
+| `CORPORATE_REGISTRY_LOOKUP` | `1897` | `0xd16aa25b7a07...` | `1590008` | `0xc1cedec1066e...` |
 
 ---
 
@@ -132,6 +136,7 @@ Redacted transcripts from `@telegraphprotocol/telegraph-protocol-mcp@latest` (wa
 
 - **Day 1 (`2026-12-20 UTC`)**: [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](mcp-evidence/2026-12-20-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` reconciliation, `telegraph_find_intents`, `telegraph_ranking`, 5 paid ranked `telegraph_ask` queries).
 - **Day 2 (`2026-12-21 UTC`)**: [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) — 9/9 tool calls succeeded (`telegraph_account` reconciliation, `telegraph_find_miners`, 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` hits on `6597`, `6599`, `6604`).
+- **Day 3 (`2026-12-22 UTC`, MCP `v2.4.4`)**: [`mcp-evidence/2026-12-22-utc-mcp-wallet.json`](mcp-evidence/2026-12-22-utc-mcp-wallet.json) — 9/9 tool calls succeeded on latest `@telegraphprotocol/telegraph-protocol-mcp` `v2.4.4` (`telegraph_account` reconciliation, `telegraph_find_miners` returning 34 active `bc-s2p2-*` miners, 3 paid ranked `telegraph_ask` queries, and 3 direct paid `telegraph_ask_miner` hits on Wave 2/3 active miners `6739`, `6808`, `6805`).
 
 ---
 

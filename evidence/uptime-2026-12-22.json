@@ -1,0 +1,737 @@
+{
+  "captured_at_utc": "2026-12-22T00:09:37Z",
+  "wallet": "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B",
+  "worker_base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "routes_tested": 60,
+  "samples_per_route": 2,
+  "routes_100pct_http_200": 59,
+  "latency_ms_p50": 602.6,
+  "latency_ms_p95": 5336.1,
+  "devnode_registered_miners": 59,
+  "devnode_status_counts": {
+    "active": 34,
+    "pending": 22,
+    "rejected": 3
+  },
+  "devnode_unreachable_count": 0,
+  "devnode_disqualified_count": 0,
+  "devnode_miners": {
+    "6597": {
+      "slug": "bc-s2p2-fx-frankfurter",
+      "status": "active",
+      "disqualified": false
+    },
+    "6598": {
+      "slug": "bc-s2p2-fx-erapi",
+      "status": "active",
+      "disqualified": false
+    },
+    "6599": {
+      "slug": "bc-s2p2-crypto-coinbase",
+      "status": "active",
+      "disqualified": false
+    },
+    "6600": {
+      "slug": "bc-s2p2-crypto-kraken",
+      "status": "active",
+      "disqualified": false
+    },
+    "6601": {
+      "slug": "bc-s2p2-crypto-binanceus",
+      "status": "active",
+      "disqualified": false
+    },
+    "6602": {
+      "slug": "bc-s2p2-weather-openmeteo",
+      "status": "active",
+      "disqualified": false
+    },
+    "6603": {
+      "slug": "bc-s2p2-weather-era5",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6604": {
+      "slug": "bc-s2p2-defillama-tvl",
+      "status": "active",
+      "disqualified": false
+    },
+    "6605": {
+      "slug": "bc-s2p2-defillama-yields",
+      "status": "active",
+      "disqualified": false
+    },
+    "6606": {
+      "slug": "bc-s2p2-token-holders",
+      "status": "active",
+      "disqualified": false
+    },
+    "6607": {
+      "slug": "bc-s2p2-honeypot-fraud",
+      "status": "active",
+      "disqualified": false
+    },
+    "6608": {
+      "slug": "bc-s2p2-evm-gas",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6609": {
+      "slug": "bc-s2p2-btc-hashprice",
+      "status": "active",
+      "disqualified": false
+    },
+    "6610": {
+      "slug": "bc-s2p2-evm-tx",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6611": {
+      "slug": "bc-s2p2-btc-blockstream",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6612": {
+      "slug": "bc-s2p2-evm-balance",
+      "status": "rejected",
+      "disqualified": false
+    },
+    "6613": {
+      "slug": "bc-s2p2-erc20-supply",
+      "status": "active",
+      "disqualified": false
+    },
+    "6614": {
+      "slug": "bc-s2p2-cve-nvd",
+      "status": "active",
+      "disqualified": false
+    },
+    "6615": {
+      "slug": "bc-s2p2-vuln-osv",
+      "status": "active",
+      "disqualified": false
+    },
+    "6616": {
+      "slug": "bc-s2p2-scholar-openalex",
+      "status": "active",
+      "disqualified": false
+    },
+    "6617": {
+      "slug": "bc-s2p2-scholar-crossref",
+      "status": "active",
+      "disqualified": false
+    },
+    "6618": {
+      "slug": "bc-s2p2-biomed-pubmed",
+      "status": "active",
+      "disqualified": false
+    },
+    "6619": {
+      "slug": "bc-s2p2-trials-ctgov",
+      "status": "active",
+      "disqualified": false
+    },
+    "6620": {
+      "slug": "bc-s2p2-fda-openfda",
+      "status": "active",
+      "disqualified": false
+    },
+    "6621": {
+      "slug": "bc-s2p2-chem-pubchem",
+      "status": "active",
+      "disqualified": false
+    },
+    "6622": {
+      "slug": "bc-s2p2-corp-gleif",
+      "status": "active",
+      "disqualified": false
+    },
+    "6623": {
+      "slug": "bc-s2p2-sec-edgar",
+      "status": "active",
+      "disqualified": false
+    },
+    "6624": {
+      "slug": "bc-s2p2-macro-worldbank",
+      "status": "active",
+      "disqualified": false
+    },
+    "6625": {
+      "slug": "bc-s2p2-rates-ustreasury",
+      "status": "rejected",
+      "disqualified": false
+    },
+    "6626": {
+      "slug": "bc-s2p2-sensor-usgs",
+      "status": "rejected",
+      "disqualified": false
+    },
+    "6627": {
+      "slug": "bc-s2p2-dns-google",
+      "status": "active",
+      "disqualified": false
+    },
+    "6628": {
+      "slug": "bc-s2p2-geo-geojs",
+      "status": "active",
+      "disqualified": false
+    },
+    "6629": {
+      "slug": "bc-s2p2-route-osrm",
+      "status": "active",
+      "disqualified": false
+    },
+    "6630": {
+      "slug": "bc-s2p2-wiki-factcheck",
+      "status": "active",
+      "disqualified": false
+    },
+    "6631": {
+      "slug": "bc-s2p2-invoice-reconcile",
+      "status": "active",
+      "disqualified": false
+    },
+    "6739": {
+      "slug": "bc-s2p2-stock-yahoo",
+      "status": "active",
+      "disqualified": false
+    },
+    "6740": {
+      "slug": "bc-s2p2-ssl-crtsh",
+      "status": "active",
+      "disqualified": false
+    },
+    "6741": {
+      "slug": "bc-s2p2-vies-vat",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6742": {
+      "slug": "bc-s2p2-fedreg-rules",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6743": {
+      "slug": "bc-s2p2-arxiv-preprints",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6744": {
+      "slug": "bc-s2p2-gecko-dex",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6745": {
+      "slug": "bc-s2p2-urlhaus-phish",
+      "status": "active",
+      "disqualified": false
+    },
+    "6746": {
+      "slug": "bc-s2p2-threat-feodo",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6747": {
+      "slug": "bc-s2p2-who-health",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6748": {
+      "slug": "bc-s2p2-news-hn",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6749": {
+      "slug": "bc-s2p2-news-gdelt",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6750": {
+      "slug": "bc-s2p2-reserves-defillama",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6799": {
+      "slug": "bc-s2p2-sanctions-un",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6800": {
+      "slug": "bc-s2p2-malware-cymru",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6801": {
+      "slug": "bc-s2p2-beacon-val",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6802": {
+      "slug": "bc-s2p2-grid-energycharts",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6803": {
+      "slug": "bc-s2p2-goplus-addr",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6804": {
+      "slug": "bc-s2p2-email-dmarc",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6805": {
+      "slug": "bc-s2p2-depsdev-sec",
+      "status": "active",
+      "disqualified": false
+    },
+    "6806": {
+      "slug": "bc-s2p2-code-review",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6807": {
+      "slug": "bc-s2p2-rdap-domain",
+      "status": "pending",
+      "disqualified": false
+    },
+    "6808": {
+      "slug": "bc-s2p2-crypto-okx",
+      "status": "active",
+      "disqualified": false
+    },
+    "6809": {
+      "slug": "bc-s2p2-crypto-bybit",
+      "status": "active",
+      "disqualified": false
+    },
+    "6810": {
+      "slug": "bc-s2p2-cve-circl",
+      "status": "pending",
+      "disqualified": false
+    }
+  },
+  "routes": [
+    {
+      "path": "/health",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 209.8,
+      "max_ms": 308.4
+    },
+    {
+      "path": "/m/fx-frankfurter",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 228.8,
+      "max_ms": 333.0
+    },
+    {
+      "path": "/m/fx-erapi",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1020.2,
+      "max_ms": 1072.7
+    },
+    {
+      "path": "/m/crypto-coinbase",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 472.7,
+      "max_ms": 553.2
+    },
+    {
+      "path": "/m/crypto-kraken",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 256.3,
+      "max_ms": 308.8
+    },
+    {
+      "path": "/m/crypto-binanceus",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 487.9,
+      "max_ms": 603.0
+    },
+    {
+      "path": "/m/weather-openmeteo",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 942.9,
+      "max_ms": 1047.9
+    },
+    {
+      "path": "/m/weather-era5",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 934.5,
+      "max_ms": 1078.9
+    },
+    {
+      "path": "/m/defillama-tvl",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 215.9,
+      "max_ms": 268.5
+    },
+    {
+      "path": "/m/defillama-yields",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 313.3,
+      "max_ms": 395.8
+    },
+    {
+      "path": "/m/goplus-holders",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 436.3,
+      "max_ms": 567.5
+    },
+    {
+      "path": "/m/honeypot-fraud",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 414.2,
+      "max_ms": 426.4
+    },
+    {
+      "path": "/m/evm-gas",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 488.8,
+      "max_ms": 628.2
+    },
+    {
+      "path": "/m/btc-hashprice",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1968.1,
+      "max_ms": 2314.8
+    },
+    {
+      "path": "/m/evm-tx",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 599.8,
+      "max_ms": 722.2
+    },
+    {
+      "path": "/m/btc-blockstream",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 311.7,
+      "max_ms": 321.8
+    },
+    {
+      "path": "/m/evm-balance",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 372.9,
+      "max_ms": 418.3
+    },
+    {
+      "path": "/m/erc20-supply",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 370.7,
+      "max_ms": 7086.2
+    },
+    {
+      "path": "/m/cve-github",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1283.0,
+      "max_ms": 1532.6
+    },
+    {
+      "path": "/m/vuln-osv",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1952.2,
+      "max_ms": 2299.4
+    },
+    {
+      "path": "/m/scholar-openalex",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 480.7,
+      "max_ms": 5336.1
+    },
+    {
+      "path": "/m/scholar-crossref",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 4129.9,
+      "max_ms": 4872.7
+    },
+    {
+      "path": "/m/biomed-pubmed",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1270.2,
+      "max_ms": 2299.7
+    },
+    {
+      "path": "/m/trials-ctgov",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 512.0,
+      "max_ms": 600.8
+    },
+    {
+      "path": "/m/fda-openfda",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1060.8,
+      "max_ms": 1423.2
+    },
+    {
+      "path": "/m/chem-pubchem",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1057.9,
+      "max_ms": 1255.0
+    },
+    {
+      "path": "/m/corp-gleif",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1204.6,
+      "max_ms": 1249.9
+    },
+    {
+      "path": "/m/sec-edgar",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 234.7,
+      "max_ms": 273.7
+    },
+    {
+      "path": "/m/macro-worldbank",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 229.5,
+      "max_ms": 277.3
+    },
+    {
+      "path": "/m/rates-ustreasury",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 582.6,
+      "max_ms": 612.8
+    },
+    {
+      "path": "/m/sensor-usgs",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 974.6,
+      "max_ms": 1022.5
+    },
+    {
+      "path": "/m/dns-google",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 236.0,
+      "max_ms": 259.8
+    },
+    {
+      "path": "/m/geo-ipwho",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 252.7,
+      "max_ms": 257.4
+    },
+    {
+      "path": "/m/route-osrm",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 849.2,
+      "max_ms": 904.2
+    },
+    {
+      "path": "/m/wiki-factcheck",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 587.0,
+      "max_ms": 602.2
+    },
+    {
+      "path": "/m/invoice-reconcile",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 237.3,
+      "max_ms": 239.9
+    },
+    {
+      "path": "/m/stock-yahoo",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 385.9,
+      "max_ms": 432.2
+    },
+    {
+      "path": "/m/ssl-crtsh",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 981.7,
+      "max_ms": 1156.0
+    },
+    {
+      "path": "/m/vies-vat",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 886.3,
+      "max_ms": 1025.5
+    },
+    {
+      "path": "/m/fedreg-rules",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 963.6,
+      "max_ms": 976.4
+    },
+    {
+      "path": "/m/arxiv-preprints",
+      "ok_samples": 1,
+      "total_samples": 2,
+      "min_ms": 244.2,
+      "max_ms": 5933.9
+    },
+    {
+      "path": "/m/gecko-dex",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 336.0,
+      "max_ms": 1055.6
+    },
+    {
+      "path": "/m/urlhaus-phish",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 4409.1,
+      "max_ms": 4445.2
+    },
+    {
+      "path": "/m/threat-feodo",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 451.5,
+      "max_ms": 858.4
+    },
+    {
+      "path": "/m/who-health",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 1484.4,
+      "max_ms": 1914.0
+    },
+    {
+      "path": "/m/news-hn",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 680.7,
+      "max_ms": 862.0
+    },
+    {
+      "path": "/m/news-gdelt",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 6068.1,
+      "max_ms": 6108.0
+    },
+    {
+      "path": "/m/reserves-defillama",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 227.4,
+      "max_ms": 266.5
+    },
+    {
+      "path": "/m/sanctions-un",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 5122.9,
+      "max_ms": 5408.5
+    },
+    {
+      "path": "/m/malware-cymru",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 925.9,
+      "max_ms": 978.1
+    },
+    {
+      "path": "/m/beacon-val",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 236.3,
+      "max_ms": 736.5
+    },
+    {
+      "path": "/m/grid-energycharts",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 2007.4,
+      "max_ms": 2316.5
+    },
+    {
+      "path": "/m/goplus-addr",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 322.3,
+      "max_ms": 330.7
+    },
+    {
+      "path": "/m/email-dmarc",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 264.7,
+      "max_ms": 265.3
+    },
+    {
+      "path": "/m/depsdev-sec",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 580.2,
+      "max_ms": 907.0
+    },
+    {
+      "path": "/m/code-review",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 200.0,
+      "max_ms": 254.6
+    },
+    {
+      "path": "/m/rdap-domain",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 385.4,
+      "max_ms": 411.6
+    },
+    {
+      "path": "/m/crypto-okx",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 332.2,
+      "max_ms": 1297.1
+    },
+    {
+      "path": "/m/crypto-bybit",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 432.7,
+      "max_ms": 435.3
+    },
+    {
+      "path": "/m/cve-circl",
+      "ok_samples": 2,
+      "total_samples": 2,
+      "min_ms": 803.9,
+      "max_ms": 1497.7
+    }
+  ]
+}
