@@ -19,7 +19,6 @@
       "method": "GET",
       "description": "Deterministic integer-cent verifier for purchase orders, receipts, line items, discounts, sales tax, shipping, and overbilling detection.",
       "intents": [
-        "COMMERCE_PURCHASE_VERIFY_GENERAL",
         "PURCHASE_ORDER_VERIFY_GENERAL"
       ],
       "params": {
@@ -56,7 +55,6 @@
   ],
   "semantics": {
     "supported_intents": [
-      "COMMERCE_PURCHASE_VERIFY_GENERAL",
       "PURCHASE_ORDER_VERIFY_GENERAL"
     ],
     "signal_mapping": {

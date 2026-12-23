@@ -647,8 +647,8 @@ export default {
       if (path === "/m/weather-openmeteo") {
         let loc = String(p.location || p.city || "").trim();
         if (!loc) {
-          const qt = String(p.query || p.question || "").trim();
-          const m = qt.match(/\b(?:in|for|at)\s+([A-Za-z][A-Za-z .,'-]{1,40}?)(?:\s+(?:today|tomorrow|next|over|for|this|weather|temperature|forecast)|\?|$)/i);
+          const qt = String(p.query || p.question || p.prompt || "").trim();
+          const m = qt.match(/\b(?:in|for|at)\s+([A-Za-z][A-Za-z .,'-]{1,40}?)(?:\s+(?:today|tomorrow|next|over|for|this|right|now|currently|weather|temperature|forecast)|\?|$)/i);
           if (m) loc = m[1].trim();
         }
         if (!loc) return jsonResp({ error: "Missing required parameter: location (or city)" }, 400);
@@ -657,16 +657,18 @@ export default {
         const dayIdx = Math.min(6, Math.floor((wh - 1) / 24));
         const d = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code&timezone=UTC&forecast_days=7`);
         const temp = Number(d.current.temperature_2m);
+        const tempF = Number(((temp * 9) / 5 + 32).toFixed(1));
         const tmax = Number(d.daily.temperature_2m_max[dayIdx] ?? d.daily.temperature_2m_max[0]);
         const tmin = Number(d.daily.temperature_2m_min[dayIdx] ?? d.daily.temperature_2m_min[0]);
         const precipProb = Number(d.daily.precipitation_probability_max[dayIdx] ?? 0);
         const precipMm = Number(d.daily.precipitation_sum[dayIdx] ?? 0);
-        const cond = wmoDesc(d.daily.weather_code[dayIdx] ?? d.current.weather_code);
+        const cond = wmoDesc(d.current.weather_code ?? d.daily.weather_code[dayIdx]);
         const whenDate = d.daily.time[dayIdx] || d.daily.time[0];
-        const summary = `${geo.name} weather forecast for ${whenDate} (${wh}h window): ${cond}, high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm). Current temperature is ${temp}°C (humidity ${Number(d.current.relative_humidity_2m ?? 0)}%, wind ${Number(d.current.wind_speed_10m ?? 0)} km/h), per Open-Meteo.`;
+        const summary = `Current temperature in ${geo.name} is ${temp}°C (${tempF}°F), ${cond}, humidity ${Number(d.current.relative_humidity_2m ?? 0)}%, wind ${Number(d.current.wind_speed_10m ?? 0)} km/h. Forecast for ${whenDate} (${wh}h window): high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm), per Open-Meteo.`;
         return jsonResp({
           location: geo.name,
           temperature_c: temp,
+          temperature_f: tempF,
           when: whenDate,
           window_hours: wh,
           temp_max_c: tmax,
@@ -2788,19 +2790,20 @@ export default {
           const matches = cleaned.match(/(?<![\d.\w])-(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])|(?<![\d.\w])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])/g) || [];
           return matches.map(parseDecimalToCents);
         };
-        if ((!inv || !led) && fullQ) {
-          // Extract labeled invoice vs ledger/PO/receipt amounts from natural-language question
-          const invM = fullQ.match(/invoice[^$\d]{0,40}\$?([\d,]+(?:\.\d+)?)/i);
-          const ledM = fullQ.match(/(?:ledger|purchase\s*order|po|receipt|settlement|payment|paid|booked|erp)[^$\d]{0,40}\$?([\d,]+(?:\.\d+)?)/i);
+        const combinedText = fullQ || (inv && !led ? inv : led && !inv ? led : "");
+        if ((!inv || !led) && combinedText) {
+          // Extract labeled invoice vs ledger/PO/receipt amounts from natural-language text
+          const invM = combinedText.match(/invoice[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)?([\d,]+(?:\.\d+)?)/i);
+          const ledM = combinedText.match(/(?:ledger|purchase\s*order|po\b|receipt|settlement|payment|paid|booked|erp|gl\b|bank)[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)?([\d,]+(?:\.\d+)?)/i);
           if (!inv && invM) inv = invM[1];
           if (!led && ledM) led = ledM[1];
           if (!inv || !led) {
-            const allMoney = (fullQ.match(/\$[\d,]+(?:\.\d+)?/g) || []).map((x) => x.replace(/\$/g, ""));
+            const allMoney = (combinedText.match(/(?:[$€£]|USD\s+|EUR\s+)[\d,]+(?:\.\d+)?/gi) || []).map((x) => x.replace(/[^0-9.,-]/g, ""));
             if (allMoney.length >= 2) {
               if (!inv) inv = allMoney[0];
               if (!led) led = allMoney[allMoney.length - 1];
             } else {
-              const allN = numsIn(fullQ);
+              const allN = numsIn(combinedText);
               if (allN.length >= 2) {
                 if (!inv) inv = (allN[0] / 100).toFixed(2);
                 if (!led) led = (allN[allN.length - 1] / 100).toFixed(2);
@@ -4738,32 +4741,78 @@ export default {
 
       // 64. SEC EDGAR XBRL CompanyFacts Financial Data (FINANCIAL_DATA_GENERAL)
       if (path === "/m/sec-xbrl") {
-        const rawComp = String(p.ticker || p.company || p.cik || p.query || p.question || "").trim();
-        const metricQ = String(p.metric || p.query || p.question || "").toLowerCase();
+        const rawComp = String(p.ticker || p.company || p.cik || p.query || p.question || p.prompt || "").trim();
+        const metricQ = String(p.metric || p.query || p.question || p.prompt || "").toLowerCase();
         if (!rawComp) return jsonResp({ error: "Missing required parameter: ticker, company, or cik" }, 400);
         let cik = "";
-        const mCik = rawComp.match(/\b(\d{1,10})\b/);
+        const mCik = rawComp.match(/\bCIK[:\s#]*(\d{1,10})\b/i) || (/^\d{6,10}$/.test(rawComp) ? [rawComp, rawComp] : null);
         const lowC = rawComp.toLowerCase();
+        const extraNames = {
+          "apple": "0000320193", "microsoft": "0000789019", "nvidia": "0001045810", "alphabet": "0001652044",
+          "google": "0001652044", "amazon": "0001018724", "meta": "0001326801", "facebook": "0001326801",
+          "tesla": "0001318605", "berkshire": "0001067983", "jpmorgan": "0000019617", "jp morgan": "0000019617",
+          "walmart": "0000104169", "visa": "0001403161", "exxon": "0000034088", "chevron": "0000093410",
+          "netflix": "0001065280", "adobe": "0000796343", "salesforce": "0001108524", "intel": "0000050863",
+          "amd": "0000002488", "qualcomm": "0000804328", "broadcom": "0001730168", "oracle": "0001341439",
+          "ibm": "0000051143", "cisco": "0000858877", "boeing": "0000012927", "goldman sachs": "0000886982",
+          "bank of america": "0000070858", "wells fargo": "0000072971", "costco": "0000909832",
+          "disney": "0001744489", "starbucks": "0000829224", "nike": "0000320187", "ford": "0000037996",
+          "pfizer": "0000078003", "eli lilly": "0000059478", "unitedhealth": "0000731766", "coinbase": "0001679788",
+          "paypal": "0001633917", "uber": "0001543151", "coca-cola": "0000021344", "pepsico": "0000077476",
+          "procter": "0000080424", "johnson & johnson": "0000200406", "mastercard": "0001141391",
+          "home depot": "0000354950", "mcdonald": "0000063908", "verizon": "0000732712", "at&t": "0000732717",
+        };
         for (const [k, v] of Object.entries(SEC_CIKS)) {
           if (new RegExp(`\\b${k}\\b`, "i").test(lowC)) { cik = v; break; }
         }
-        if (!cik && /^\d{1,10}$/.test(rawComp)) cik = rawComp.padStart(10, "0");
-        const secHeaders = { "User-Agent": "SidecooResearch contact@sidecoo.com", Accept: "application/json" };
         if (!cik) {
-          // Resolve via official SEC company_tickers.json
-          const tickers = await cachedFetchJson("https://www.sec.gov/files/company_tickers.json", { headers: secHeaders }, 3600000);
-          const toks = lowC.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
-          for (const rec of Object.values(tickers || {})) {
-            const tk = String(rec.ticker || "").toLowerCase();
-            const tt = String(rec.title || "").toLowerCase();
-            if (toks.includes(tk) || (lowC.length >= 4 && tt.includes(lowC))) {
-              cik = String(rec.cik_str).padStart(10, "0");
-              break;
+          for (const [k, v] of Object.entries(extraNames)) {
+            if (lowC.includes(k)) { cik = v; break; }
+          }
+        }
+        const secHeaders = { "User-Agent": "SidecooResearch contact@sidecoo.com", Accept: "application/json" };
+        if (!cik && mCik) cik = mCik[1].padStart(10, "0");
+        if (!cik) {
+          const stopTickers = new Set(["WHAT","WAS","WERE","THE","FOR","AND","HAS","HAVE","WITH","FROM","THAT","THIS","WHAT","HOW","MUCH","MANY","ARE","ALL","NET","EPS","SEC","FY","Q1","Q2","Q3","Q4","USD","CASH","DEBT","FREE","FLOW","COST","RATE","YEAR","LAST","MOST","DATA","SHOW","FIND","GIVE","TELL","CHECK","TOTAL","RATIO","GROSS","VALUE","PRICE","SHARE","STOCK","LATEST","RECENT","ANNUAL","INCOME","ASSETS","MARGIN","REVENUE","EARNINGS","BALANCE","QUARTER","REPORTED","FILING","FILINGS","COMPANY","FINANCIAL","OPERATING","STATEMENT"]);
+          // Prefer explicit uppercase ticker symbols (1-5 uppercase letters, not common words)
+          const upperCands = (rawComp.match(/\b[A-Z]{2,5}\b/g) || []).filter((t) => !stopTickers.has(t));
+          const tickers = await cachedFetchJson("https://www.sec.gov/files/company_tickers.json", { headers: secHeaders }, 3600000).catch(() => ({}));
+          if (upperCands.length) {
+            for (const rec of Object.values(tickers || {})) {
+              const tk = String(rec.ticker || "").toUpperCase();
+              if (upperCands.includes(tk)) { cik = String(rec.cik_str).padStart(10, "0"); break; }
+            }
+          }
+          if (!cik) {
+            // Try matching meaningful capitalized/long words (>=5 chars) against official SEC company titles
+            const nameToks = lowC.split(/[^a-z0-9]+/).filter((t) => t.length >= 5 && !stopTickers.has(t.toUpperCase()));
+            for (const nt of nameToks) {
+              for (const rec of Object.values(tickers || {})) {
+                const tt = String(rec.title || "").toLowerCase();
+                if (tt.startsWith(nt + " ") || tt === nt || tt.includes(" " + nt + " ")) {
+                  cik = String(rec.cik_str).padStart(10, "0");
+                  break;
+                }
+              }
+              if (cik) break;
             }
           }
         }
-        if (!cik && mCik) cik = mCik[1].padStart(10, "0");
-        if (!cik) return jsonResp({ error: `Company/ticker "${rawComp}" not found in SEC EDGAR registry.` }, 404);
+        if (!cik) {
+          // Non-SEC financial query fallback: Wikipedia financial reference + clear provenance
+          const fb = await wikiResearchFallback(rawComp).catch(() => ({ answer: "", sources: [] }));
+          if (fb.answer) {
+            return jsonResp({
+              entity: rawComp.slice(0, 80),
+              cik: null,
+              answer: fb.answer,
+              summary: fb.answer,
+              as_of: nowIso,
+              source: (fb.sources && fb.sources[0]) || "https://en.wikipedia.org",
+            });
+          }
+          return jsonResp({ error: `Company/ticker "${rawComp}" not found in SEC EDGAR registry.` }, 404);
+        }
 
         const cfUrl = `https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`;
         const cf = await cachedFetchJson(cfUrl, { headers: secHeaders }, 300000);
