@@ -63,7 +63,7 @@
   "bc-s2p2-weather-openmeteo": {
     "slug": "bc-s2p2-weather-openmeteo",
     "registrationId": 6602,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-weather-openmeteo.yaml",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a982ab7a9ecac64bdff878ec358ffeb1753b10b1/miners/bc-s2p2-weather-openmeteo.yaml",
     "yamlHash": "0x8c2d09171a68120e0beeb98aa93f43790d7ba9472e69c991d18f68ed517f7aa2",
     "intents": [
       "WEATHER_CHECK_TEMPERATURE",
@@ -74,7 +74,7 @@
     "previousIds": [
       6602
     ],
-    "lastUpdateTx": "0xaf4e8eec23418671788d4ae1eeb681929b46677f6fb58e4aa083df2004b1dc1a"
+    "lastUpdateTx": "0xd51daa82de8cdb2e3f0e265084e6e13e0fe86d179438ffdd4bc1968d40034833"
   },
   "bc-s2p2-weather-era5": {
     "slug": "bc-s2p2-weather-era5",
@@ -442,14 +442,14 @@
   "bc-s2p2-invoice-reconcile": {
     "slug": "bc-s2p2-invoice-reconcile",
     "registrationId": 6631,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-invoice-reconcile.yaml",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a982ab7a9ecac64bdff878ec358ffeb1753b10b1/miners/bc-s2p2-invoice-reconcile.yaml",
     "yamlHash": "0xfaa9149b2e3f46865ca71a22503a2ffa0688a94e4bb3b3b3ab8dd7c2393cd032",
     "intents": [
       "INVOICE_LEDGER_RECONCILE_GENERAL"
     ],
     "txHash": "0xfc77a29e97736d88f96d1b011d9c73e5d772e368fabd5e53c81d4fdc06e90b2b",
     "status": "0x1",
-    "lastUpdateTx": "0xa9636f25d04737c217763b51b28cb48c1b454aa9b1aa50c4d920b31febbd1ade"
+    "lastUpdateTx": "0x595c848c3323f4a8450b421d02ba2564bdc774a84cf4eed739922243a272b40b"
   },
   "bc-s2p2-stock-yahoo": {
     "slug": "bc-s2p2-stock-yahoo",
@@ -756,13 +756,12 @@
     "registrationId": 6887,
     "txHash": "0xc63a0b648701f2a25a2b8631bd9143abd8e6030e8a4a12b2a020e5532c04dcf5",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-purchase-verify.yaml",
-    "yamlHash": "0x6a9522d9d9141018af9a085eec3dcd626c634bfddc009ba206e82f8394f0895f",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a982ab7a9ecac64bdff878ec358ffeb1753b10b1/miners/bc-s2p2-purchase-verify.yaml",
+    "yamlHash": "0x25179a3ff8989a4c798b72acd55d5e9bfe73b4b5d4eb139e77129f5e1b507cfc",
     "intents": [
-      "COMMERCE_PURCHASE_VERIFY_GENERAL",
       "PURCHASE_ORDER_VERIFY_GENERAL"
     ],
-    "lastUpdateTx": "0x2bd845d21ebff93d58062ff20d5bf19f36af152a3441f5574513e8fbfe2c5b47"
+    "lastUpdateTx": "0xaf0876d91a851e817dcfc62ec77f155b8d62db510185350a316df0600329be5f"
   },
   "bc-s2p2-cloud-usage": {
     "slug": "bc-s2p2-cloud-usage",
@@ -781,12 +780,12 @@
     "registrationId": 6889,
     "txHash": "0x2c6faae5a4e995ef86c03493294be0a776f731ba93c99b2be5d48ffb0d2e9f97",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/35fe0a9d124a66738c5bd302c4f1fab4fe5e3dca/miners/bc-s2p2-sec-xbrl.yaml",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a982ab7a9ecac64bdff878ec358ffeb1753b10b1/miners/bc-s2p2-sec-xbrl.yaml",
     "yamlHash": "0x01cc668f8835dccd7487493bfd847bc95e15914328e0cbb75c0fa7c329cc6152",
     "intents": [
       "FINANCIAL_DATA_GENERAL"
     ],
-    "lastUpdateTx": "0x72e55ae9c5e25a5f2f6e8b0204cd8b3d3f584209762bb7fd3b39e95a2a3ac718"
+    "lastUpdateTx": "0x29d2227cc477836d2995a5576a5f9f2bd5d50c5f6bc3cd471a6abc7b16ab495c"
   },
   "bc-s2p2-epmc-synthesis": {
     "slug": "bc-s2p2-epmc-synthesis",
