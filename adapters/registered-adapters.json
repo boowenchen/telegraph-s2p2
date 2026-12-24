@@ -567,5 +567,17 @@
     "registrationId": 2094,
     "txHash": "0xfcd09bea4278fdc4ce462ff9c32872e562aa4d48580609d3933cffba05ae7f26",
     "status": "0x1"
+  },
+  "hv3_LOAN_INTEREST_RATE_QUOTE": {
+    "intent": "LOAN_INTEREST_RATE_QUOTE",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv3_LOAN_INTEREST_RATE_QUOTE.safetensors",
+    "size_bytes": 3162936,
+    "keccak256": "0x798e59bd9ac3d0ea474a2fcfc1b16528d78e453afaa9ef16fcf31d0bc6ec3783",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/618b91c58e2cbcdd191571e94f3fcfb9e7701ee6/adapters/hard_v3/hv3_LOAN_INTEREST_RATE_QUOTE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv3_LOAN_INTEREST_RATE_QUOTE",
+    "registrationId": 2102,
+    "txHash": "0xaddee5257e0035b0e04c2c4f6c99bb83bbbfc1b9ecc1a82ce4bc707025896747",
+    "status": "0x1"
   }
 }
