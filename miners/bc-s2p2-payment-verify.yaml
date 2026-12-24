@@ -96,6 +96,9 @@
         }
       },
       "output": {
+        "valid": {
+          "path": "valid"
+        },
         "verdict": {
           "path": "verdict"
         },
@@ -118,6 +121,9 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
+      "valid": {
+        "type": "boolean"
+      },
       "verdict": {
         "type": "string"
       },
