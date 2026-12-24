@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-24T15:20:51Z",
-  "note": "Overall ref_overlap_acc_pct (~45%) reflects two distinct historical distributions: early Waves 1-6 (80-98% direct overlap) balanced against Waves 7-8 Goldilocks anti-shortcut inversions (4-17%), plus balanced Wave 9 (~42%). See curated_claim.json for the self-audited subset excluding extreme-shortcut and verbatim rows.",
+  "updated_utc": "2026-12-24T15:23:05Z",
+  "transparency_note": "The whole-corpus average ref_overlap_acc_pct (~45%) is a mixture of two opposite-direction wave regimes: Waves 1-6 (80.5-98.3% direct lexical overlap with truth) and Waves 7-8 Goldilocks (4.4-17.4% anti-shortcut paraphrase inversion), plus balanced Wave 9 (~42.2%). We report per-wave metrics transparently rather than presenting the pooled average as uniform shortcut elimination.",
   "overall": {
     "total_rows": 7071,
     "preference_pairs": 7039,
