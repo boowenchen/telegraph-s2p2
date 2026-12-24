@@ -543,5 +543,29 @@
     "registrationId": 2090,
     "txHash": "0xc5253dd9ff5e749ea83bb672562f2ab0308fbedb970dc16cef3b33f93384fed5",
     "status": "0x1"
+  },
+  "hv3_CODE_GENERATION": {
+    "intent": "CODE_GENERATION",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv3_CODE_GENERATION.safetensors",
+    "size_bytes": 3162928,
+    "keccak256": "0xfcf6cfa6d88c692d70ec4ef442c7e67d43851b79d23c10479b441691f07b409a",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/92518843f798cce3011100dc54441d7e11de8ab4/adapters/hard_v3/hv3_CODE_GENERATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv3_CODE_GENERATION",
+    "registrationId": 2093,
+    "txHash": "0x9b339b4b0e2205bda7ef33d64c86e8b385d5c178d411912555545859de1ee3af",
+    "status": "0x1"
+  },
+  "hv3_VULNERABILITY_TRIAGE": {
+    "intent": "VULNERABILITY_TRIAGE",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv3_VULNERABILITY_TRIAGE.safetensors",
+    "size_bytes": 3162928,
+    "keccak256": "0xf1676acfd5c533da81739e9dfa5fb049291c77566e05d45d6e7df69ea4346684",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/23c48ed9f0d973b5e716730636fae94bdbd9cdb4/adapters/hard_v3/hv3_VULNERABILITY_TRIAGE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv3_VULNERABILITY_TRIAGE",
+    "registrationId": 2094,
+    "txHash": "0xfcd09bea4278fdc4ce462ff9c32872e562aa4d48580609d3933cffba05ae7f26",
+    "status": "0x1"
   }
 }

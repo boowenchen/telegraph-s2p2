@@ -14,12 +14,12 @@ python3 verify.py --judge
 
 Zero pip installs and zero API keys required. The script performs fail-closed live checks across all three tracks:
 
-1. **Track 01 — Miners (`76` active Anjoman submissions: `63 active / 13 pending / 0 rejected`)**:
+1. **Track 01 — Miners (`75` active Anjoman submissions: `63 active / 12 pending / 0 rejected`)**:
    - Checks Cloudflare Workers `/health` (`routes = 88`, `89/89` HTTP 200 smoke checks) and runs 22 deep live probes including anti-fabrication checks (returning `UNVERIFIED` when required facts are omitted), OFAC SDN + Chainalysis + UN sanctions screening, NVD + FIRST EPSS + CISA KEV CVE triage, SEC XBRL, Open-Meteo AQI, NOAA alerts, and strict HTTP `400` validation.
    - Verifies live on-chain registration status and SHA-256 `yaml_hash` parity on `devnode.telegraphprotocol.com/api/miners/{id}`.
    - Model disclosure: 5 evidence-grounded synthesis/review routes (`/m/wiki-factcheck`, `/m/biomed-pubmed`, `/m/epmc-synthesis`, `/m/code-review`, `/m/depsdev-sec`) invoke Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`, free tier) after upstream retrieval, with deterministic fallback.
-2. **Track 02 — Evaluator Adapters (`1` active Champion + `24` pending challengers)**:
-   - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 24 pending challengers served from `https://t2.sidecoo.com` (`#1955, #1958, #1966, #1972, #1973`, `#2072–#2090`).
+2. **Track 02 — Evaluator Adapters (`1` active Champion + `26` pending challengers)**:
+   - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 26 pending challengers served from `https://t2.sidecoo.com` (`#1955, #1958, #1966, #1972, #1973`, `#2072–#2090`, `#2093–#2094`).
    - Recomputes Ethereum Keccak-256 (`0x01` domain separator) for local `.safetensors` files and matches them against manifests and live on-chain `wasm_hash`.
    - Verifies live health of `https://t2.sidecoo.com/health` (`adapterexec` deterministic runtime).
 3. **Track 03 — Evaluation Pool (`4,658` live eligible/admitted rows across `141` intents)**:

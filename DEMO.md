@@ -7,7 +7,7 @@
 
 *(The video was recorded on `2026-12-22` at 67 miners / 4,441 eval rows / 3 MCP dates; live metrics as of `2026-12-24 UTC` are summarized below.)*
 
-## 1. Track 01 — 76 Submitted Miners (`63` Active · `13` Pending)
+## 1. Track 01 — 75 Submitted Miners (`63` Active · `12` Pending)
 
 Hosted on Cloudflare Workers (`89/89` HTTP 200 smoke checks, `14/14` anti-fabrication checks, `$0.01` test USDC floor), covering finance, crypto/DeFi, regulatory filings, US OFAC SDN + Chainalysis + UN sanctions, NVD/OSV/EPSS/KEV security triage, biomedical literature, weather/air quality, and deterministic verifiers. Five synthesis/review routes (`/m/wiki-factcheck`, `/m/biomed-pubmed`, `/m/epmc-synthesis`, `/m/code-review`, `/m/depsdev-sec`) use Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`, free tier) after upstream retrieval with deterministic fallback.
 
@@ -21,10 +21,10 @@ curl -s "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev/m/cv
 
 Funded with `$10.00` Sepolia test USDC escrow (`tx 0xd9c34027d6816d909c24860bf8955c05130241d03f3f72a005ca7378a789b5f5`), covering **4 distinct UTC dates** (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24 UTC`) with redacted transcripts in [`mcp-evidence/`](mcp-evidence/).
 
-## 3. Track 02 — Active Champion (`#1825`) + 24 Pending Challengers (`t2.sidecoo.com`)
+## 3. Track 02 — Active Champion (`#1825`) + 26 Pending Challengers (`t2.sidecoo.com`)
 
 - **Active Champion**: `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%` on live devnode; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`).
-- **Pending Challengers (`24`)**: 5 Wave 5 open-benchmark adapters (`#1955, #1958, #1966, #1972, #1973`) + 19 domain adapters (`#2072–#2090`) served via permanent Cloudflare Named Tunnel `https://t2.sidecoo.com`.
+- **Pending Challengers (`26`)**: 5 Wave 5 open-benchmark adapters (`#1955, #1958, #1966, #1972, #1973`), 19 domain adapters (`#2072–#2090`), and 2 high-gain hard-domain adapters (`#2093 CODE_GENERATION` `+20.0%`, `#2094 VULNERABILITY_TRIAGE` `+26.0%`), all served via permanent Cloudflare Named Tunnel `https://t2.sidecoo.com`.
 
 ## 4. Track 03 — `4,658` Live Eligible/Admitted Rows Across `141` Intents
 

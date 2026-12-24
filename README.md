@@ -16,14 +16,14 @@ End-to-end verifiable submission across **Track 01 (Miners)**, **Track 02 (Evalu
 
 | Track | What Is Here | Live State on Devnode | Key Files |
 | --- | --- | --- | --- |
-| **Track 01 · Miners** | **76 submitted miners** on Cloudflare Workers backed by authoritative public APIs and deterministic verifiers (`$0.01` test USDC floor) | **63 active · 13 pending · 0 rejected** (`0` disqualified; Epoch 266 rank `#6/265`) | [`miners/`](miners/), [`worker/index.js`](worker/index.js) |
-| **Track 02 · Evaluators** | **25 submitted LoRA-v2 adapters** targeting pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1`, bit-exact verified via `adapterexec` | **1 active Champion** (`#1825 IMAGE_CAPTIONING`, `81.48%`) + **24 pending challengers** on `t2.sidecoo.com` | [`adapters/`](adapters/), [`track2/`](track2/) |
+| **Track 01 · Miners** | **75 submitted miners** on Cloudflare Workers backed by authoritative public APIs and deterministic verifiers (`$0.01` test USDC floor) | **63 active · 12 pending · 0 rejected** (`0` disqualified; Epoch 266 rank `#6/265`) | [`miners/`](miners/), [`worker/index.js`](worker/index.js) |
+| **Track 02 · Evaluators** | **27 submitted LoRA-v2 adapters** targeting pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1`, bit-exact verified via `adapterexec` | **1 active Champion** (`#1825 IMAGE_CAPTIONING`, `81.48%`) + **26 pending challengers** on `t2.sidecoo.com` | [`adapters/`](adapters/), [`track2/`](track2/) |
 | **Track 03 · Eval Pool** | Multi-domain preference pairs and 32 keyless `truth_source` YAMLs with authoritative public provenance (`0` raw text published) | **4,658 live eligible/admitted rows across 141 intents** (`4,156` curated primary set; `2,057` anti-shortcut core) | [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md), [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
 | **MCP Consumption** | Wallet-escrow queries via `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`, `$10` Sepolia test USDC escrow) | **4 distinct UTC dates** (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24`) | [`mcp-evidence/`](mcp-evidence/) |
 
 ---
 
-## Track 01 — Miners (`76` Active Submissions · `63` Active / `13` Pending)
+## Track 01 — Miners (`75` Active Submissions · `63` Active / `12` Pending)
 
 All submitted miners run on a single Cloudflare Workers edge runtime (`worker/index.js`, `89/89` HTTP 200 smoke checks, `14/14` anti-fabrication checks returning `UNVERIFIED` when required facts are absent) with parallel multi-upstream failover, 30-second isolate caching, and the `$0.01` test USDC floor.
 
@@ -102,7 +102,6 @@ Full Sepolia receipts: [`miners/registered-miners.json`](miners/registered-miner
 | `7100` | `bc-s2p2-sc-audit` | `SMART_CONTRACT_AUDIT_GENERAL` | `0x43672157f2d4...` |
 | `7101` | `bc-s2p2-transit-lock` | `TRAVEL_TRANSIT_LOCK_GENERAL` | `0xad9921237a19...` |
 | `7102` | `bc-s2p2-commerce-verify` | `COMMERCE_PURCHASE_VERIFY_GENERAL` | `0x8caa499800a0...` |
-| `7103` | `bc-s2p2-fare-rules` | `FARE_RULE_VERIFY_GENERAL` | `0x19bebbffc801...` |
 | `7105` | `bc-s2p2-media-auth` | `MEDIA_AUTHENTICITY_CHECK_GENERAL, MEDIA_FORENSIC_VERIFY_GENERAL` | `0x34ac18116d95...` |
 | `7107` | `bc-s2p2-entity-extract` | `ENTITY_EXTRACTION_GENERAL` | `0x974e26149fda...` |
 | `7108` | `bc-s2p2-shipment-risk` | `SHIPMENT_DELAY_RISK_GENERAL` | `0x03426ff479c8...` |
@@ -113,7 +112,7 @@ Full Sepolia receipts: [`miners/registered-miners.json`](miners/registered-miner
 
 ---
 
-## Track 02 — Evaluator Adapters (`1` Active Champion + `24` Pending Challengers)
+## Track 02 — Evaluator Adapters (`1` Active Champion + `26` Pending Challengers)
 
 All adapters target pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), pass double-run bit-exact verification via official `adapterexec`, and serve deterministically behind Cloudflare Named Tunnel `https://t2.sidecoo.com` with HTTP 200 chunked keepalive.
 
@@ -130,6 +129,14 @@ Trained and gated on open-licensed academic benchmarks (`0` Track 03 rows used; 
 | **`1966`** | `AI_TEXT_DETECTION` | RAID (`MIT`, ACL 2024) | `pending` | `37.50%` | **`93.50%`** | [`MODEL_CARD`](adapters/wave5/AI_TEXT_DETECTION.MODEL_CARD.md) |
 | **`1972`** | `TEXT_CLASSIFICATION` | AG News + DBpedia-14 (`CC BY-SA 3.0`) | `pending` | `66.50%` | **`96.25%`** | [`MODEL_CARD`](adapters/wave5/TEXT_CLASSIFICATION.MODEL_CARD.md) |
 | **`1973`** | `URL_SCAN` | Phishing URL (`CC BY 4.0`) | `pending` | `47.00%` | **`94.00%`** | [`MODEL_CARD`](adapters/wave5/URL_SCAN.MODEL_CARD.md) |
+
+### High-Gain Hard-Domain Series (`#2093–#2094`, `https://t2.sidecoo.com/run/hv3_<FAMILY>`)
+Trained with 5-epoch official PEFT LoRA-v2 (`rank=8, alpha=16`, `0%` Track 03 reuse) on symmetric `--check-data`-passing hard domain pairs, gated on unseen held-out accuracy gain, 70-pair cross-domain natural Q&A preservation, and live bit-exact `adapterexec` scoring:
+
+| Reg ID | Intent Family | State | Unseen Hard Test (Base → Tuned) | 70-Pair Natural Guard | Live `adapterexec` Probe | Verification |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`2093`** | `CODE_GENERATION` | `pending` | `79.0%` → **`99.0%` (`+20.0%`)** | **`68/70` (`97.1%`, `0` drop)** | **`10/10` (`bit_exact`)** | [`verify.json`](adapters/hard_v3/hv3_CODE_GENERATION.verify.json) |
+| **`2094`** | `VULNERABILITY_TRIAGE` | `pending` | `74.0%` → **`100.0%` (`+26.0%`)** | **`67/70` (`95.7%`, `1` drop)** | **`10/10` (`bit_exact`)** | [`verify.json`](adapters/hard_v3/hv3_VULNERABILITY_TRIAGE.verify.json) |
 
 ### Permanent-Endpoint Domain Challengers (`#2072–#2090`, `https://t2.sidecoo.com`)
 19 additional bit-exact `lora-v2` challengers trained with symmetric 50/50 `--check-data`-passing corpora (`0%` Track 03 overlap), queued on devnode across uncovered and target families:
@@ -176,4 +183,4 @@ curl -s https://devnode.telegraphprotocol.com/api/wasm/1825
 
 ---
 
-*Submission hygiene: Retired/superseded registrations withdrawn from Anjoman — Miners: `#6611, #6626, #6743, #6749, #6802, #7093, #7094, #7095, #7098, #7104, #7106, #7109, #7110`; Adapters: `#1824, #1826, #1827, #1835, #1836, #1837, #1838, #1893, #1894, #1895, #1896, #1897, #1940, #1978`. Full cross-track isolation and dataset audit details are in [`INTEGRITY.md`](INTEGRITY.md).*
+*Submission hygiene: Retired/superseded registrations withdrawn from Anjoman — Miners: `#6611, #6626, #6743, #6749, #6802, #7093, #7094, #7095, #7098, #7103, #7104, #7106, #7109, #7110`; Adapters: `#1824, #1826, #1827, #1835, #1836, #1837, #1838, #1893, #1894, #1895, #1896, #1897, #1940, #1978`. Full cross-track isolation and dataset audit details are in [`INTEGRITY.md`](INTEGRITY.md).*
