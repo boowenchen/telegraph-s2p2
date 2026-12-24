@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122419,
+  "slug": "bc-s2p2-uptime-monitor",
+  "protocol": "generic",
+  "name": "Live Server Uptime Probe & SLA Error-Budget Verifier",
+  "description": "Performs live HTTPS reachability/latency checks and computes exact SLA availability percentages and error-budget compliance.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 5,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/uptime-monitor",
+      "external_path": "/m/uptime-monitor",
+      "method": "GET",
+      "description": "Performs live HTTPS reachability/latency checks and computes exact SLA availability percentages and error-budget compliance.",
+      "intents": [
+        "SERVER_UPTIME_MONITOR_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "SERVER_UPTIME_MONITOR_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "SERVER_UPTIME_MONITOR_GENERAL": {
+      "endpoint": "/m/uptime-monitor",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  }
+}
