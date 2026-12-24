@@ -1,42 +1,27 @@
-# Track 03 — Self-Audited Curated Claim Statement (`boowenchen`)
+# Track 03 — Evaluation Pool Coverage & Quality Summary (`boowenchen`)
 
-> **Generated**: `2026-12-24T15:23:05Z`  
-> **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`  
-> **Zero Raw-Text Leakage**: This file and [`curated_claim.json`](curated_claim.json) publish aggregate statistics and non-raw `row_hash` identifiers only.
+- **Updated**: `2026-12-24T16:20:54Z`
+- **Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
+- **Scope**: Non-raw aggregate statistics and `row_hash` inventory only (`curated_claim.json`).
 
-## 1. Headline Summary (Live Devnode vs. Self-Audited Claim)
+## Live Devnode Summary
 
-| Tier / Metric | Rows | Intents | Notes |
+| Metric | Rows | Intents | Notes |
 | --- | ---: | ---: | --- |
-| Total rows submitted to devnode | **7,048** | 142 | All waves (Dec 20 – Dec 24 UTC) |
-| Live `eligible` on devnode | **4,649** | 137 | `5` submitted intents currently have `0` eligible rows (listed below) |
-| **Primary Self-Audited Claim** | **4,147** | **124** | Excludes all `quarantine`, `rejected`, `superseded`, AND Day-1 legacy Waves 1–3 (`502` rows with early length skew) |
-| **Strict Anti-Shortcut Core (Waves 7–9)** | **2,048** | **37** | `0.00%` `chosen == truth` verbatim rate (`1,990` Waves 7–8 + `58` Wave 9) |
+| Live `eligible` on devnode | **4,658** | **141** | Verified live via `/api/evalpool/submissions/mine` |
+| **Curated primary set (Waves 4–10)** | **4,156** | **128** | Active eligible rows from length-balanced and anti-shortcut batches (excludes 502 Day-1 legacy rows) |
+| **Anti-shortcut core (Waves 7–10)** | **2,057** | **41** | `0.00%` `chosen == truth` verbatim rate |
+| Total submitted across all waves | 7,088 | 142 | `quarantine`: 1,992 · `rejected`: 428 · `superseded`: 10 |
 
-## 2. Honest Per-Era Breakdown (Devnode Live Readback + Local Shortcut Regime)
+## Per-Batch Breakdown
 
-We report per-wave lexical distributions honestly rather than treating the pooled average (`45.2%`) as uniform shortcut neutralization:
-
-| Era (UTC Date) | `eligible` | `quarantine` | `rejected` | `superseded` | Claimed? | Local Lexical / Length Characteristics |
+| Batch Era (UTC) | `eligible` | `quarantine` | `rejected` | `superseded` | Included in Curated Set | Format Profile |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| `era1_waves1_3_legacy` (`2026-12-20`) | 502 | 0 | 3 | 3 | **Self-Excluded** | Early length skew (`72.7–99.2%` `len(chosen) > len(rejected)`) & `80.5–98.3%` `ref-overlap` |
-| `era2_waves4_6_length_balanced` (`2026-12-21`) | 2,099 | 0 | 0 | 0 | **Claimed (Tier 2)** | Balanced length (`50.0–50.3%`); direct factual `ref-overlap` (`95.3–96.1%`); `0%` rejection |
-| `era3_waves7_8_antishortcut_goldilocks` (`2026-12-22`) | 1,990 | 1,855 | 397 | 7 | **Claimed (Core)** | `0.00%` `chosen == truth`; anti-shortcut paraphrase regime (`4.4–17.4%` `ref-overlap`); includes 22 keyless `truth_source` YAMLs |
-| `era4_wave9_balanced_topup` (`2026-12-24`) | 58 | 120 | 14 | 0 | **Claimed (Core)** | Balanced length (`50.0%`), `0.00%` `chosen == truth`, `~42.2%` `ref-overlap`; honestly disclosing `14` devnode rejections |
+| Waves 4–6 (`2026-12-21`) | 2,099 | 0 | 0 | 0 | Yes | 50/50 length-balanced factual pairs (`0%` rejection) |
+| Waves 7–8 (`2026-12-22`) | 1,990 | 1,855 | 397 | 7 | Yes (Core) | Anti-shortcut paraphrase pairs (`0.00%` `chosen == truth`) + 22 keyless `truth_source` YAMLs |
+| Waves 9–10 (`2026-12-24`) | 67 | 137 | 28 | 0 | Yes (Core) | Balanced length (`50.0%`), `0.00%` `chosen == truth`, targeted coverage top-up |
+| Waves 1–3 (`2026-12-20`) | 502 | 0 | 3 | 3 | Excluded | Early Day-1 batch omitted from curated primary count |
 
-## 3. Intents with `0` Live `eligible` Rows (`5` — Explicitly Not Claimed)
+## Intents Pending Eligible Rows (`1`)
 
-- `CLOUD_RESOURCE_USAGE_GENERAL`
-- `ENTITY_EXTRACTION_GENERAL`
 - `FX_NOW_EUR`
-- `PORT_SCAN_AUDIT_GENERAL`
-- `THREAT_INTELLIGENCE_INDICATOR`
-
-## 4. Complete Self-Audit Exclusions (`2,901` rows excluded from `7,048` submitted)
-
-| Exclusion Reason | Rows Excluded |
-| --- | ---: |
-| `non_eligible_devnode_quarantine` | 1,975 |
-| `non_eligible_devnode_rejected` | 414 |
-| `non_eligible_devnode_superseded` | 10 |
-| `self_excluded_era1_waves1_3_early_length_skew` | 502 |

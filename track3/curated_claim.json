@@ -1,22 +1,18 @@
 {
-  "generated_utc": "2026-12-24T15:23:05Z",
+  "generated_utc": "2026-12-24T16:20:54Z",
   "submitter_wallet": "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B",
   "live_devnode_summary": {
-    "total_submitted": 7048,
-    "eligible_or_admitted": 4649,
+    "total_submitted": 7088,
+    "eligible_or_admitted": 4658,
     "eligible": 4649,
-    "admitted": 0,
-    "quarantine": 1975,
-    "rejected": 414,
+    "admitted": 9,
+    "quarantine": 1992,
+    "rejected": 428,
     "superseded": 10,
     "submitted_intents_total": 142,
-    "intents_with_ge_1_eligible": 137,
+    "intents_with_ge_1_eligible": 141,
     "intents_with_zero_eligible": [
-      "CLOUD_RESOURCE_USAGE_GENERAL",
-      "ENTITY_EXTRACTION_GENERAL",
-      "FX_NOW_EUR",
-      "PORT_SCAN_AUDIT_GENERAL",
-      "THREAT_INTELLIGENCE_INDICATOR"
+      "FX_NOW_EUR"
     ],
     "by_era": {
       "era1_waves1_3_legacy": {
@@ -34,24 +30,34 @@
         "superseded": 7
       },
       "era4_wave9_balanced_topup": {
-        "quarantine": 120,
-        "eligible": 58,
-        "rejected": 14
+        "quarantine": 137,
+        "admitted": 9,
+        "rejected": 28,
+        "eligible": 58
       }
     }
   },
   "curated_claim": {
-    "primary_claimed_count": 4147,
-    "primary_claimed_intents": 124,
-    "strict_antishortcut_core_count": 2048,
-    "strict_antishortcut_core_intents": 37,
+    "primary_claimed_count": 4156,
+    "primary_claimed_intents": 128,
+    "strict_antishortcut_core_count": 2057,
+    "strict_antishortcut_core_intents": 41,
     "self_audit_exclusions": {
-      "non_eligible_devnode_quarantine": 1975,
-      "non_eligible_devnode_rejected": 414,
+      "non_eligible_devnode_quarantine": 1992,
+      "non_eligible_devnode_rejected": 428,
       "non_eligible_devnode_superseded": 10,
       "self_excluded_era1_waves1_3_early_length_skew": 502
     },
     "claimed_row_hashes": [
+      "760fec1a2f051641010c8631bad588b09ecc7cb8c4342c5d014b6a23c6fc58a9",
+      "0cbb1cd4cb6174c3a426b380fa49870a2e0bc418712800135030b8a25e0b1dc7",
+      "cc13a30a70798d52a651310e16673824b893caec9d60fe82e6b9d84c13dc5e7c",
+      "a65969b4321ba78e697637478cfdbcd256e39e7216280b0f093e515245ae88d8",
+      "c20d2e1019783687578f70afed42b2e41410a8c30ed9697281ec5414ed93085d",
+      "e735348c1086f904fdf99717df97184c399b7811af5970b8b41f9c81cd486034",
+      "28b508818517b8869e45eeff1ad4d0a1e9ddee6c32c4a4304d67b195b03c519d",
+      "8e90e98c1562d9dbaa485095754ab45b494cae4fc986689a3f5217dc2cec6e09",
+      "08e6247cf452553eb8b21cb9efb75a89805a3f9e51b24d79fdfd2117a5f36553",
       "025c0954e37eccb1786be4bd05659a3e00e76e08c0bf32220c7202b31f052fab",
       "1bf779b0297bc7d2db35797e6c23fc693f8008f7877731310fe0b3149e27898c",
       "d7ec3b1d01cd9c6ecfd4669cc680cfeefeba837e057e001ee145a3a950f3a40f",

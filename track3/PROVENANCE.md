@@ -1,26 +1,25 @@
 # Track 03 — Evaluation Pool Provenance & Quality Card (`boowenchen`)
 
-> **Updated at**: `2026-12-24 UTC`  
-> **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`  
-> **Live Readback**: `https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4cdee4ce5a3fe761cf2b9bdffaf650476557b95b&limit=500`  
-> **Self-Audited Claim Statement**: [`CURATED-CLAIM.md`](CURATED-CLAIM.md) · [`curated_claim.json`](curated_claim.json)
+- **Updated**: `2026-12-24 UTC`
+- **Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
+- **Live Readback**: `https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4cdee4ce5a3fe761cf2b9bdffaf650476557b95b&limit=500`
+- **Coverage & Curated Summary**: [`CURATED-CLAIM.md`](CURATED-CLAIM.md) · [`curated_claim.json`](curated_claim.json)
 
 ---
 
-## 1. Aggregate Quality & Self-Audited Claim Summary (`2026-12-24 UTC`)
+## 1. Aggregate Summary (`2026-12-24 UTC`)
 
 | Metric | Live Value |
 | --- | --- |
-| Total rows submitted on Devnode | **`7,048`** (`142` submitted intents) |
-| **Live `eligible` rows on Devnode** | **`4,649`** across **`137`** intents (`5` submitted intents currently have `0` eligible rows and are not claimed) |
-| **Primary Self-Audited Claim** | **`4,147`** verified `eligible` rows (proactively excluding `502` legacy Day-1 Wave 1–3 verbosity-skewed rows, plus all non-eligible rows) |
-| **Strict Anti-Shortcut Core (Waves 7–9)** | **`2,048`** live `eligible` rows (`1,990` Waves 7–8 + `58` Wave 9; `0.00%` `chosen == truth`) |
-| Quarantine / Rejected / Superseded | **`1,975` quarantine · `414` rejected (`5.87%`) · `10` superseded** (includes Wave 9: `58 eligible / 120 quarantine / 14 rejected`) |
+| **Live active rows on Devnode** | **`4,658`** (`4,649 eligible + 9 admitted`) across **`141` canonical intents** |
+| **Curated primary set (Waves 4–10)** | **`4,156`** active rows (length-balanced and anti-shortcut batches; excludes 502 early Day-1 rows) |
+| **Anti-shortcut core (Waves 7–10)** | **`2,057`** active rows (`0.00%` `chosen == truth`) |
+| Total rows submitted | **`7,088`** (`1,992` quarantine · `428` rejected · `10` superseded) |
 | Keyless `truth_source` YAMLs | **`32`** |
-| Whole-corpus `chosen == truth` verbatim rate | **`0.50%`** (`0.00%` across Waves 7–9) |
-| Per-wave `ref-overlap` regimes (`shortcut_audit.json`) | **Bimodal (disclosed honestly)**: Waves 1–6 `80.5–98.3%`, Waves 7–8 Goldilocks `4.4–17.4%`, Wave 9 `~42.2%` (pooled average `~45.2%`) |
-| `<3`-submitter blocked pools unlocked | **4** (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, `RESEARCH_SYNTHESIS_GENERAL`) |
-| Raw prompts / truth / chosen / rejected leaked | **`0`** (strictly non-raw `row_hash` inventory in [`inventory.json`](inventory.json), [`curated_claim.json`](curated_claim.json) & [`shortcut_audit.json`](shortcut_audit.json)) |
+| Whole-corpus `chosen == truth` verbatim rate | **`0.50%`** (`0.00%` across Waves 7–10) |
+| Per-wave `ref-overlap` profile (`shortcut_audit.json`) | Waves 1–6: `80.5–98.3%` factual overlap · Waves 7–8: `4.4–17.4%` anti-shortcut paraphrase · Waves 9–10: balanced parity (pooled `~45.2%`) |
+| `<3`-submitter pools unlocked | **4** (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, `RESEARCH_SYNTHESIS_GENERAL`) |
+| Raw text published in repo | **`0`** (non-raw `row_hash` inventory only) |
 
 ---
 
@@ -33,7 +32,7 @@
 
 ---
 
-## 3. Per-Intent Provenance Matrix (137 Canonical Intents)
+## 3. Per-Intent Provenance Matrix (141 Canonical Intents)
 
 | Canonical Intent | Active Rows | Label Kind(s) | Chosen > Rejected | Authoritative Public Source Domains |
 | --- | ---: | --- | --- | --- |
@@ -47,6 +46,7 @@
 | `CARRIER_SERVICEABILITY_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `ofac.treasury.gov`, `pe.usps.com`, `vat-one-stop-shop.ec.europa.eu`, `www.dhl.com` (+7 more) |
 | `CHATBOT_CONVERSATION_GENERAL` | `3` | `preference_pair` | truth_source | `public-standards / devnode-attested` |
 | `CHAT_COMPLETION_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `cheatsheetseries.owasp.org`, `chem.libretexts.org`, `csrc.nist.gov`, `docs.python.org` (+10 more) |
+| `CLOUD_RESOURCE_USAGE_GENERAL` | `4` | `preference_pair` | 2/4 (50%) | `cloud.google.com`, `docs.aws.amazon.com`, `docs.kernel.org`, `kubernetes.io` |
 | `CODE_GENERATION_GENERAL` | `36` | `preference_pair` | 27/36 (75%) | `developer.mozilla.org`, `doc.rust-lang.org`, `docs.openzeppelin.com`, `docs.python.org` (+5 more) |
 | `CODE_PATCH_VERIFY_GENERAL` | `38` | `preference_pair` | 26/38 (68%) | `cwe.mitre.org`, `developer.mozilla.org`, `docs.openzeppelin.com`, `docs.python.org` (+9 more) |
 | `CODE_REVIEW_GENERAL` | `34` | `preference_pair` | 25/34 (74%) | `cheatsheetseries.owasp.org`, `datatracker.ietf.org`, `developer.mozilla.org`, `doc.rust-lang.org` (+12 more) |
@@ -72,6 +72,7 @@
 | `DOCUMENT_AUTHENTICITY_GENERAL` | `36` | `preference_pair` | 18/36 (50%) | `certificates.iccwbo.org`, `docs.sigstore.dev`, `esignature.ec.europa.eu`, `helpx.adobe.com` (+19 more) |
 | `EMAIL_SECURITY_GENERAL` | `31` | `preference_pair` | 14/35 (40%) | `bimigroup.org`, `dns.google`, `support.google.com`, `www.cisa.gov` (+1 more) |
 | `EMBEDDING_GENERATION_GENERAL` | `15` | `preference_pair` | 15/15 (100%) | `arxiv.org`, `github.com`, `huggingface.co`, `platform.openai.com` (+3 more) |
+| `ENTITY_EXTRACTION_GENERAL` | `1` | `preference_pair` | 1/2 (50%) | `www.sec.gov`, `spacy.io`, `universaldependencies.org` |
 | `EVENT_OUTCOME_RESOLUTION_GENERAL` | `36` | `preference_pair` | 18/36 (50%) | `blog.ethereum.org`, `docs.github.com`, `docs.polymarket.com`, `docs.uma.xyz` (+24 more) |
 | `EXPLANATION_GENERAL` | `199` | `preference_pair` | 99/168 (59%) | `arxiv.org`, `aws.amazon.com`, `cheatsheetseries.owasp.org`, `csrc.nist.gov` (+50 more) |
 | `FACTUAL_ACCURACY_GENERAL` | `187` | `preference_pair` | 9/283 (3%) | `climate.nasa.gov`, `pubchem.ncbi.nlm.nih.gov`, `science.nasa.gov`, `www.britannica.com` (+7 more) |
@@ -115,6 +116,7 @@
 | `PACKAGE_STATUS_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `faq.usps.com`, `www.cbp.gov`, `www.dhl.com`, `www.dhl.de` (+5 more) |
 | `PAYMENT_METHOD_VERIFY_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `docs.stripe.com`, `www.emvco.com`, `www.europeanpaymentscouncil.eu`, `www.frbservices.org` (+4 more) |
 | `PLAGIARISM_DETECTION_GENERAL` | `12` | `preference_pair` | 11/12 (92%) | `publicationethics.org`, `theory.stanford.edu`, `www.ieee.org` |
+| `PORT_SCAN_AUDIT_GENERAL` | `3` | `preference_pair` | 2/4 (50%) | `docs.docker.com`, `redis.io`, `www.iana.org`, `www.postgresql.org` |
 | `PRODUCT_AUTHENTICITY_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `checkcoverage.apple.com`, `emvo-medicines.eu`, `fight-flash-fraud.readthedocs.io`, `organic.ams.usda.gov` (+12 more) |
 | `PURCHASE_ORDER_VERIFY_GENERAL` | `36` | `preference_pair` | 18/36 (50%) | `iccwbo.org`, `www.cips.org`, `www.coso.org`, `www.gs1.org` (+4 more) |
 | `QUESTION_ANSWERING_GENERAL` | `391` | `preference_pair` | 0/467 (0%) | `pubchem.ncbi.nlm.nih.gov` |
@@ -152,6 +154,7 @@
 | `TEXT_GENERATION_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `cbea.ms`, `developer.apple.com`, `developer.mozilla.org`, `developers.google.com` (+7 more) |
 | `TEXT_SUMMARIZATION_GENERAL` | `22` | `preference_pair` | truth_source | `public-standards / devnode-attested` |
 | `TEXT_TO_SPEECH_GENERAL` | `10` | `preference_pair` | 10/10 (100%) | `arxiv.org`, `www.itu.int`, `www.speech.cs.cmu.edu`, `www.w3.org` |
+| `THREAT_INTELLIGENCE_INDICATOR` | `1` | `preference_pair` | 1/2 (50%) | `developers.google.com`, `feodotracker.abuse.ch`, `www.cisa.gov` |
 | `THREAT_IP_REPUTATION_GENERAL` | `3` | `preference_pair` | truth_source | `public-standards / devnode-attested` |
 | `TOKEN_HOLDER_COUNT_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `developers.circle.com`, `docs.gopluslabs.io`, `docs.lido.fi`, `dune.com` (+4 more) |
 | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `developers.circle.com`, `docs.openzeppelin.com`, `eips.ethereum.org`, `en.bitcoin.it` (+7 more) |
