@@ -15,19 +15,19 @@ python3 verify.py --judge
 ```
 
 What `--judge` verifies live (fail-closed, zero dependencies beyond Python 3 stdlib):
-1. **Track 01 (67 Live Edge Miners & On-Chain Integrity)**:
-   - Confirms Cloudflare Workers `/health` (`routes = 67`, zero-key edge runtime).
-   - Runs **11 adversarial, expansion & missing-parameter probes** (strict HTTP `400` on missing inputs, truthful `False`/`Unverified` claim rejection, live SEC EDGAR XBRL, Open-Meteo AQ, NOAA/NWS alerts, Europe PMC synthesis, deterministic base-10 purchase/invoice/contract math, and multi-RPC Ethereum queries).
-   - Audits all 67 registered miners on `devnode.telegraphprotocol.com/api/miners/{id}`: exact `yaml_hash` parity with pinned GitHub raw commits and zero disqualifications.
-2. **Track 02 (Live On-Chain Champion + 7 Shipped Wave 5 Public-Benchmark Adapters)**:
-   - Verifies live on-chain **Champion `#1825 IMAGE_CAPTIONING`** (`22/27 = 81.48%`, dethroned incumbent!) and all 7 shipped Wave 5 public-benchmark adapters (`#1940 GRAMMAR_SPELL_CHECK`, `#1955 FACT_CHECK`, `#1958 CONTENT_VERIFICATION`, `#1966 AI_TEXT_DETECTION`, `#1972 TEXT_CLASSIFICATION`, `#1973 URL_SCAN`, `#1978 FRAUD_DETECTION`) on `devnode.telegraphprotocol.com/api/wasm/{id}`.
+1. **Track 01 (89 Live Edge Miners & On-Chain Integrity)**:
+   - Confirms Cloudflare Workers `/health` (`routes = 88`, zero-key edge runtime, `89/89` smoke PASS).
+   - Runs **15 adversarial, blue-ocean & missing-parameter probes** (strict HTTP `400` on missing inputs, truthful `False`/`Unverified` claim rejection, live SEC EDGAR XBRL, Open-Meteo AQ, NOAA/NWS alerts, Europe PMC synthesis, ISO 7812 Luhn/IBAN/ABA payment verification, SWC-115 smart contract audit, SKU ATP inventory math, SLA uptime math, and deterministic base-10 purchase/invoice/contract math).
+   - Audits all 89 registered miners on `devnode.telegraphprotocol.com/api/miners/{id}`: exact `yaml_hash` parity with pinned GitHub raw commits and zero disqualifications.
+2. **Track 02 (Live On-Chain Champion + 25 Permanent-Endpoint Challengers on `t2.sidecoo.com`)**:
+   - Verifies live on-chain **Champion `#1825 IMAGE_CAPTIONING`** (`22/27 = 81.48%`, dethroned incumbent!) plus 25 permanent-endpoint challengers on `https://t2.sidecoo.com` (Wave 5 public-benchmark `#1955–#1978`, permanent verified challengers `#2072–#2077`, pre-trained `NO_CHAMP` `#2078–#2081`, and Stage 2B gentle official PEFT `#2082–#2090`) on `devnode.telegraphprotocol.com/api/wasm/{id}`.
    - Recomputes full Ethereum Keccak-256 (`0x01` domain separator) of every `.safetensors` artifact and matches it against local manifests and live on-chain `wasm_hash`.
    - Verifies live health of the permanent Cloudflare Named Tunnel (`https://t2.sidecoo.com/health`) running official `adapterexec`.
-3. **Track 03 (`4,441` Pure `eligible` Rows Across `137/137` Intents)**:
-   - Queries live `devnode.telegraphprotocol.com/api/evalpool/submissions/mine` confirming **`4,441` pure `eligible` rows** across all **`137/137`** active canonical intents (100% catalog coverage).
-   - Audits whole-corpus anti-shortcut stats (`track3/shortcut_audit.json`: `ref-overlap = 44.71%`, `chosen == truth = 0.51%`, `32` keyless `truth_source` YAMLs) with zero raw prompts exposed.
-4. **End-to-End Telegraph MCP Escrow Proof (3 Distinct UTC Dates)**:
-   - Verifies redacted `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`) wallet-escrow transcripts across `2026-12-20`, `2026-12-21`, and `2026-12-22 UTC` (`27/27` calls, `CLEAN` secret-leak check).
+3. **Track 03 (`4,649` Pure `eligible` Rows Across `137/137` Intents)**:
+   - Queries live `devnode.telegraphprotocol.com/api/evalpool/submissions/mine` confirming **`4,649` pure `eligible` rows** across all **`137/137`** active canonical intents (100% catalog coverage).
+   - Audits whole-corpus anti-shortcut stats (`track3/shortcut_audit.json`: `ref-overlap = 45.18%`, `chosen == truth = 0.50%`, `32` keyless `truth_source` YAMLs) with zero raw prompts exposed.
+4. **End-to-End Telegraph MCP Escrow Proof (4 Distinct UTC Dates)**:
+   - Verifies redacted `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`) wallet-escrow transcripts across `2026-12-20`, `2026-12-21`, `2026-12-22`, and `2026-12-24 UTC` (`CLEAN` secret-leak check).
 
 ---
 
@@ -35,10 +35,10 @@ What `--judge` verifies live (fail-closed, zero dependencies beyond Python 3 std
 
 | Track | Official Judging Focus | Delivered Engineering Evidence |
 |---|---|---|
-| **Track 01 — Miners** | Authoritative data, uptime, accuracy, breadth, honest failure handling | **67 distinct zero-key miners** on Cloudflare Workers edge (`0` disqualified, Epoch 249 **5 Top-3s / 13 Top-10s / `0.9108` non-zero mean** including **#1 & #2 `CRYPTO_PRICE_USD`**, **#3 `CURRENCY_EXCHANGE_CONVERT`**, **#3 `WEATHER_FORECAST_VERIFY_GENERAL`**; `25/25` regression tests PASS). |
-| **Track 02 — Evaluator Adapters** | Real evaluation gain, determinism (`adapterexec`), zero leakage, generalization | **Live On-Chain Champion `#1825 IMAGE_CAPTIONING` (`81.48%`)** + **7 Shipped Wave 5 Public-Benchmark Adapters** (`#1940` BLiMP `+49.0%`, `#1955` VitaminC `+42.0%`, `#1958` VitaminC `+17.2%`, `#1966` RAID `+56.0%`, `#1972` AG News/DBpedia `+29.8%`, `#1973` Phishing URL `+47.0%`, `#1978` Enron/SMS Fraud `+50.5%`; all `McNemar p <= 9.46e-18`, all `+6.3%–15.7%` Guard gain; 3 additional benchmarks honestly held back under frozen `>= 80%` gate — [`track2/WAVE5-REPORT.md`](track2/WAVE5-REPORT.md)). |
-| **Track 03 — Evaluation Pool** | Catalog coverage, primary-source provenance, low rejection rate, anti-shortcut quality | **`4,441` pure `eligible` rows across `137/137` intents (100% catalog coverage)**, 32 keyless `truth_source` YAMLs, 4 unlocked `<3`-submitter pools, whole-corpus `ref-overlap` neutralized to **`44.71%`**, `0` raw prompt leaks ([`track3/PROVENANCE.md`](track3/PROVENANCE.md)). |
-| **Operational Proof & Transparency** | Reproducibility, real MCP usage, honest disclosure | One-command `verify.py --judge`, 3-day UTC MCP v2.4.4 escrow transcripts, [`v2.0-demo`](DEMO.md), per-adapter Model Cards, and [`INTEGRITY.md`](INTEGRITY.md). |
+| **Track 01 — Miners** | Authoritative data, uptime, accuracy, breadth, honest failure handling | **89 distinct zero-key miners** (`88` Cloudflare Workers edge routes, `0` disqualified, `89/89` smoke PASS + `25/25` regression PASS, peak Epoch 261 **#6 / 282** with `0.825` non-zero mean; Wave 5 adds 22 low-competition blue-ocean intents `#7093–#7114`). |
+| **Track 02 — Evaluator Adapters** | Real evaluation gain, determinism (`adapterexec`), zero leakage, generalization | **Live On-Chain Champion `#1825 IMAGE_CAPTIONING` (`81.48%`)** + **25 permanent-endpoint challengers on `https://t2.sidecoo.com`**: 6 pending Wave 5 public-benchmark adapters (`#1955–#1978`, `McNemar p <= 9.46e-18`, `+6.3%–15.7%` Guard gain), 6 permanent verified PK/no-champ challengers (`#2072–#2077`), 4 pre-trained `NO_CHAMP` adapters (`#2078–#2081`), and 9 Stage 2B gentle official PEFT `#1825`-recipe adapters (`#2082–#2090`). |
+| **Track 03 — Evaluation Pool** | Catalog coverage, primary-source provenance, low rejection rate, anti-shortcut quality | **`4,649` pure `eligible` rows across `137/137` intents (100% catalog coverage)**, 32 keyless `truth_source` YAMLs, 4 unlocked `<3`-submitter pools, whole-corpus `ref-overlap` neutralized to **`45.18%`**, `0` raw prompt leaks ([`track3/PROVENANCE.md`](track3/PROVENANCE.md)). |
+| **Operational Proof & Transparency** | Reproducibility, real MCP usage, honest disclosure | One-command `verify.py --judge`, 4-day UTC MCP v2.4.4 escrow transcripts, [`v2.0-demo`](DEMO.md), per-adapter Model Cards, and [`INTEGRITY.md`](INTEGRITY.md). |
 
 ---
 
@@ -59,3 +59,4 @@ What `--judge` verifies live (fail-closed, zero dependencies beyond Python 3 std
 | `2026-12-20` | [`mcp-evidence/2026-12-20-utc-mcp-wallet.json`](./mcp-evidence/2026-12-20-utc-mcp-wallet.json) | 9/9 PASS (discovery + 5 paid `telegraph_ask` + account reconciliation) | `$0.01` Sepolia testUSDC | `CLEAN` |
 | `2026-12-21` | [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](./mcp-evidence/2026-12-21-utc-mcp-wallet.json) | 9/9 PASS (3 ranked `telegraph_ask` + 3 direct `telegraph_ask_miner`) | `$0.01` Sepolia testUSDC | `CLEAN` |
 | `2026-12-22` | [`mcp-evidence/2026-12-22-utc-mcp-wallet.json`](./mcp-evidence/2026-12-22-utc-mcp-wallet.json) | 9/9 PASS (`v2.4.4`, 3 ranked + 3 direct Wave 2/3 miner calls) | `$0.01` Sepolia testUSDC | `CLEAN` |
+| `2026-12-24` | [`mcp-evidence/2026-12-24-utc-mcp-wallet.json`](./mcp-evidence/2026-12-24-utc-mcp-wallet.json) | 8/9 PASS (`v2.4.4`, live ranked + direct hits on upgraded Wave 4 miners `air-quality` & `chem-pubchem`) | `$0.01` Sepolia testUSDC | `CLEAN` |

@@ -1,20 +1,20 @@
 {
   "overall": {
-    "total_rows": 6879,
-    "preference_pairs": 6847,
+    "total_rows": 7071,
+    "preference_pairs": 7039,
     "truth_source_rows": 32,
-    "chosen_eq_truth_pct": 0.51,
-    "len_chosen_gt_rejected_pct": 36.61,
-    "ref_overlap_acc_pct": 44.71
+    "chosen_eq_truth_pct": 0.5,
+    "len_chosen_gt_rejected_pct": 36.98,
+    "ref_overlap_acc_pct": 45.18
   },
   "by_wave": {
     "wave1": {
-      "total_rows": 221,
-      "preference_pairs": 211,
+      "total_rows": 413,
+      "preference_pairs": 403,
       "truth_source_rows": 10,
       "chosen_eq_truth_pct": 0.0,
-      "len_chosen_gt_rejected_pct": 93.36,
-      "ref_overlap_acc_pct": 97.16
+      "len_chosen_gt_rejected_pct": 72.7,
+      "ref_overlap_acc_pct": 80.52
     },
     "wave2": {
       "total_rows": 119,

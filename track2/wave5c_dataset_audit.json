@@ -1,0 +1,142 @@
+{
+  "SEMANTIC_SIMILARITY": {
+    "license": "CC BY 4.0 (PAWS) + STS-B (OOD)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4785,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4833,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4925,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4451,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  },
+  "ENTITY_EXTRACTION": {
+    "license": "CC BY-SA 3.0 (unimelb-nlp/wikiann en)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5387,
+      "overlap_acc": 0.4756,
+      "bow_surface_acc": 0.5535,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.525,
+      "overlap_acc": 0.4771,
+      "bow_surface_acc": 0.4562,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.545,
+      "overlap_acc": 0.4675,
+      "bow_surface_acc": 0.5413,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.45,
+      "overlap_acc": 0.1725,
+      "bow_surface_acc": 0.4975,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  },
+  "TEXT_AUTHENTICITY_CHECK": {
+    "license": "MIT (liamdugan/raid, ACL 2024)",
+    "train": {
+      "n": 830,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4916,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 170,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4442,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4525,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.5,
+      "overlap_acc": 0.5,
+      "bow_surface_acc": 0.4825,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  },
+  "GRAMMAR_SPELL_CHECK": {
+    "license": "CC BY 4.0 (nyu-mll/blimp audit-report format) + CC BY 4.0 (jhu-clsp/jfleg human GEC OOD)",
+    "train": {
+      "n": 1600,
+      "length_acc": 0.5372,
+      "overlap_acc": 0.5028,
+      "bow_surface_acc": 0.59,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "dev": {
+      "n": 240,
+      "length_acc": 0.5563,
+      "overlap_acc": 0.4958,
+      "bow_surface_acc": 0.5938,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    },
+    "test_a": {
+      "n": 400,
+      "length_acc": 0.4888,
+      "overlap_acc": 0.5038,
+      "bow_surface_acc": 0.6263,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": false
+    },
+    "test_b": {
+      "n": 200,
+      "length_acc": 0.57,
+      "overlap_acc": 0.5225,
+      "bow_surface_acc": 0.4524,
+      "track3_prompt_overlap": 0,
+      "shortcuts_ok": true
+    }
+  }
+}

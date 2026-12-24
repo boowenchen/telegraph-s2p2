@@ -74,9 +74,12 @@ class LoRALinear(nn.Module):
         self.alpha = float(alpha)
         self.scale = self.alpha / float(rank)
         # Telegraph convention: A [in_f, rank], B [rank, out_f]
+        # CRITICAL: PEFT kaiming_uniform uses fan_in = in_f (1024), NOT rank (8)!
+        # Calling kaiming_uniform_ directly on [in_f, rank] uses shape[1]=rank, inflating A norm 11.3x.
         self.lora_A = nn.Parameter(torch.empty(in_f, rank, dtype=torch.float32))
         self.lora_B = nn.Parameter(torch.zeros(rank, out_f, dtype=torch.float32))
-        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+        bound = 1.0 / math.sqrt(in_f)
+        nn.init.uniform_(self.lora_A, -bound, bound)
 
     def forward(self, x):
         base_out = self.base(x)

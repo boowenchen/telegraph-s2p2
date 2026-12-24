@@ -141,8 +141,8 @@ def verify_track1():
         st, health = get_json(f"{WORKER}/health", timeout=15)
         routes_n = int(health.get("routes") or 0)
         print(f"  Worker /health: HTTP {st} -> status={health.get('status')} routes={routes_n}")
-        if st != 200 or health.get("status") != "ok" or routes_n < 67:
-            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=67)")
+        if st != 200 or health.get("status") != "ok" or routes_n < 88:
+            failures.append(f"Worker /health invalid (status={st}, routes={routes_n}, expected >=88)")
     except Exception as e:
         print(f"  Worker /health: UNREACHABLE ({e})")
         failures.append(f"Worker /health unreachable: {e}")
@@ -362,6 +362,10 @@ def verify_judge_probes():
         ("Deterministic Cloud S3 Egress", "/m/cloud-usage?query=Calculate+monthly+egress+cost+for+12.5+TB+AWS+S3+outbound", 200, "1103.50"),
         ("Deterministic Contract SLA Breach", "/m/contract-audit?clause=99.9%25+SLA+over+30+days+with+60+minutes+of+downtime", 200, "breach"),
         ("Telegraph Docs Spec Check", "/m/telegraph-docs?question=What+is+the+Sepolia+Diamond+address", 200, "0x72a70e949362670bf8bcead24efc5b8f950aa08b"),
+        ("ISO 7812 Luhn Card Verification", "/m/payment-verify?question=Verify+card+4532015112830366+expiry+12%2F2028", 200, "valid"),
+        ("SWC-115 Smart Contract Audit", "/m/sc-audit?question=function+sweep()+external+%7B+require(tx.origin+%3D%3D+owner)%3B+%7D", 200, "vulnerable"),
+        ("SKU ATP Inventory Math", "/m/sku-stock?question=SKU-401+has+120+units+on-hand%2C+35+reserved%2C+10+safety+stock%3B+ordered+60+units", 200, "in_stock"),
+        ("Server Uptime SLA Math", "/m/uptime-monitor?question=99.9%25+SLA+over+30+days+with+18+minutes+of+unplanned+downtime", 200, "compliant"),
         ("Strict HTTP 400 on missing params", "/m/evm-balance", 400, "error"),
     ]
     passed = 0
