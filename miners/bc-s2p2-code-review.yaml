@@ -23,7 +23,31 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: the complete request, verbatim."
+            },
             {
               "name": "code",
               "type": "string",
@@ -42,8 +66,9 @@
       "CODE_REVIEW_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -52,11 +77,20 @@
     "properties": {
       "code": {
         "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question: the complete request, verbatim."
       }
-    },
-    "required": [
-      "code"
-    ]
+    }
   },
   "errors": {
     "message_path": "error"
@@ -105,7 +139,13 @@
         "type": "string"
       },
       "verdict": {},
-      "findings": {}
+      "findings": {},
+      "reason": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      }
     }
   }
 }
