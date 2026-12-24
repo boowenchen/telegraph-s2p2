@@ -5590,28 +5590,31 @@ export default {
         const usStateMatch = rawLoc.match(/\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR)\b/);
         if (usStateMatch) {
           const st = usStateMatch[1];
-          const nwsUrl = `https://api.weather.gov/alerts/active?area=${st}`;
-          const nws = await cachedFetchJson(nwsUrl, { headers: { "User-Agent": UA, Accept: "application/geo+json" } }, 60000);
-          const feats = (nws && nws.features) || [];
-          const topAlerts = feats.slice(0, 5).map((f) => ({
-            event: f.properties.event, severity: f.properties.severity, urgency: f.properties.urgency,
-            area: f.properties.areaDesc, headline: f.properties.headline,
-          }));
-          const sevWeight = { extreme: 0.95, severe: 0.8, moderate: 0.55, minor: 0.3 };
-          const riskScore = feats.length > 0
-            ? Math.max(...topAlerts.map((a) => sevWeight[String(a.severity || "").toLowerCase()] || 0.45))
-            : 0.05;
-          const ans = feats.length > 0
-            ? `NOAA/NWS active alerts for US state ${st}: ${feats.length} active alert(s) (risk_score=${riskScore.toFixed(2)}). Top alerts: ${topAlerts.map((a) => `${a.event} [${a.severity}] — ${a.headline || a.area}`).join("; ")}.`
-            : `NOAA/NWS active alerts for US state ${st}: 0 active severe weather alerts as of ${nowIso} (risk_score=0.05).`;
-          return jsonResp({
-            location: st, active_alert_count: feats.length, has_active_alert: feats.length > 0,
-            risk_score: riskScore, verdict: feats.length > 0 ? "ACTIVE_ALERT" : "CLEAR", reason: ans, confidence: 0.97,
-            alerts: topAlerts, answer: ans, summary: ans, as_of: nowIso, source: nwsUrl,
-          });
+          try {
+            const nwsUrl = `https://api.weather.gov/alerts/active?area=${st}`;
+            const nws = await cachedFetchJson(nwsUrl, { headers: { "User-Agent": UA, Accept: "application/geo+json" } }, 60000);
+            const feats = (nws && nws.features) || [];
+            const topAlerts = feats.slice(0, 5).map((f) => ({
+              event: f.properties.event, severity: f.properties.severity, urgency: f.properties.urgency,
+              area: f.properties.areaDesc, headline: f.properties.headline,
+            }));
+            const sevWeight = { extreme: 0.95, severe: 0.8, moderate: 0.55, minor: 0.3 };
+            const riskScore = feats.length > 0
+              ? Math.max(...topAlerts.map((a) => sevWeight[String(a.severity || "").toLowerCase()] || 0.45))
+              : 0.05;
+            const ans = feats.length > 0
+              ? `NOAA/NWS active alerts for US state ${st}: ${feats.length} active alert(s) (risk_score=${riskScore.toFixed(2)}). Top alerts: ${topAlerts.map((a) => `${a.event} [${a.severity}] — ${a.headline || a.area}`).join("; ")}.`
+              : `NOAA/NWS active alerts for US state ${st}: 0 active severe weather alerts as of ${nowIso} (risk_score=0.05).`;
+            return jsonResp({
+              location: st, active_alert_count: feats.length, has_active_alert: feats.length > 0,
+              risk_score: riskScore, verdict: feats.length > 0 ? "ACTIVE_ALERT" : "CLEAR", reason: ans, confidence: 0.97,
+              alerts: topAlerts, answer: ans, summary: ans, as_of: nowIso, source: nwsUrl,
+            });
+          } catch {}
         }
         // Global fallback via Open-Meteo Geocoding + current wind/gusts/precipitation/WMO code
-        const cleanLoc = rawLoc.replace(/^(are\s+there\s+)?(any\s+)?(active\s+)?(storm|weather)\s+alerts?\s+(in|for|at)\s+/i, "").replace(/[?!.]+$/, "").trim();
+        const US_STATE_CAP = { AL: "Montgomery, Alabama", AK: "Anchorage, Alaska", AZ: "Phoenix, Arizona", AR: "Little Rock, Arkansas", CA: "Sacramento, California", CO: "Denver, Colorado", CT: "Hartford, Connecticut", DE: "Dover, Delaware", FL: "Miami, Florida", GA: "Atlanta, Georgia", HI: "Honolulu, Hawaii", ID: "Boise, Idaho", IL: "Chicago, Illinois", IN: "Indianapolis, Indiana", IA: "Des Moines, Iowa", KS: "Wichita, Kansas", KY: "Louisville, Kentucky", LA: "New Orleans, Louisiana", ME: "Portland, Maine", MD: "Baltimore, Maryland", MA: "Boston, Massachusetts", MI: "Detroit, Michigan", MN: "Minneapolis, Minnesota", MS: "Jackson, Mississippi", MO: "Kansas City, Missouri", MT: "Billings, Montana", NE: "Omaha, Nebraska", NV: "Las Vegas, Nevada", NH: "Manchester, New Hampshire", NJ: "Newark, New Jersey", NM: "Albuquerque, New Mexico", NY: "New York, New York", NC: "Charlotte, North Carolina", ND: "Fargo, North Dakota", OH: "Columbus, Ohio", OK: "Oklahoma City, Oklahoma", OR: "Portland, Oregon", PA: "Philadelphia, Pennsylvania", RI: "Providence, Rhode Island", SC: "Charleston, South Carolina", SD: "Sioux Falls, South Dakota", TN: "Nashville, Tennessee", TX: "Houston, Texas", UT: "Salt Lake City, Utah", VT: "Burlington, Vermont", VA: "Richmond, Virginia", WA: "Seattle, Washington", WV: "Charleston, West Virginia", WI: "Milwaukee, Wisconsin", WY: "Cheyenne, Wyoming", DC: "Washington, DC", PR: "San Juan, Puerto Rico" };
+        const cleanLoc = (usStateMatch && US_STATE_CAP[usStateMatch[1]]) || rawLoc.replace(/^(are\s+there\s+)?(any\s+)?(active\s+)?(storm|weather)\s+alerts?\s+(in|for|at)\s+/i, "").replace(/[?!.]+$/, "").trim();
         const geo = await cachedFetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanLoc)}&count=1&language=en&format=json`, {}, 300000);
         const g0 = geo && geo.results && geo.results[0];
         if (!g0) return jsonResp({ error: `Location "${cleanLoc}" not found for storm alert check.` }, 404);
