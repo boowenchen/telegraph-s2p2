@@ -23,7 +23,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
 
 OUT_ROOT = "/home/paperclip/telegraph-s2p2/wave5_benchmarks"
-SUMMARY_OUT = "/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/public-repo/track2/wave5_dataset_audit.json"
+SUMMARY_OUT = os.environ.get("TELEGRAPH_SUMMARY_OUT", str(os.path.join(os.path.dirname(__file__), "wave5_dataset_audit.json")))
 os.makedirs(OUT_ROOT, exist_ok=True)
 
 

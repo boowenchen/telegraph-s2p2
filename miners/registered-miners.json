@@ -233,13 +233,16 @@
   "bc-s2p2-vuln-osv": {
     "slug": "bc-s2p2-vuln-osv",
     "registrationId": 6615,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-vuln-osv.yaml",
-    "yamlHash": "0x3e525e23cfd75e81cac0390eb84612c83a3cc579b55398e8b7672b8408910407",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/408f9b4de864a29420b95c2b57ec634c0d878004/miners/bc-s2p2-vuln-osv.yaml",
+    "yamlHash": "0x8f8c3ce02935116bef6453ff0d139467b3d44df4526f6568fa645a82ff632a3d",
     "intents": [
       "VULNERABILITY_TRIAGE_GENERAL"
     ],
-    "txHash": "0x2c3ba1ebd8a06dc10ed9323035e6961b9a7163f5eda193bc6d445f87b36358cd",
-    "status": "0x1"
+    "txHash": "0xc9e8290546166ad552ebdb9bc62400d2be166ba743c399ee4ec3f6fde7af5f16",
+    "status": "0x1",
+    "previousIds": [
+      6615
+    ]
   },
   "bc-s2p2-scholar-openalex": {
     "slug": "bc-s2p2-scholar-openalex",
@@ -605,13 +608,16 @@
   "bc-s2p2-sanctions-un": {
     "slug": "bc-s2p2-sanctions-un",
     "registrationId": 6799,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-sanctions-un.yaml",
-    "yamlHash": "0xc3bfcd2c3223d4af745eec1367a0f6785a3391a8b8f34415b357349792c2224c",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/408f9b4de864a29420b95c2b57ec634c0d878004/miners/bc-s2p2-sanctions-un.yaml",
+    "yamlHash": "0xb269b0d0ac63314ada68e05745771bbb12b11520065269adafd18ad90ce1b346",
     "intents": [
       "SANCTIONS_SCREENING_MATCH_GENERAL"
     ],
-    "txHash": "0xea30b71a5c7344e1c81b955c243be54cf26a7f8d20a11912fdab9cbb39776a46",
-    "status": "0x1"
+    "txHash": "0x61b23e26b222e923f2900de82deb309c2da8d56ec04fd5e54a3978d0e384d1da",
+    "status": "0x1",
+    "previousIds": [
+      6799
+    ]
   },
   "bc-s2p2-malware-cymru": {
     "slug": "bc-s2p2-malware-cymru",
@@ -731,13 +737,16 @@
   "bc-s2p2-cve-circl": {
     "slug": "bc-s2p2-cve-circl",
     "registrationId": 6810,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-cve-circl.yaml",
-    "yamlHash": "0xf8c3928f325ddf2f1e0a0f6d7ded6d880e0098d7267a47e57a2d42e5b7444d18",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/408f9b4de864a29420b95c2b57ec634c0d878004/miners/bc-s2p2-cve-circl.yaml",
+    "yamlHash": "0x90d6ae48ac8592e6ee5d082def132797cb961863f3ff354018dd69ef722b13b4",
     "intents": [
       "VULNERABILITY_TRIAGE_GENERAL"
     ],
-    "txHash": "0xadfb2c1343361062ef3b6f39fd70a5bc255ba0d24539c8cfff2b8478d06cad46",
-    "status": "0x1"
+    "txHash": "0x985ce44d949a9b181749832218b4729b30aebe7bd32b61f6b21099bdff16ef36",
+    "status": "0x1",
+    "previousIds": [
+      6810
+    ]
   },
   "bc-s2p2-telegraph-docs": {
     "slug": "bc-s2p2-telegraph-docs",

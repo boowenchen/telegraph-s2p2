@@ -6,7 +6,7 @@ Run with standard Python 3 (zero pip installs, zero API keys, zero private keys)
     python3 verify.py
 
 Fail-closed verification against Cloudflare Workers edge runtime, local artifacts, and devnode.telegraphprotocol.com:
-  1. Track 01 Miners: /health (routes >= 59) + sample live routes + devnode on-chain identity/status/YAML hash match
+  1. Track 01 Miners: /health (routes >= 88) + adversarial anti-fabrication probes + devnode on-chain identity/status/YAML hash match
   2. Track 02 Adapters: full pure-Python Ethereum Keccak-256 recomputation of every local `.safetensors` file
      matched against BOTH manifest and live devnode `wasm_hash`, plus registration/status breakdown
   3. Track 03 Eval Pool: live devnode admitted/eligible count & distinct canonical intents
@@ -353,11 +353,18 @@ def verify_judge_probes():
     # 1. Adversarial + New Expansion Miner live probes (including strict HTTP 400 checks!)
     judge_cases = [
         ("Fact-check false claim rejected", "/m/wiki-factcheck?claim=Humans+use+only+10+percent+of+their+brains", 200, "false"),
+        ("Anti-fabrication: Goldfish 3-sec myth rejected", "/m/wiki-factcheck?claim=Goldfish+only+have+a+three-second+memory", 200, "false"),
+        ("Anti-fabrication: bare UPS tracking returns UNVERIFIED", "/m/package-status?question=Has+UPS+package+1Z999AA10123456784+been+delivered%3F", 200, "unverified"),
+        ("Anti-fabrication: bare Best Buy SKU returns UNVERIFIED", "/m/sku-stock?question=Is+SKU+B08N5WRWNW+in+stock+at+Best+Buy%3F", 200, "unverified"),
+        ("Anti-fabrication: bare Costco policy returns UNVERIFIED", "/m/return-policy?question=What+is+Costco+return+window+for+electronics%3F", 200, "unverified"),
+        ("Anti-fabrication: bare PO query returns UNVERIFIED", "/m/purchase-verify?question=Does+PO+44871+match+the+invoice%3F", 200, "unverified"),
+        ("OFAC SDN + UN Sanctions live match", "/m/sanctions-un?question=Screen+Vladimir+Putin+for+OFAC+sanctions", 200, "match"),
+        ("CVE Triage NVD + FIRST EPSS + CISA KEV", "/m/cve-github?question=Triage+CVE-2024-3094", 200, "epss"),
         ("FDA false cure claim rejected", "/m/fda-openfda?claim=Ibuprofen+cures+cancer", 200, "false"),
-        ("SEC EDGAR XBRL live AAPL", "/m/sec-xbrl?ticker=AAPL", 200, "revenue"),
+        ("SEC EDGAR XBRL live AAPL + market_cap_usd", "/m/sec-xbrl?ticker=AAPL", 200, "market_cap_usd"),
         ("Open-Meteo Air Quality Tokyo", "/m/air-quality?location=Tokyo", 200, "us aqi"),
-        ("NOAA/NWS Storm Alerts CA", "/m/storm-alert?location=CA", 200, "noaa/nws"),
-        ("Europe PMC Research Synthesis", "/m/epmc-synthesis?query=CRISPR+sickle+cell", 200, "europe pmc"),
+        ("NOAA/NWS Storm Alerts CA + risk_score", "/m/storm-alert?location=CA", 200, "risk_score"),
+        ("Literature Research Synthesis (evidence-grounded)", "/m/epmc-synthesis?query=CRISPR+sickle+cell", 200, "papers"),
         ("Deterministic Purchase Discrepancy", "/m/purchase-verify?query=3+x+%2424.99+with+10%25+discount+and+8%25+tax+and+%245+shipping+charged+%2485.00", 200, "discrepancy"),
         ("Deterministic Cloud S3 Egress", "/m/cloud-usage?query=Calculate+monthly+egress+cost+for+12.5+TB+AWS+S3+outbound", 200, "1103.50"),
         ("Deterministic Contract SLA Breach", "/m/contract-audit?clause=99.9%25+SLA+over+30+days+with+60+minutes+of+downtime", 200, "breach"),

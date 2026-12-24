@@ -2,10 +2,10 @@
 set -euo pipefail
 
 BASELINE_DIR="${TELEGRAPH_BASELINE_DIR:-/home/paperclip/telegraph-s2p2/telegraph-wasm-baseline}"
-DATA_SRC="${TELEGRAPH_TRACK2_DATA_DIR:-/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-data}"
-EV_DIR="${TELEGRAPH_EVAL_BENCH_DIR:-/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/private-evalpool}"
-DIST_OUT="${TELEGRAPH_TRACK2_DIST_DIR:-/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/sniper_pk}"
-COMPARE_PY="${TELEGRAPH_COMPARE_PY:-/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/public-repo/track2/compare.py}"
+DATA_SRC="${TELEGRAPH_TRACK2_DATA_DIR:-./track2-data}"
+EV_DIR="${TELEGRAPH_EVAL_BENCH_DIR:-./private-evalpool}"
+DIST_OUT="${TELEGRAPH_TRACK2_DIST_DIR:-./dist/sniper_pk}"
+COMPARE_PY="${TELEGRAPH_COMPARE_PY:-$(cd "$(dirname "$0")" && pwd)/compare.py}"
 
 cd "$BASELINE_DIR"
 . .venv/bin/activate

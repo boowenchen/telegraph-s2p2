@@ -1,25 +1,26 @@
 # Track 03 — Evaluation Pool Provenance & Quality Card (`boowenchen`)
 
-> **Generated at**: `2026-12-22T09:27:38Z`  
+> **Updated at**: `2026-12-24 UTC`  
 > **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`  
-> **Live Readback**: `https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4cdee4ce5a3fe761cf2b9bdffaf650476557b95b&limit=200`
+> **Live Readback**: `https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x4cdee4ce5a3fe761cf2b9bdffaf650476557b95b&limit=500`  
+> **Self-Audited Claim Statement**: [`CURATED-CLAIM.md`](CURATED-CLAIM.md) · [`curated_claim.json`](curated_claim.json)
 
 ---
 
-## 1. Aggregate Quality & Anti-Shortcut Summary
+## 1. Aggregate Quality & Self-Audited Claim Summary (`2026-12-24 UTC`)
 
 | Metric | Live Value |
 | --- | --- |
-| Total rows submitted on Devnode | **`6,856`** |
-| **Active rows (`eligible` + `admitted`)** | **`4,441`** (`2,601` eligible + `1,840` admitted) |
-| Rejected rows | **`264`** (**`3.85%`** rejection rate) |
-| **Distinct canonical intents covered** | **`137`** (100% of active catalog) |
+| Total rows submitted on Devnode | **`7,048`** (`142` submitted intents) |
+| **Live `eligible` rows on Devnode** | **`4,649`** across **`137`** intents (`5` submitted intents currently have `0` eligible rows and are not claimed) |
+| **Primary Self-Audited Claim** | **`4,147`** verified `eligible` rows (proactively excluding `502` legacy Day-1 Wave 1–3 verbosity-skewed rows, plus all non-eligible rows) |
+| **Strict Anti-Shortcut Core (Waves 7–9)** | **`2,048`** live `eligible` rows (`1,990` Waves 7–8 + `58` Wave 9; `0.00%` `chosen == truth`) |
+| Quarantine / Rejected / Superseded | **`1,975` quarantine · `414` rejected (`5.87%`) · `10` superseded** (includes Wave 9: `58 eligible / 120 quarantine / 14 rejected`) |
 | Keyless `truth_source` YAMLs | **`32`** |
-| Whole-corpus `chosen == truth` verbatim rate | **`0.51%`** |
-| Whole-corpus length parity (`len(chosen) > len(rejected)`) | **`36.61%`** (near-chance balance) |
-| Whole-corpus `ref-overlap` shortcut baseline | **`44.71%`** (near random chance — lexical-copying neutralized) |
+| Whole-corpus `chosen == truth` verbatim rate | **`0.50%`** (`0.00%` across Waves 7–9) |
+| Per-wave `ref-overlap` regimes (`shortcut_audit.json`) | **Bimodal (disclosed honestly)**: Waves 1–6 `80.5–98.3%`, Waves 7–8 Goldilocks `4.4–17.4%`, Wave 9 `~42.2%` (pooled average `~45.2%`) |
 | `<3`-submitter blocked pools unlocked | **4** (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, `RESEARCH_SYNTHESIS_GENERAL`) |
-| Raw prompts / truth / chosen / rejected leaked | **`0`** (strictly non-raw `row_hash` inventory in [`inventory.json`](inventory.json) & [`shortcut_audit.json`](shortcut_audit.json)) |
+| Raw prompts / truth / chosen / rejected leaked | **`0`** (strictly non-raw `row_hash` inventory in [`inventory.json`](inventory.json), [`curated_claim.json`](curated_claim.json) & [`shortcut_audit.json`](shortcut_audit.json)) |
 
 ---
 

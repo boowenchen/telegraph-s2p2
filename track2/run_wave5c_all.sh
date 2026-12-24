@@ -3,11 +3,11 @@ set -euo pipefail
 
 BASE="/home/paperclip/telegraph-s2p2/telegraph-wasm-baseline"
 PY="$BASE/.venv/bin/python"
-TRAIN="/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/public-repo/track2/train_wave5_lora.py"
+TRAIN="${TELEGRAPH_TRAIN_PY:-$(cd "$(dirname "$0")" && pwd)/train_wave5_lora.py}"
 DATA_ROOT="/home/paperclip/telegraph-s2p2/wave5c_benchmarks"
 GUARD="/home/paperclip/telegraph-s2p2/wave5_benchmarks/guard.jsonl"
 OUT_DIST="$BASE/dist"
-WIN_OUT="/mnt/d/AI/CryptoH/designs/2026-12-20-telegraph-s2p2/track2-dist/wave5c"
+WIN_OUT="${TELEGRAPH_DIST_OUT:-./dist/wave5c}"
 mkdir -p "$OUT_DIST" "$WIN_OUT"
 
 run_fam() {

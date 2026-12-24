@@ -20,7 +20,7 @@ import random
 
 OUT_DIR = os.environ.get(
     "TELEGRAPH_TRACK2_DATA_DIR",
-    r"D:\AI\CryptoH\designs\2026-12-20-telegraph-s2p2\track2-data",
+    os.environ.get("TELEGRAPH_TRACK2_DATA_DIR", "./track2-data"),
 )
 os.makedirs(OUT_DIR, exist_ok=True)
 
