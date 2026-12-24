@@ -1,4 +1,6 @@
 {
+  "updated_utc": "2026-12-24T15:20:51Z",
+  "note": "Overall ref_overlap_acc_pct (~45%) reflects two distinct historical distributions: early Waves 1-6 (80-98% direct overlap) balanced against Waves 7-8 Goldilocks anti-shortcut inversions (4-17%), plus balanced Wave 9 (~42%). See curated_claim.json for the self-audited subset excluding extreme-shortcut and verbatim rows.",
   "overall": {
     "total_rows": 7071,
     "preference_pairs": 7039,
@@ -9,20 +11,12 @@
   },
   "by_wave": {
     "wave1": {
-      "total_rows": 413,
-      "preference_pairs": 403,
+      "total_rows": 340,
+      "preference_pairs": 330,
       "truth_source_rows": 10,
       "chosen_eq_truth_pct": 0.0,
-      "len_chosen_gt_rejected_pct": 72.7,
-      "ref_overlap_acc_pct": 80.52
-    },
-    "wave2": {
-      "total_rows": 119,
-      "preference_pairs": 119,
-      "truth_source_rows": 0,
-      "chosen_eq_truth_pct": 0.0,
-      "len_chosen_gt_rejected_pct": 99.16,
-      "ref_overlap_acc_pct": 98.32
+      "len_chosen_gt_rejected_pct": 95.45,
+      "ref_overlap_acc_pct": 97.58
     },
     "wave3": {
       "total_rows": 176,
@@ -71,6 +65,14 @@
       "chosen_eq_truth_pct": 0.0,
       "len_chosen_gt_rejected_pct": 21.82,
       "ref_overlap_acc_pct": 17.4
+    },
+    "wave9_topup": {
+      "total_rows": 192,
+      "preference_pairs": 192,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 50.0,
+      "ref_overlap_acc_pct": 62.24
     }
   }
 }

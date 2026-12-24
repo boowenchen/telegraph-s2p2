@@ -55,6 +55,14 @@
                 "*"
               ],
               "description": "US public company ticker, name, or SEC CIK"
+            },
+            {
+              "name": "asset",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Company ticker, name, or asset symbol"
             }
           ]
         }
@@ -89,6 +97,10 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "asset": {
+        "type": "string",
+        "description": "Company ticker, name, or asset symbol"
       }
     }
   },
@@ -116,6 +128,12 @@
       },
       "confidence": {
         "type": "number"
+      },
+      "asset": {
+        "type": "string"
+      },
+      "as_of": {
+        "type": "string"
       }
     }
   },
@@ -129,22 +147,22 @@
     "FINANCIAL_DATA_GENERAL": {
       "endpoint": "/m/sec-xbrl",
       "input": {
+        "asset": {
+          "from": "asset"
+        },
         "ticker": {
           "from": "ticker"
         }
       },
       "output": {
+        "asset": {
+          "path": "asset"
+        },
         "market_cap_usd": {
           "path": "market_cap_usd"
         },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "source": {
-          "path": "source"
+        "as_of": {
+          "path": "as_of"
         }
       }
     }

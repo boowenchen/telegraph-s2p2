@@ -47,6 +47,14 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "bin",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Card BIN (first 6-8 digits) or payment identifier"
             }
           ]
         }
@@ -78,6 +86,10 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "bin": {
+        "type": "string",
+        "description": "Card BIN (first 6-8 digits) or payment identifier"
       }
     }
   },
@@ -91,28 +103,13 @@
     "PAYMENT_METHOD_VERIFY_GENERAL": {
       "endpoint": "/m/payment-verify",
       "input": {
-        "question": {
-          "from": "question"
+        "bin": {
+          "from": "bin"
         }
       },
       "output": {
         "valid": {
           "path": "valid"
-        },
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
         }
       }
     }

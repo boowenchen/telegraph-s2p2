@@ -113,6 +113,15 @@
       },
       "confidence": {
         "type": "number"
+      },
+      "location": {
+        "type": "string"
+      },
+      "risk_score": {
+        "type": "number"
+      },
+      "precipitation_mm": {
+        "type": "number"
       }
     }
   },
@@ -131,14 +140,14 @@
         }
       },
       "output": {
-        "answer": {
-          "path": "answer"
+        "location": {
+          "path": "location"
         },
-        "summary": {
-          "path": "summary"
+        "risk_score": {
+          "path": "risk_score"
         },
-        "source": {
-          "path": "source"
+        "precipitation_mm": {
+          "path": "precipitation_mm"
         }
       }
     }

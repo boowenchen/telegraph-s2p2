@@ -47,6 +47,14 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "booking",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Booking or layover transit context"
             }
           ]
         }
@@ -78,6 +86,10 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "booking": {
+        "type": "string",
+        "description": "Booking or layover transit context"
       }
     }
   },
@@ -91,25 +103,13 @@
     "TRAVEL_TRANSIT_LOCK_GENERAL": {
       "endpoint": "/m/transit-lock",
       "input": {
-        "question": {
-          "from": "question"
+        "booking": {
+          "from": "booking"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
+        "locked": {
+          "path": "locked"
         }
       }
     }
@@ -135,6 +135,9 @@
       },
       "source": {
         "type": "string"
+      },
+      "locked": {
+        "type": "boolean"
       }
     }
   }

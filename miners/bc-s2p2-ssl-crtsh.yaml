@@ -23,14 +23,38 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Complete natural-language request, verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question."
+            },
             {
               "name": "host",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Hostname"
+              "description": "Domain or hostname for TLS check"
             }
           ]
         }
@@ -51,11 +75,20 @@
     "properties": {
       "host": {
         "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "description": "Complete request verbatim"
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question"
       }
-    },
-    "required": [
-      "host"
-    ]
+    }
   },
   "errors": {
     "message_path": "error"
@@ -81,6 +114,30 @@
         "source": {
           "path": "source"
         }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "host": {
+        "type": "string"
+      },
+      "certificate_valid": {
+        "type": "boolean"
+      },
+      "verdict": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
       }
     }
   }

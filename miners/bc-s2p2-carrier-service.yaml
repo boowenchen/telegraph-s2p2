@@ -47,6 +47,22 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "carrier",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Parcel carrier name"
+            },
+            {
+              "name": "area",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Destination area or postal code"
             }
           ]
         }
@@ -78,6 +94,14 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "carrier": {
+        "type": "string",
+        "description": "Parcel carrier name"
+      },
+      "area": {
+        "type": "string",
+        "description": "Destination area or postal code"
       }
     }
   },
@@ -91,25 +115,16 @@
     "CARRIER_SERVICEABILITY_GENERAL": {
       "endpoint": "/m/carrier-service",
       "input": {
-        "question": {
-          "from": "question"
+        "carrier": {
+          "from": "carrier"
+        },
+        "area": {
+          "from": "area"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
+        "serviceable": {
+          "path": "serviceable"
         }
       }
     }
@@ -135,6 +150,9 @@
       },
       "source": {
         "type": "string"
+      },
+      "serviceable": {
+        "type": "boolean"
       }
     }
   }

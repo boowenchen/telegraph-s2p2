@@ -23,14 +23,38 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Complete natural-language request, verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question."
+            },
             {
               "name": "cve_id",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "CVE identifier"
+              "description": "CVE identifier, e.g. CVE-2024-3094"
             }
           ]
         }
@@ -52,11 +76,20 @@
     "properties": {
       "cve_id": {
         "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "description": "Complete request verbatim"
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question"
       }
-    },
-    "required": [
-      "cve_id"
-    ]
+    }
   },
   "errors": {
     "message_path": "error"

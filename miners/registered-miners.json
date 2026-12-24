@@ -784,14 +784,17 @@
   "bc-s2p2-sec-xbrl": {
     "slug": "bc-s2p2-sec-xbrl",
     "registrationId": 6889,
-    "txHash": "0x2c6faae5a4e995ef86c03493294be0a776f731ba93c99b2be5d48ffb0d2e9f97",
+    "txHash": "0x0d39386fb8266b263e320cada8e487323b2af624d4be5fce6a06f64cf050de35",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a982ab7a9ecac64bdff878ec358ffeb1753b10b1/miners/bc-s2p2-sec-xbrl.yaml",
-    "yamlHash": "0x01cc668f8835dccd7487493bfd847bc95e15914328e0cbb75c0fa7c329cc6152",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/08e0738eadded9649073ca5b696a9a2f5890f325/miners/bc-s2p2-sec-xbrl.yaml",
+    "yamlHash": "0xe57f2fd80f7c45c2a93621c8cdbbc6b551e26a7f021fadcf0c314f15bbd84ba8",
     "intents": [
       "FINANCIAL_DATA_GENERAL"
     ],
-    "lastUpdateTx": "0x29d2227cc477836d2995a5576a5f9f2bd5d50c5f6bc3cd471a6abc7b16ab495c"
+    "lastUpdateTx": "0x29d2227cc477836d2995a5576a5f9f2bd5d50c5f6bc3cd471a6abc7b16ab495c",
+    "previousIds": [
+      6889
+    ]
   },
   "bc-s2p2-epmc-synthesis": {
     "slug": "bc-s2p2-epmc-synthesis",
@@ -907,11 +910,15 @@
     "intents": [
       "PAYMENT_METHOD_VERIFY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7266f6c2994602e05e36f035ec67950c9fb4d355/miners/bc-s2p2-payment-verify.yaml",
-    "yamlHash": "0xc6000e7e5711326b7c06ded843ed2cb92ec8032c1f62757708011326bc286c3e",
-    "txHash": "0x5bc46c07108c9801cba5e6baa3712d09a96ffd7c3c0574105296019f961fbb61",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/08e0738eadded9649073ca5b696a9a2f5890f325/miners/bc-s2p2-payment-verify.yaml",
+    "yamlHash": "0xccb9deaf14600326f40258a8e5e82ce6ac92bffccbca2a312e277bad0cec2a11",
+    "txHash": "0x55af4f300086ce661f1929cdc26249c3988b15b183abffdcce2892d6c1af6470",
     "minPriceUusdc": 10000,
-    "route": "/m/payment-verify"
+    "route": "/m/payment-verify",
+    "previousIds": [
+      7099
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-sc-audit": {
     "slug": "bc-s2p2-sc-audit",

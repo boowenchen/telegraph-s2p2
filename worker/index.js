@@ -3955,7 +3955,9 @@ export default {
 
         const qNorm = normStr(name);
         const qToks = qNorm.split(" ").filter((t) => t.length >= 2);
-        const anchor = qToks.slice().sort((a, b) => b.length - a.length)[0] || qNorm;
+        const lastTok = qToks[qToks.length - 1] || qNorm;
+        const anchor = (qToks.length >= 2 && lastTok.length >= 4) ? lastTok : (qToks.slice().sort((a, b) => b.length - a.length)[0] || qNorm);
+        const otherToks = qToks.filter((t) => t !== anchor);
 
         // Cache raw official texts (minimal CPU on cold start — zero 20k-object allocation!)
         let rawLists = cacheGet("ofac_un:raw_texts");
@@ -3985,7 +3987,7 @@ export default {
         if (/^0x[0-9a-f]{40}$/.test(qNorm)) {
           try {
             const callData = "0xdf592f7d" + qNorm.slice(2).padStart(64, "0");
-            const hexRes = await ethRpcCall("ethereum", "eth_call", [{ to: "0x40C57923924B5c5c5455c48D93317139ADDaC8fb", data: callData }, "latest"]);
+            const hexRes = await rpcCall("ethereum", "eth_call", [{ to: "0x40C57923924B5c5c5455c48D93317139ADDaC8fb", data: callData }, "latest"]);
             if (hexRes && hexRes.endsWith("1")) {
               scored.push({ name: name, ref: "CHAINALYSIS-OFAC", listType: "Chainalysis On-Chain OFAC Sanctions Oracle", score: 1.0 });
             }
@@ -3999,7 +4001,7 @@ export default {
           const raw = rawLists.ofacText;
           const isOs = rawLists.ofacIsOpenSanctions;
           let pos = 0, hits = 0;
-          while (hits < 80) {
+          while (hits < 500) {
             const idx = low.indexOf(anchor, pos);
             if (idx === -1) break;
             const lineStart = raw.lastIndexOf("\n", idx) + 1;
@@ -4007,6 +4009,8 @@ export default {
             if (lineEnd === -1) lineEnd = raw.length;
             pos = lineEnd + 1;
             hits++;
+            const lnLow = low.slice(lineStart, lineEnd);
+            if (otherToks.length > 0 && !otherToks.some((t) => lnLow.includes(t))) continue;
             const ln = raw.slice(lineStart, lineEnd);
             const cols = parseCsvLine(ln);
             const uid = (cols[0] || "").trim();
@@ -5147,7 +5151,7 @@ export default {
 
       // 62. Commerce Purchase & Receipt Verification (COMMERCE_PURCHASE_VERIFY_GENERAL) — Deterministic Base-10 Integer Cents
       if (path === "/m/purchase-verify" || path === "/m/commerce-verify") {
-        const text = String(p.receipt || p.order || p.invoice || p.query || p.question || p.prompt || "").trim();
+        const text = String(p.receipt || p.order || p.invoice || p.query || p.question || p.prompt || [p.po_number, p.vendor, p.order_id, p.merchant].filter(Boolean).join(" ") || "").trim();
         const itemsRaw = p.items;
         if (!text && !itemsRaw) return jsonResp({ error: "Missing required parameter: receipt, order, items, or query" }, 400);
         const toCents = (v) => Math.round(Number(v) * 100);
@@ -5342,7 +5346,7 @@ export default {
 
       // 64. SEC EDGAR XBRL CompanyFacts Financial Data (FINANCIAL_DATA_GENERAL)
       if (path === "/m/sec-xbrl") {
-        const rawComp = String(p.ticker || p.company || p.cik || p.query || p.question || p.prompt || "").trim();
+        const rawComp = String(p.asset || p.ticker || p.company || p.cik || p.query || p.question || p.prompt || "").trim();
         const metricQ = String(p.metric || p.query || p.question || p.prompt || "").toLowerCase();
         if (!rawComp) return jsonResp({ error: "Missing required parameter: ticker, company, or cik" }, 400);
         let cik = "";
@@ -5480,7 +5484,7 @@ export default {
         if (!pieces.length) return jsonResp({ error: `No standard US-GAAP XBRL financial metrics found for CIK ${cik}.` }, 404);
         const ans = `SEC EDGAR XBRL CompanyFacts for ${entity} (CIK ${cik}): ${pieces.join("; ")}. Source: ${cfUrl}.`;
         return jsonResp({
-          entity, ticker: resolvedTicker || null, cik,
+          entity, asset: resolvedTicker || entity, ticker: resolvedTicker || null, cik,
           market_cap_usd: marketCapUsd,
           revenue_usd: rev ? rev.val : null, net_income_usd: ni ? ni.val : null,
           diluted_eps_usd: eps ? eps.val : null, total_assets_usd: assets ? assets.val : null,
@@ -5909,7 +5913,7 @@ export default {
 
       // 71. Carrier Serviceability & Dimensional Weight Verifier (CARRIER_SERVICEABILITY_GENERAL)
       if (path === "/m/carrier-service") {
-        const q = String(p.question || p.query || p.prompt || "").trim();
+        const q = String(p.question || p.query || p.prompt || [p.carrier, p.area].filter(Boolean).join(" ") || "").trim();
         if (!q) return jsonResp({ error: "missing_shipment" }, 400);
         const ql = q.toLowerCase();
         const issues = [];
@@ -6058,7 +6062,7 @@ export default {
 
       // 74. Payment Method Validator — ISO 7812 Luhn, BIN/IIN, IBAN Mod-97 & ABA Routing (PAYMENT_METHOD_VERIFY_GENERAL)
       if (path === "/m/payment-verify") {
-        const q = String(p.question || p.query || p.prompt || "").trim();
+        const q = String(p.question || p.query || p.prompt || p.bin || "").trim();
         if (!q) return jsonResp({ error: "missing_payment_input" }, 400);
         const ql = q.toLowerCase();
         const findings = [];
@@ -6171,7 +6175,7 @@ export default {
 
       // 76. Travel Transit Connection & MCT Lock Verifier (TRAVEL_TRANSIT_LOCK_GENERAL)
       if (path === "/m/transit-lock") {
-        const q = String(p.question || p.query || p.prompt || "").trim();
+        const q = String(p.question || p.query || p.prompt || p.booking || "").trim();
         if (!q) return jsonResp({ error: "missing_itinerary" }, 400);
         const ql = q.toLowerCase();
         const isIntl = /international|customs|immigration|passport|schengen|re-?check\s*bag|separate\s*ticket/.test(ql);
@@ -6202,7 +6206,7 @@ export default {
 
       // 77. Airline Fare Rule, Refund & Change Fee Verifier (FARE_RULE_VERIFY_GENERAL)
       if (path === "/m/fare-rules") {
-        const q = String(p.question || p.query || p.prompt || "").trim();
+        const q = String(p.question || p.query || p.prompt || p.fare || "").trim();
         if (!q) return jsonResp({ error: "missing_fare_query" }, 400);
         const ql = q.toLowerCase();
         const is24h = /within\s*24\s*hours?|24.?hour\s*(?:rule|window|cancellation)/.test(ql) && /(?:7\s*days?\s*(?:prior|before|advance)|us\s*dot|departure\s*in\s*(?:[7-9]|[1-9]\d)\s*days?)/.test(ql);
@@ -6550,7 +6554,7 @@ export default {
 
       // 87. Retail Return Policy & Refund Eligibility Verifier (RETURN_POLICY_VERIFY_GENERAL)
       if (path === "/m/return-policy") {
-        const q = String(p.question || p.query || p.prompt || "").trim();
+        const q = String(p.question || p.query || p.prompt || p.retailer || "").trim();
         if (!q) return jsonResp({ error: "missing_return_query" }, 400);
         const ql = q.toLowerCase();
         const dates = q.match(/\b(20\d{2}-\d{2}-\d{2})\b/g) || [];
@@ -6581,7 +6585,7 @@ export default {
 
       // 88. Delivery Window & SLA Punctuality Verifier (DELIVERY_WINDOW_VERIFY_GENERAL)
       if (path === "/m/delivery-window") {
-        const q = String(p.question || p.query || p.prompt || "").trim();
+        const q = String(p.question || p.query || p.prompt || [p.carrier, p.route].filter(Boolean).join(" ") || "").trim();
         if (!q) return jsonResp({ error: "missing_delivery_query" }, 400);
         const ql = q.toLowerCase();
         // Check ISO timestamps (YYYY-MM-DDTHH:MM or HH:MM)

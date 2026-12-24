@@ -47,6 +47,22 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "order_id",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Order or invoice identifier"
+            },
+            {
+              "name": "merchant",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Merchant name"
             }
           ]
         }
@@ -78,6 +94,14 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "order_id": {
+        "type": "string",
+        "description": "Order or invoice identifier"
+      },
+      "merchant": {
+        "type": "string",
+        "description": "Merchant name"
       }
     }
   },
@@ -91,25 +115,22 @@
     "COMMERCE_PURCHASE_VERIFY_GENERAL": {
       "endpoint": "/m/commerce-verify",
       "input": {
-        "question": {
-          "from": "question"
+        "order_id": {
+          "from": "order_id"
+        },
+        "merchant": {
+          "from": "merchant"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "verified": {
+          "path": "verified"
         },
-        "reason": {
-          "path": "reason"
+        "status": {
+          "path": "status"
         },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
+        "amount": {
+          "path": "amount"
         }
       }
     }
@@ -135,6 +156,15 @@
       },
       "source": {
         "type": "string"
+      },
+      "verified": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "number"
       }
     }
   }

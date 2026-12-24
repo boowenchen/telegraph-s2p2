@@ -47,6 +47,22 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "carrier",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Carrier name"
+            },
+            {
+              "name": "route",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Origin to destination route or SLA dates"
             }
           ]
         }
@@ -78,6 +94,14 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "carrier": {
+        "type": "string",
+        "description": "Carrier name"
+      },
+      "route": {
+        "type": "string",
+        "description": "Origin to destination route or SLA dates"
       }
     }
   },
@@ -91,25 +115,16 @@
     "DELIVERY_WINDOW_VERIFY_GENERAL": {
       "endpoint": "/m/delivery-window",
       "input": {
-        "question": {
-          "from": "question"
+        "carrier": {
+          "from": "carrier"
+        },
+        "route": {
+          "from": "route"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
+        "transit_days_max": {
+          "path": "transit_days_max"
         }
       }
     }
@@ -135,6 +150,9 @@
       },
       "source": {
         "type": "string"
+      },
+      "transit_days_max": {
+        "type": "number"
       }
     }
   }

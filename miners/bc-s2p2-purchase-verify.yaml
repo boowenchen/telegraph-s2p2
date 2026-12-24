@@ -47,6 +47,22 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "po_number",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Purchase order number"
+            },
+            {
+              "name": "vendor",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Vendor name"
             }
           ]
         }
@@ -77,6 +93,14 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "po_number": {
+        "type": "string",
+        "description": "Purchase order number"
+      },
+      "vendor": {
+        "type": "string",
+        "description": "Vendor name"
       }
     }
   },
@@ -101,6 +125,21 @@
       },
       "confidence": {
         "type": "number"
+      },
+      "po_number": {
+        "type": "string"
+      },
+      "verified": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "vendor": {
+        "type": "string"
       }
     }
   },
@@ -111,41 +150,31 @@
     "repository": "https://github.com/boowenchen/telegraph-s2p2"
   },
   "intent_mapping": {
-    "COMMERCE_PURCHASE_VERIFY_GENERAL": {
-      "endpoint": "/m/purchase-verify",
-      "input": {
-        "query": {
-          "from": "query"
-        }
-      },
-      "output": {
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "source": {
-          "path": "source"
-        }
-      }
-    },
     "PURCHASE_ORDER_VERIFY_GENERAL": {
       "endpoint": "/m/purchase-verify",
       "input": {
-        "query": {
-          "from": "query"
+        "po_number": {
+          "from": "po_number"
+        },
+        "vendor": {
+          "from": "vendor"
         }
       },
       "output": {
-        "answer": {
-          "path": "answer"
+        "po_number": {
+          "path": "po_number"
         },
-        "summary": {
-          "path": "summary"
+        "verified": {
+          "path": "verified"
         },
-        "source": {
-          "path": "source"
+        "status": {
+          "path": "status"
+        },
+        "amount": {
+          "path": "amount"
+        },
+        "vendor": {
+          "path": "vendor"
         }
       }
     }

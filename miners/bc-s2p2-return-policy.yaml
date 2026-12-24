@@ -47,6 +47,14 @@
                 "*"
               ],
               "description": "Alias of question: the complete request, verbatim."
+            },
+            {
+              "name": "retailer",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Retailer name or return terms"
             }
           ]
         }
@@ -78,6 +86,10 @@
       "prompt": {
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
+      },
+      "retailer": {
+        "type": "string",
+        "description": "Retailer name or return terms"
       }
     }
   },
@@ -91,25 +103,13 @@
     "RETURN_POLICY_VERIFY_GENERAL": {
       "endpoint": "/m/return-policy",
       "input": {
-        "question": {
-          "from": "question"
+        "retailer": {
+          "from": "retailer"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
+        "return_window_days": {
+          "path": "return_window_days"
         }
       }
     }
@@ -135,6 +135,9 @@
       },
       "source": {
         "type": "string"
+      },
+      "return_window_days": {
+        "type": "number"
       }
     }
   }
