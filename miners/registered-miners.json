@@ -844,15 +844,16 @@
   "bc-s2p2-storm-alert": {
     "slug": "bc-s2p2-storm-alert",
     "registrationId": 6891,
-    "txHash": "0x810305123c117fbefa263845f6710cbd59fda3eaf8913fe2ef12e31cb7a7b7d1",
+    "txHash": "0x75a985be2b0e06b0c7028399573d80d6c23e1cc500266ec7e3cc2ed74c024d81",
     "status": "0x1",
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ce86e5452590f87875a3e7b064272aaa9e08cb85/miners/bc-s2p2-storm-alert.yaml",
-    "yamlHash": "0x50ec4100688e4677f19d8a1e2df324880498b10bf44a21997a2ead789302f354",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8de1511721b0146728adbba8cc5a36620d33b989/miners/bc-s2p2-storm-alert.yaml",
+    "yamlHash": "0x4a2a9727c93e52fd645dabdfbab9671d26f70e37626b738f2a787e4a444334c7",
     "intents": [
       "STORM_ALERT_GENERAL"
     ],
     "lastUpdateTx": "0xe3992cadf3e01b9d87942d9a9c5ca595cf05af9c108556345764cd1e8e8926d5",
     "previousIds": [
+      6891,
       6891
     ]
   },

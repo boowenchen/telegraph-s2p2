@@ -1,19 +1,19 @@
 {
-  "updated_at_utc": "2026-12-24T16:23:43Z",
+  "updated_at_utc": "2026-12-24T20:57:43Z",
   "submitter": "0x4cdee4ce5a3fe761cf2b9bdffaf650476557b95b",
-  "total_submitted": 7088,
-  "total_rows": 7088,
-  "active_total": 4658,
-  "distinct_active_intents": 141,
-  "distinct_intents": 141,
+  "total_submitted": 7091,
+  "total_rows": 7091,
+  "active_total": 4660,
+  "distinct_active_intents": 142,
+  "distinct_intents": 142,
   "status_counts": {
+    "admitted": 2,
+    "rejected": 429,
     "quarantine": 1992,
-    "admitted": 9,
-    "rejected": 428,
-    "eligible": 4649,
+    "eligible": 4658,
     "superseded": 10
   },
-  "rejection_rate_pct": 6.04,
+  "rejection_rate_pct": 6.05,
   "by_intent": {
     "ACADEMIC_SEARCH_GENERAL": 43,
     "AGENT_TASK_GENERAL": 18,
@@ -62,6 +62,7 @@
     "FRAUD_DETECTION_GENERAL": 32,
     "FRAUD_RISK_GENERAL": 18,
     "FX_NOW_CAD": 1,
+    "FX_NOW_EUR": 2,
     "FX_NOW_SEK": 1,
     "GAME_RESULT_GENERAL": 35,
     "GAS_PRICE_GENERAL": 36,
@@ -159,6 +160,24 @@
   },
   "row_hashes": [
     {
+      "row_hash": "86fb6668a7504e93e6f92e2218bbcbc30acf6d026ce474d8f6802ad1946ce246",
+      "intent_id": "FX_NOW_EUR",
+      "status": "admitted",
+      "label_kind": null
+    },
+    {
+      "row_hash": "e514fbc94aedc9bf3af9e5cfe4b89535e70befb13bf36ecf796cc26131e63e50",
+      "intent_id": "FX_NOW_EUR",
+      "status": "rejected",
+      "label_kind": null
+    },
+    {
+      "row_hash": "c5ae803e2f84389157412b93a44285767951104cd45240978d5a02ace3c77583",
+      "intent_id": "FX_NOW_EUR",
+      "status": "admitted",
+      "label_kind": null
+    },
+    {
       "row_hash": "ccf0ba7f86fb1c267214134ea162510d192146c679d6d2cd47126a0bb0e86376",
       "intent_id": "PORT_SCAN_AUDIT_GENERAL",
       "status": "quarantine",
@@ -167,43 +186,43 @@
     {
       "row_hash": "760fec1a2f051641010c8631bad588b09ecc7cb8c4342c5d014b6a23c6fc58a9",
       "intent_id": "PORT_SCAN_AUDIT_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
       "row_hash": "0cbb1cd4cb6174c3a426b380fa49870a2e0bc418712800135030b8a25e0b1dc7",
       "intent_id": "PORT_SCAN_AUDIT_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
       "row_hash": "cc13a30a70798d52a651310e16673824b893caec9d60fe82e6b9d84c13dc5e7c",
       "intent_id": "PORT_SCAN_AUDIT_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
       "row_hash": "a65969b4321ba78e697637478cfdbcd256e39e7216280b0f093e515245ae88d8",
       "intent_id": "CLOUD_RESOURCE_USAGE_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
       "row_hash": "c20d2e1019783687578f70afed42b2e41410a8c30ed9697281ec5414ed93085d",
       "intent_id": "CLOUD_RESOURCE_USAGE_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
       "row_hash": "e735348c1086f904fdf99717df97184c399b7811af5970b8b41f9c81cd486034",
       "intent_id": "CLOUD_RESOURCE_USAGE_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
       "row_hash": "28b508818517b8869e45eeff1ad4d0a1e9ddee6c32c4a4304d67b195b03c519d",
       "intent_id": "CLOUD_RESOURCE_USAGE_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
@@ -233,7 +252,7 @@
     {
       "row_hash": "8e90e98c1562d9dbaa485095754ab45b494cae4fc986689a3f5217dc2cec6e09",
       "intent_id": "THREAT_INTELLIGENCE_INDICATOR",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {
@@ -317,7 +336,7 @@
     {
       "row_hash": "08e6247cf452553eb8b21cb9efb75a89805a3f9e51b24d79fdfd2117a5f36553",
       "intent_id": "ENTITY_EXTRACTION_GENERAL",
-      "status": "admitted",
+      "status": "eligible",
       "label_kind": null
     },
     {

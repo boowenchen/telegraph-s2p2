@@ -11,11 +11,11 @@
 
 | Metric | Live Value |
 | --- | --- |
-| **Live active rows on Devnode** | **`4,658`** (`4,649 eligible + 9 admitted`) across **`141` canonical intents** |
-| **Curated primary set (Waves 4–10)** | **`4,156`** active rows (length-balanced and anti-shortcut batches; excludes 502 early Day-1 rows) |
-| **Anti-shortcut core (Waves 7–10)** | **`2,057`** active rows (`0.00%` `chosen == truth`) |
-| Total rows submitted | **`7,088`** (`1,992` quarantine · `428` rejected · `10` superseded) |
-| Keyless `truth_source` YAMLs | **`32`** |
+| **Live active rows on Devnode** | **`4,660`** (`4,658 eligible + 2 admitted`) across **`142/142` canonical intents (100%)** |
+| **Curated primary set (Waves 4–11)** | **`4,158`** active rows (length-balanced and anti-shortcut batches; excludes 502 early Day-1 rows) |
+| **Anti-shortcut core (Waves 7–11)** | **`2,059`** active rows (`0.00%` `chosen == truth`) |
+| Total rows submitted | **`7,091`** (`1,992` quarantine · `429` rejected · `10` superseded) |
+| Keyless `truth_source` YAMLs | **`35`** |
 | Whole-corpus `chosen == truth` verbatim rate | **`0.50%`** (`0.00%` across Waves 7–10) |
 | Per-wave `ref-overlap` profile (`shortcut_audit.json`) | Waves 1–6: `80.5–98.3%` factual overlap · Waves 7–8: `4.4–17.4%` anti-shortcut paraphrase · Waves 9–10: balanced parity (pooled `~45.2%`) |
 | `<3`-submitter pools unlocked | **4** (`CREDIT_SCORE_VERIFY_GENERAL`, `EMBEDDING_GENERATION_GENERAL`, `DOCUMENT_AUTHENTICITY_GENERAL`, `RESEARCH_SYNTHESIS_GENERAL`) |
@@ -32,7 +32,7 @@
 
 ---
 
-## 3. Per-Intent Provenance Matrix (141 Canonical Intents)
+## 3. Per-Intent Provenance Matrix (142 Canonical Intents — 100% Coverage)
 
 | Canonical Intent | Active Rows | Label Kind(s) | Chosen > Rejected | Authoritative Public Source Domains |
 | --- | ---: | --- | --- | --- |
@@ -83,6 +83,7 @@
 | `FRAUD_DETECTION_GENERAL` | `32` | `preference_pair` | 23/32 (72%) | `consumer.ftc.gov`, `developers.circle.com`, `docs.github.com`, `docs.gopluslabs.io` (+12 more) |
 | `FRAUD_RISK_GENERAL` | `18` | `preference_pair` | 9/18 (50%) | `docs.stripe.com`, `ofac.treasury.gov`, `owasp.org`, `usa.visa.com` (+4 more) |
 | `FX_NOW_CAD` | `1` | `truth_source` | truth_source | `public-standards / devnode-attested` |
+| `FX_NOW_EUR` | `2` | `truth_source` | truth_source | `api.vatcomply.com`, `cdn.jsdelivr.net`, `api.coinbase.com` |
 | `FX_NOW_SEK` | `1` | `truth_source` | truth_source | `public-standards / devnode-attested` |
 | `GAME_RESULT_GENERAL` | `35` | `preference_pair` | 18/35 (51%) | `ausopen.com`, `copaamerica.com`, `lolesports.com`, `olympics.com` (+23 more) |
 | `GAS_PRICE_GENERAL` | `36` | `preference_pair` | 18/36 (50%) | `docs.arbitrum.io`, `docs.optimism.io`, `docs.polygon.technology`, `eips.ethereum.org` (+5 more) |

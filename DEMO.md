@@ -7,7 +7,7 @@
 
 *(The video was recorded on `2026-12-22` at 67 miners / 4,441 eval rows / 3 MCP dates; live metrics as of `2026-12-24 UTC` are summarized below.)*
 
-## 1. Track 01 — 75 Submitted Miners (`63` Active · `12` Pending)
+## 1. Track 01 — 72 Submitted Miners (`63` Active · `9` Pending)
 
 Hosted on Cloudflare Workers (`89/89` HTTP 200 smoke checks, `14/14` anti-fabrication checks, `$0.01` test USDC floor), covering finance, crypto/DeFi, regulatory filings, US OFAC SDN + Chainalysis + UN sanctions, NVD/OSV/EPSS/KEV security triage, biomedical literature, weather/air quality, and deterministic verifiers. Five synthesis/review routes (`/m/wiki-factcheck`, `/m/biomed-pubmed`, `/m/epmc-synthesis`, `/m/code-review`, `/m/depsdev-sec`) use Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`, free tier) after upstream retrieval with deterministic fallback.
 
@@ -26,9 +26,9 @@ Funded with `$10.00` Sepolia test USDC escrow (`tx 0xd9c34027d6816d909c24860bf89
 - **Active Champion**: `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%` on live devnode; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`).
 - **Pending Challengers (`26`)**: 5 Wave 5 open-benchmark adapters (`#1955, #1958, #1966, #1972, #1973`), 19 domain adapters (`#2072–#2090`), and 2 high-gain hard-domain adapters (`#2093 CODE_GENERATION` `+20.0%`, `#2094 VULNERABILITY_TRIAGE` `+26.0%`), all served via permanent Cloudflare Named Tunnel `https://t2.sidecoo.com`.
 
-## 4. Track 03 — `4,658` Live Eligible/Admitted Rows Across `141` Intents
+## 4. Track 03 — `4,660` Live Eligible/Admitted Rows Across `142/142` Intents
 
-Live devnode readback confirms **`4,658` active rows across `141` canonical intents** (`4,156` curated primary set; `2,057` strict anti-shortcut core in [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md)) with zero raw prompts or answers published.
+Live devnode readback confirms **`4,660` active rows across all `142` canonical intents (100% coverage)** (`4,158` curated primary set; `2,059` strict anti-shortcut core in [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md)) with zero raw prompts or answers published.
 
 ## 5. Economics & Reproducibility
 

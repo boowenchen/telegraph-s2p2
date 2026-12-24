@@ -14,7 +14,7 @@ python3 verify.py --judge
 
 Zero pip installs and zero API keys required. The script performs fail-closed live checks across all three tracks:
 
-1. **Track 01 — Miners (`75` active Anjoman submissions: `63 active / 12 pending / 0 rejected`)**:
+1. **Track 01 — Miners (`72` active Anjoman submissions: `63 active / 9 pending / 0 rejected`)**:
    - Checks Cloudflare Workers `/health` (`routes = 88`, `89/89` HTTP 200 smoke checks) and runs 22 deep live probes including anti-fabrication checks (returning `UNVERIFIED` when required facts are omitted), OFAC SDN + Chainalysis + UN sanctions screening, NVD + FIRST EPSS + CISA KEV CVE triage, SEC XBRL, Open-Meteo AQI, NOAA alerts, and strict HTTP `400` validation.
    - Verifies live on-chain registration status and SHA-256 `yaml_hash` parity on `devnode.telegraphprotocol.com/api/miners/{id}`.
    - Model disclosure: 5 evidence-grounded synthesis/review routes (`/m/wiki-factcheck`, `/m/biomed-pubmed`, `/m/epmc-synthesis`, `/m/code-review`, `/m/depsdev-sec`) invoke Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`, free tier) after upstream retrieval, with deterministic fallback.
@@ -22,8 +22,8 @@ Zero pip installs and zero API keys required. The script performs fail-closed li
    - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 26 pending challengers served from `https://t2.sidecoo.com` (`#1955, #1958, #1966, #1972, #1973`, `#2072–#2090`, `#2093–#2094`).
    - Recomputes Ethereum Keccak-256 (`0x01` domain separator) for local `.safetensors` files and matches them against manifests and live on-chain `wasm_hash`.
    - Verifies live health of `https://t2.sidecoo.com/health` (`adapterexec` deterministic runtime).
-3. **Track 03 — Evaluation Pool (`4,658` live eligible/admitted rows across `141` intents)**:
-   - Paginates live `devnode.telegraphprotocol.com/api/evalpool/submissions/mine` to confirm active row counts and intent coverage (`4,156` curated primary set; `2,057` anti-shortcut core in [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md)).
+3. **Track 03 — Evaluation Pool (`4,660` live eligible/admitted rows across `142/142` intents)**:
+   - Paginates live `devnode.telegraphprotocol.com/api/evalpool/submissions/mine` to confirm active row counts and 100% intent coverage (`4,158` curated primary set; `2,059` anti-shortcut core in [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md)).
 4. **Telegraph MCP Escrow Evidence (`4` distinct UTC dates)**:
    - Audits redacted `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`) wallet-escrow transcripts (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24 UTC`) for secret hygiene (`CLEAN`).
 

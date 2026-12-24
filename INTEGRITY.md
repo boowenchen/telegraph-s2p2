@@ -14,7 +14,7 @@
 | Track 02 Wave 5 Public-Benchmark Series (`#1955, #1958, #1966, #1972, #1973`) | Trained, validated, and gated 100% on open-licensed academic benchmarks (`VitaminC`, `RAID`, `AG News/DBpedia-14`, `Phishing URL`) — `0` Track 03 rows accessed (`track2/wave5_dataset_audit.json`, `track2/wave5b_dataset_audit.json`) | `== 0` | **PASS** |
 | Track 02 Permanent-Endpoint Challengers (`#2072–#2090`, `#2093–#2094`) | Symmetric 50/50 `--check-data`-passing datasets checked against all Track 03 prompts: `0` overlap; `#2093 CODE_GENERATION` (`79% → 99%`, `68/70` Guard) and `#2094 VULNERABILITY_TRIAGE` (`74% → 100%`, `67/70` Guard) verified `10/10` bit-exact via live `adapterexec` | `== 0` | **PASS** |
 | Pre-Submission Gating Discipline | Adapters failing frozen accuracy, generalization, or head-to-head margin gates (`FINANCIAL_DATA`, `CHAT_COMPLETION`, `CONTRACT_OBLIGATION_AUDIT`, `DELIVERY_WINDOW_VERIFY`) were held back rather than shipped | Frozen gates | **PASS** |
-| Submission Hygiene | Retired/superseded registrations (`14` miners, `14` adapters) withdrawn from Anjoman so active listings reflect live, maintained artifacts | Active-only | **PASS** |
+| Submission Hygiene | Retired/superseded registrations (`17` miners, `14` adapters) withdrawn from Anjoman so active listings reflect live, maintained artifacts | Active-only | **PASS** |
 
 *Note*: An earlier Wave 4 screening helper (`track2/train_wave4_sniper_pk.sh`) performed offline comparison checks against local eval-pool slices without training on Track 03 rows. From Wave 5 onward (`2026-12-22`), all Track 02 training, validation, and release gating runs exclusively on independent public benchmarks and symmetric domain sets.
 
@@ -26,8 +26,8 @@ Non-raw inventory and aggregate audits live in [`track3/CURATED-CLAIM.md`](track
 
 | Metric | Value | Notes |
 | --- | --- | --- |
-| Live devnode active rows | **`4,658`** across **`141` intents** | `4,649 eligible + 9 admitted` (`7,088` total submitted; `1,992` quarantine, `428` rejected, `10` superseded) |
-| Curated primary set (Waves 4–10) | **`4,156` rows** (`2,057` anti-shortcut core) | Excludes all non-eligible rows and 502 early Day-1 rows |
+| Live devnode active rows | **`4,660`** across **`142/142` intents** | `4,658 eligible + 2 admitted` (`7,091` total submitted; `1,992` quarantine, `429` rejected, `10` superseded) |
+| Curated primary set (Waves 4–11) | **`4,158` rows** (`2,059` anti-shortcut core) | Excludes all non-eligible rows and 502 early Day-1 rows |
 | Per-wave `ref-overlap` distribution | Pooled `~45.2%` across 3 batch regimes | Waves 1–6: `80.5–98.3%` factual overlap; Waves 7–8: `4.4–17.4%` anti-shortcut paraphrase; Waves 9–10: balanced length & overlap |
 | `chosen == truth` verbatim rate | `0.50%` overall (`0.00%` in Waves 7–10) | Enforced offline prior to signing |
 | Forbidden `source_kind` (`llm`, `synthetic`, `generated`, `model`) | `0` | Blocked pre-upload |
