@@ -1,19 +1,17 @@
 {
-  "generated_utc": "2026-12-24T16:20:54Z",
+  "generated_utc": "2026-12-24T20:54:40Z",
   "submitter_wallet": "0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B",
   "live_devnode_summary": {
-    "total_submitted": 7088,
-    "eligible_or_admitted": 4658,
-    "eligible": 4649,
-    "admitted": 9,
+    "total_submitted": 7091,
+    "eligible_or_admitted": 4660,
+    "eligible": 4658,
+    "admitted": 2,
     "quarantine": 1992,
-    "rejected": 428,
+    "rejected": 429,
     "superseded": 10,
     "submitted_intents_total": 142,
-    "intents_with_ge_1_eligible": 141,
-    "intents_with_zero_eligible": [
-      "FX_NOW_EUR"
-    ],
+    "intents_with_ge_1_eligible": 142,
+    "intents_with_zero_eligible": [],
     "by_era": {
       "era1_waves1_3_legacy": {
         "eligible": 502,
@@ -30,25 +28,27 @@
         "superseded": 7
       },
       "era4_wave9_balanced_topup": {
+        "admitted": 2,
+        "rejected": 29,
         "quarantine": 137,
-        "admitted": 9,
-        "rejected": 28,
-        "eligible": 58
+        "eligible": 67
       }
     }
   },
   "curated_claim": {
-    "primary_claimed_count": 4156,
-    "primary_claimed_intents": 128,
-    "strict_antishortcut_core_count": 2057,
-    "strict_antishortcut_core_intents": 41,
+    "primary_claimed_count": 4158,
+    "primary_claimed_intents": 129,
+    "strict_antishortcut_core_count": 2059,
+    "strict_antishortcut_core_intents": 42,
     "self_audit_exclusions": {
       "non_eligible_devnode_quarantine": 1992,
-      "non_eligible_devnode_rejected": 428,
+      "non_eligible_devnode_rejected": 429,
       "non_eligible_devnode_superseded": 10,
       "self_excluded_era1_waves1_3_early_length_skew": 502
     },
     "claimed_row_hashes": [
+      "86fb6668a7504e93e6f92e2218bbcbc30acf6d026ce474d8f6802ad1946ce246",
+      "c5ae803e2f84389157412b93a44285767951104cd45240978d5a02ace3c77583",
       "760fec1a2f051641010c8631bad588b09ecc7cb8c4342c5d014b6a23c6fc58a9",
       "0cbb1cd4cb6174c3a426b380fa49870a2e0bc418712800135030b8a25e0b1dc7",
       "cc13a30a70798d52a651310e16673824b893caec9d60fe82e6b9d84c13dc5e7c",

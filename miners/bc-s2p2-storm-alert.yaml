@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-storm-alert",
   "protocol": "generic",
   "name": "NOAA NWS & Open-Meteo Severe Storm Alert Oracle",
-  "description": "Real-time US severe weather alerts from NOAA/NWS api.weather.gov plus global storm wind-gust and WMO severe weather telemetry via Open-Meteo.",
+  "description": "Real-time US severe weather alerts from NOAA/NWS api.weather.gov (US state codes, full state names, and natural-language queries) with automatic Open-Meteo global wind-gust and WMO severe weather failover.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 5,
@@ -17,7 +17,7 @@
       "path": "/m/storm-alert",
       "external_path": "/m/storm-alert",
       "method": "GET",
-      "description": "Real-time US severe weather alerts from NOAA/NWS api.weather.gov plus global storm wind-gust and WMO severe weather telemetry via Open-Meteo.",
+      "description": "Real-time US severe weather alerts from NOAA/NWS api.weather.gov (US state codes, full state names, and natural-language queries) with automatic Open-Meteo global wind-gust and WMO severe weather failover.",
       "intents": [
         "STORM_ALERT_GENERAL"
       ],

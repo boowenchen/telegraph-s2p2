@@ -751,8 +751,21 @@ export default {
 
       // 7. Weather Historical Verification — Open-Meteo ERA5 Archive (with past_days forecast fallback for recent 5d!)
       if (path === "/m/weather-era5") {
-        const geo = await geocodeLocation(p.location || "London");
-        let date = String(p.date || "2026-11-01").trim();
+        const fullQ = String(p.question || p.query || p.prompt || "").trim();
+        let rawLoc = String(p.location || "").trim();
+        let date = String(p.date || "").trim();
+        if (!date && fullQ) {
+          const isoM = fullQ.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+          const txtM = fullQ.match(/\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+20\d{2})\b/i);
+          if (isoM) date = isoM[1];
+          else if (txtM) date = txtM[1];
+        }
+        if (!rawLoc && fullQ) {
+          const lm = fullQ.match(/\b(?:in|for|at)\s+([A-Z][a-zA-Z\s.-]{1,35}?)(?=\s+(?:on|during|in|for|yesterday|last|was|had|\d{4})|[?!.,]|$)/);
+          if (lm) rawLoc = lm[1].trim();
+        }
+        const geo = await geocodeLocation(rawLoc || "London");
+        date = date || "2026-11-01";
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
           const dt = new Date(date);
           date = isNaN(dt.getTime()) ? "2026-11-01" : dt.toISOString().slice(0, 10);
@@ -903,27 +916,54 @@ export default {
 
       // 9. DeFiLlama Yields — CRYPTO_YIELD_RATE_GENERAL (supply_apy in basis points!)
       if (path === "/m/defillama-yields") {
-        const proj = String(p.project || "aave-v3").toLowerCase().replace(/\s+/g, "-");
-        const sym = String(p.symbol || "USDC").toUpperCase();
-        const chain = String(p.chain || "Ethereum").toLowerCase();
+        const fullQ = String(p.question || p.query || p.prompt || "").trim();
+        let proj = String(p.project || "").trim().toLowerCase().replace(/\s+/g, "-");
+        let sym = String(p.symbol || "").trim().toUpperCase();
+        let chain = String(p.chain || "").trim().toLowerCase();
+        if (fullQ) {
+          const ql = fullQ.toLowerCase();
+          if (!proj) {
+            const pMap = [["aave-v3", /\baave(?:\s*v3)?\b/], ["compound-v3", /\bcompound(?:\s*v3)?\b/], ["lido", /\blido\b/], ["morpho", /\bmorpho\b/], ["spark", /\bspark\b/], ["curve-dex", /\bcurve\b/], ["uniswap-v3", /\buniswap\b/], ["pendle", /\bpendle\b/], ["ethena", /\bethena\b/], ["kamino", /\bkamino\b/], ["jito", /\bjito\b/], ["venus", /\bvenus\b/], ["yearn", /\byearn\b/], ["sky", /\b(?:sky|maker|dsr|ssr)\b/]];
+            for (const [k, re] of pMap) { if (re.test(ql)) { proj = k; break; } }
+          }
+          if (!sym) {
+            const sm = fullQ.match(/\b(USDC|USDT|WETH|ETH|WBTC|DAI|USDS|USDE|STETH|WSTETH|SOL|FRAX|CRVUSD|CBETH|PYUSD|GHO)\b/i);
+            if (sm) sym = sm[1].toUpperCase();
+          }
+          if (!chain) {
+            const cm = ql.match(/\b(ethereum|arbitrum|optimism|base|polygon|bsc|solana|avalanche|gnosis|scroll)\b/);
+            if (cm) chain = cm[1];
+          }
+        }
+        proj = proj || "aave-v3";
+        sym = sym || "USDC";
+        chain = chain || "ethereum";
         const d = await cachedFetchJson("https://yields.llama.fi/pools", {}, 30000);
-        const matches = (d.data || []).filter((x) => {
+        const allPools = d.data || [];
+        let matches = allPools.filter((x) => {
           const pm = String(x.project || "").toLowerCase();
           const sm = String(x.symbol || "").toUpperCase();
           const cm = String(x.chain || "").toLowerCase();
-          return (pm === proj || pm.includes(proj)) && (sm === sym || sm.includes(sym)) && cm === chain;
+          return (pm === proj || pm.includes(proj.split("-")[0])) && (sm === sym || sm.includes(sym)) && cm === chain;
         });
+        if (!matches.length) {
+          matches = allPools.filter((x) => String(x.symbol || "").toUpperCase().includes(sym) && String(x.chain || "").toLowerCase() === chain);
+        }
         matches.sort((a, b) => (b.tvlUsd || 0) - (a.tvlUsd || 0));
         const best = matches[0];
         if (!best) throw new Error(`No yield pool for ${proj} ${sym} on ${chain}`);
         const apyPct = Number(best.apyBase ?? best.apy ?? 0);
+        const bps = Math.round(apyPct * 100);
+        const ans = `${best.project} ${best.symbol} on ${best.chain} currently offers ${apyPct.toFixed(2)}% supply APY (${bps} bps; total APY ${Number(best.apy || apyPct).toFixed(2)}%, pool TVL ${fmtUsdShort(best.tvlUsd || 0)} USD) as of ${nowIso.slice(0, 10)} UTC, per DeFiLlama Yields.`;
         return jsonResp({
           project: best.project,
           symbol: best.symbol,
           chain: best.chain,
-          supply_apy: Math.round(apyPct * 100), // basis points!
-          apy_pct: apyPct,
+          supply_apy: bps, // basis points!
+          apy_pct: Number(apyPct.toFixed(4)),
           tvl_usd: best.tvlUsd,
+          answer: ans,
+          summary: ans,
           as_of: nowIso,
           source: "https://yields.llama.fi/pools",
         });
@@ -933,17 +973,28 @@ export default {
       if (path === "/m/goplus-holders") {
         const chainIds = { ethereum: "1", eth: "1", bsc: "56", bnb: "56", polygon: "137", arbitrum: "42161", base: "8453", optimism: "10", avalanche: "43114" };
         let tokArg = String(p.token || p.symbol || "").trim();
+        let chainArg = p.chain;
         if (!tokArg) {
-          const qt = String(p.query || p.question || "").trim();
+          const qt = String(p.query || p.question || p.prompt || "").trim();
           const am = qt.match(/0x[0-9a-fA-F]{40}/);
           if (am) tokArg = am[0];
           else {
-            const m = qt.match(/\b(?:holders?(?:\s+of|\s+for)?|for|of)\s+([A-Za-z0-9]{2,14})\b/i);
-            if (m) tokArg = m[1].trim();
+            const knownM = qt.match(/\b(USDC|USDT|WETH|WBTC|UNI|LINK|AAVE|DAI|PEPE|SHIB|ARB|OP|MATIC|POL|LDO|MKR|CRV|ENA|USDE|STETH|WSTETH|CBETH|COMP|ENS|GRT|SNX|SUSHI|PENDLE|ONDO|FXS|RPL|1INCH|PYUSD|GHO)\b/i);
+            if (knownM) tokArg = knownM[1].toUpperCase();
+            else {
+              const stops = new Set(["does", "do", "did", "have", "has", "many", "count", "total", "token", "holders", "holder", "the", "for", "of", "on", "in", "what", "how", "is", "are", "ethereum", "mainnet", "polygon", "arbitrum", "optimism", "base", "bsc"]);
+              for (const tok of (qt.match(/\b[A-Za-z0-9]{2,12}\b/g) || [])) {
+                if (!stops.has(tok.toLowerCase())) { tokArg = tok; break; }
+              }
+            }
+          }
+          if (!chainArg) {
+            const cm = qt.toLowerCase().match(/\b(ethereum|bsc|polygon|arbitrum|base|optimism|avalanche)\b/);
+            if (cm) chainArg = cm[1];
           }
         }
         if (!tokArg) return jsonResp({ error: "Missing required parameter: token (symbol or 0x contract address)" }, 400);
-        const info = parseChainAndAddr(tokArg, p.chain);
+        const info = parseChainAndAddr(tokArg, chainArg);
         if (!info.addr) return jsonResp({ error: `Unknown token symbol "${tokArg}"; provide a contract address or known token symbol` }, 400);
         const cid = chainIds[info.chain] || "1";
         const dateStr = nowIso.slice(0, 10);
@@ -2746,15 +2797,24 @@ export default {
 
       // 31. DNS & Email Security — Google Public DNS DoH (lists SPF/DMARC evidence explicitly, no silent defaults)
       if (path === "/m/dns-google") {
+        const qt = String(p.query || p.question || p.prompt || "").trim();
         let rawName = String(p.name || p.domain || "").trim();
-        if (!rawName) {
-          const qt = String(p.query || p.question || "").trim();
+        if (!rawName && qt) {
           const dm = qt.match(/\b([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})+)\b/i);
           if (dm) rawName = dm[1];
         }
         if (!rawName) return jsonResp({ error: "Missing required parameter: name or domain" }, 400);
         const name = rawName.replace(/^https?:\/\//, "").split("/")[0].toLowerCase();
-        const rtype = String(p.record_type || "A").toUpperCase();
+        let rtype = String(p.record_type || "").trim().toUpperCase();
+        if (!rtype && qt) {
+          if (/\b(SPF|DMARC|DKIM|TXT)\b/i.test(qt)) rtype = "TXT";
+          else if (/\bMX\b/i.test(qt)) rtype = "MX";
+          else if (/\bAAAA\b/i.test(qt)) rtype = "AAAA";
+          else if (/\bCNAME\b/i.test(qt)) rtype = "CNAME";
+          else if (/\bNS\b/i.test(qt)) rtype = "NS";
+          else if (/\bCAA\b/i.test(qt)) rtype = "CAA";
+        }
+        rtype = rtype || "A";
         const [d, spfD, dmarcD] = await Promise.all([
           fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(rtype)}`),
           fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=TXT`).catch(() => null),
@@ -2980,7 +3040,8 @@ export default {
       if (path === "/m/wiki-factcheck") {
         const claim = String(p.claim || p.question || p.query || p.prompt || "").trim();
         if (!claim) return jsonResp({ error: "Missing required parameter: claim or question" }, 400);
-        const fb = await wikiResearchFallback(claim);
+        const searchClaim = claim.replace(/^(?:fact[\s-]*check|verify|check|true\s+or\s+false|is\s+it\s+true\s+that|does|do|is|are|can)\s*[:?,-]*\s*/i, "").trim();
+        const fb = await wikiResearchFallback(searchClaim || claim);
         const lowC = claim.toLowerCase();
         const lowA = (fb.answer || "").toLowerCase();
         const titlesLower = (fb.titles || []).join(" | ").toLowerCase();
@@ -2990,7 +3051,7 @@ export default {
         // Check for direct myth / debunking / contradiction evidence in titles or extract
         const isMythPage = /\b(myth|misconception|urban legend|hoax|fallacy|pseudoscience)\b/i.test(titlesLower);
         const hasRefutation = /\b(is a myth|is a misconception|urban legend|false belief|commonly believed.*?(?:false|myth|not)|cannot be seen from|not visible from|was not unusually short|was actually average|debunked|no scientific evidence|does not cure|not effective against|widely believed.*?(?:false|untrue|incorrect)|contrary to popular|popular myth|memory span of (?:months|weeks|at least)|actually (?:lasts|several months))\b/i.test(lowA);
-        const hasObviouslyFalse = /\b(flat earth|fake moon|100% guaranteed|only 10 ?%|only ten percent|visible from the moon|great wall.*space|goldfish.*(?:3|three)[\s-]*second|three[\s-]*second memory)\b/i.test(lowC);
+        const hasObviouslyFalse = /\b(flat earth|fake moon|100% guaranteed|only 10 ?%|only ten percent|visible from the moon|great wall.*(?:space|moon)|goldfish.*(?:3|three)[\s-]*second|three[\s-]*second memory)\b/i.test(lowC);
         const yearMismatch = claimYears.length > 0 && ansYears.length > 0 && !claimYears.some((y) => ansYears.includes(y));
         const hasNegInClaim = /\b(not|never|no|none|neither|cannot|can't|doesn't|isn't|wasn't|aren't|weren't)\b/i.test(lowC);
 
@@ -3005,20 +3066,23 @@ export default {
           verdict = "True";
         }
 
-        // Evidence-grounded Workers AI entailment check when bound (strictly bounded to retrieved Wikipedia extracts)
-        if (fb.source_count > 0 && verdict === "Unverified") {
+        // Evidence-grounded Workers AI entailment check when bound (also produces clean explanations for refuted claims)
+        if (fb.source_count > 0 || hasObviouslyFalse) {
           const aiOut = await runWorkersAI(
             env,
-            "You are a strict fact-checking verifier. Given a Claim and Wikipedia Evidence, output EXACTLY one line starting with 'VERDICT: True | ', 'VERDICT: False | ', or 'VERDICT: Unverified | ' followed by a concise 1-2 sentence explanation grounded ONLY in the Wikipedia evidence and established scientific fact. If the claim is a well-known myth (e.g. goldfish 3-second memory) or contradicts the evidence, output False. Never confirm unsupported claims.",
-            `Claim: ${claim}\n\nWikipedia Evidence:\n${fb.answer}`,
+            "You are a strict fact-checking verifier. Given a Claim and Wikipedia Evidence, output EXACTLY one line starting with 'VERDICT: True | ', 'VERDICT: False | ', or 'VERDICT: Unverified | ' followed by a concise 1-2 sentence factual explanation. Ignore irrelevant Wikipedia hits if they do not match the claim topic. If the claim is a known myth (e.g., Great Wall visible from Moon/space, goldfish 3-second memory, 10% brain myth) or contradicts verified facts, output False. Never confirm unsupported claims.",
+            `Claim: ${claim}\n\nWikipedia Evidence:\n${fb.answer || "(none)"}`,
             180
           );
           if (aiOut) {
             const vm = aiOut.match(/VERDICT:\s*(True|False|Unverified)\s*\|\s*([\s\S]+)/i);
             if (vm) {
-              verdict = vm[1].charAt(0).toUpperCase() + vm[1].slice(1).toLowerCase();
-              lead = `${verdict}. ${vm[2].trim()}`;
-              aiUsed = true;
+              const aiVerdict = vm[1].charAt(0).toUpperCase() + vm[1].slice(1).toLowerCase();
+              if (!hasObviouslyFalse || aiVerdict === "False") {
+                verdict = aiVerdict;
+                lead = `${verdict}. ${vm[2].trim()}`;
+                aiUsed = true;
+              }
             }
           }
         }
@@ -4520,9 +4584,10 @@ export default {
         }
 
         const riskLevel = riskScore >= 0.85 ? "CRITICAL" : riskScore >= 0.65 ? "HIGH" : riskScore >= 0.35 ? "MEDIUM" : "LOW";
-        const ans = `Fraud risk assessment for "${subject.slice(0, 80)}": ${riskLevel} (score=${riskScore.toFixed(2)}). Signals: ${signals.slice(0, 3).join("; ")}.`;
+        const subjLabel = evmMatch ? evmMatch[0] : subject.slice(0, 80);
+        const ans = `Fraud risk assessment for ${subjLabel}: ${riskLevel} (score=${riskScore.toFixed(2)}). Signals: ${signals.slice(0, 3).join("; ")}.`;
         return jsonResp({
-          subject,
+          subject: subjLabel,
           verdict: riskScore >= 0.5 ? "HIGH_RISK" : "LOW_RISK",
           risk_level: riskLevel,
           risk_score: Number(riskScore.toFixed(6)),
@@ -4870,8 +4935,23 @@ export default {
 
       // 56. Cloudflare DoH + ICANN RDAP Domain & DNS Record Verifier
       if (path === "/m/rdap-domain") {
-        const name = String(p.name || p.domain || "ethereum.org").trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
-        const rtype = String(p.record_type || "A").trim().toUpperCase();
+        const qt = String(p.question || p.query || p.prompt || "").trim();
+        let rawName = String(p.name || p.domain || "").trim();
+        if (!rawName && qt) {
+          const dm = qt.match(/\b([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})+)\b/i);
+          if (dm) rawName = dm[1];
+        }
+        const name = (rawName || "ethereum.org").toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
+        let rtype = String(p.record_type || "").trim().toUpperCase();
+        if (!rtype && qt) {
+          if (/\b(SPF|DMARC|DKIM|TXT)\b/i.test(qt)) rtype = "TXT";
+          else if (/\bMX\b/i.test(qt)) rtype = "MX";
+          else if (/\bAAAA\b/i.test(qt)) rtype = "AAAA";
+          else if (/\bCNAME\b/i.test(qt)) rtype = "CNAME";
+          else if (/\bNS\b/i.test(qt)) rtype = "NS";
+          else if (/\bCAA\b/i.test(qt)) rtype = "CAA";
+        }
+        rtype = rtype || "A";
         let doh = null, srcUrl = "";
         try {
           doh = await fetchJson(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${encodeURIComponent(rtype)}`, {
@@ -4897,6 +4977,7 @@ export default {
           const rd = await cachedFetchJson(`https://rdap.org/domain/${encodeURIComponent(apex)}`, { timeoutMs: 3000 }, 300000);
           if (rd && Array.isArray(rd.status)) rdapStatus = rd.status.slice(0, 4);
         } catch {}
+        const sumTxt = `DNS ${rtype} lookup for ${name} (Cloudflare DoH + RDAP): has_record=${hasRecord}, dns_status=${doh.Status}, count=${ans.length}${ans.length ? ` (${ans.slice(0, 3).map((a) => a.data).join(", ")})` : ""}${rdapStatus.length ? `, rdap=${rdapStatus.join(",")}` : ""}.`;
         return jsonResp({
           name,
           record_type: rtype,
@@ -4904,7 +4985,8 @@ export default {
           dns_status: doh.Status,
           records: ans.map((a) => String(a.data || "")).slice(0, 10),
           rdap_status: rdapStatus,
-          summary: `DNS ${rtype} lookup for ${name} (Cloudflare DoH + RDAP): has_record=${hasRecord}, dns_status=${doh.Status}, count=${ans.length}${rdapStatus.length ? `, rdap=${rdapStatus.join(",")}` : ""}.`,
+          answer: sumTxt,
+          summary: sumTxt,
           as_of: nowIso,
           source: srcUrl,
         });
@@ -5516,7 +5598,12 @@ export default {
       if (path === "/m/epmc-synthesis") {
         const q = String(p.query || p.topic || p.question || p.prompt || "").trim();
         if (!q) return jsonResp({ error: "Missing required parameter: query or topic" }, 400);
-        const cleanQ = q.replace(/^(synthesize|summarize|review|what\s+does\s+research\s+say\s+about)\s+/i, "").slice(0, 220);
+        const cleanQ = q
+          .replace(/^(?:please\s+)?(?:synthesize|summarize|review|compare|analyze|what\s+does\s+(?:the\s+)?(?:recent\s+)?(?:clinical\s+|scientific\s+)?(?:research|literature|evidence)\s+say\s+about)\s+/i, "")
+          .replace(/^(?:recent|latest|current|peer-reviewed)?\s*(?:clinical|scientific|medical|empirical|research)?\s*(?:evidence|studies|literature|findings|trials|papers)\s+(?:on|about|for|regarding|of)\s+/i, "")
+          .replace(/[?!.]+$/, "")
+          .trim()
+          .slice(0, 200) || q.slice(0, 200);
         const tryEpmc = async () => {
           const d = await cachedFetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(cleanQ)}&format=json&pageSize=6`, { timeoutMs: 6000 }, 120000);
           const list = (d && d.resultList && d.resultList.result) || [];
@@ -5585,11 +5672,20 @@ export default {
 
       // 66. Severe Storm & Weather Alerts (STORM_ALERT_GENERAL) — Live NOAA/NWS Alerts + Open-Meteo Global Severe Check
       if (path === "/m/storm-alert") {
-        const rawLoc = String(p.location || p.area || p.state || p.city || p.query || p.question || "").trim();
+        const rawLoc = String(p.location || p.area || p.state || p.city || p.query || p.question || p.prompt || "").trim();
         if (!rawLoc) return jsonResp({ error: "Missing required parameter: location, state (2-letter US code), or city" }, 400);
+        const US_NAME_TO_CODE = { alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA", colorado: "CO", connecticut: "CT", delaware: "DE", florida: "FL", georgia: "GA", hawaii: "HI", idaho: "ID", illinois: "IL", indiana: "IN", iowa: "IA", kansas: "KS", kentucky: "KY", louisiana: "LA", maine: "ME", maryland: "MD", massachusetts: "MA", michigan: "MI", minnesota: "MN", mississippi: "MS", missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV", "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC", "north dakota": "ND", ohio: "OH", oklahoma: "OK", oregon: "OR", pennsylvania: "PA", "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT", vermont: "VT", virginia: "VA", washington: "WA", "west virginia": "WV", wisconsin: "WI", wyoming: "WY", "puerto rico": "PR" };
+        let usCode = null;
         const usStateMatch = rawLoc.match(/\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR)\b/);
-        if (usStateMatch) {
-          const st = usStateMatch[1];
+        if (usStateMatch) usCode = usStateMatch[1];
+        else {
+          const lowLoc = rawLoc.toLowerCase();
+          for (const [nm, cd] of Object.entries(US_NAME_TO_CODE)) {
+            if (new RegExp(`\\b${nm}\\b`, "i").test(lowLoc)) { usCode = cd; break; }
+          }
+        }
+        if (usCode) {
+          const st = usCode;
           try {
             const nwsUrl = `https://api.weather.gov/alerts/active?area=${st}`;
             const nws = await cachedFetchJson(nwsUrl, { headers: { "User-Agent": UA, Accept: "application/geo+json" } }, 60000);
@@ -5614,7 +5710,10 @@ export default {
         }
         // Global fallback via Open-Meteo Geocoding + current wind/gusts/precipitation/WMO code
         const US_STATE_CAP = { AL: "Montgomery, Alabama", AK: "Anchorage, Alaska", AZ: "Phoenix, Arizona", AR: "Little Rock, Arkansas", CA: "Sacramento, California", CO: "Denver, Colorado", CT: "Hartford, Connecticut", DE: "Dover, Delaware", FL: "Miami, Florida", GA: "Atlanta, Georgia", HI: "Honolulu, Hawaii", ID: "Boise, Idaho", IL: "Chicago, Illinois", IN: "Indianapolis, Indiana", IA: "Des Moines, Iowa", KS: "Wichita, Kansas", KY: "Louisville, Kentucky", LA: "New Orleans, Louisiana", ME: "Portland, Maine", MD: "Baltimore, Maryland", MA: "Boston, Massachusetts", MI: "Detroit, Michigan", MN: "Minneapolis, Minnesota", MS: "Jackson, Mississippi", MO: "Kansas City, Missouri", MT: "Billings, Montana", NE: "Omaha, Nebraska", NV: "Las Vegas, Nevada", NH: "Manchester, New Hampshire", NJ: "Newark, New Jersey", NM: "Albuquerque, New Mexico", NY: "New York, New York", NC: "Charlotte, North Carolina", ND: "Fargo, North Dakota", OH: "Columbus, Ohio", OK: "Oklahoma City, Oklahoma", OR: "Portland, Oregon", PA: "Philadelphia, Pennsylvania", RI: "Providence, Rhode Island", SC: "Charleston, South Carolina", SD: "Sioux Falls, South Dakota", TN: "Nashville, Tennessee", TX: "Houston, Texas", UT: "Salt Lake City, Utah", VT: "Burlington, Vermont", VA: "Richmond, Virginia", WA: "Seattle, Washington", WV: "Charleston, West Virginia", WI: "Milwaukee, Wisconsin", WY: "Cheyenne, Wyoming", DC: "Washington, DC", PR: "San Juan, Puerto Rico" };
-        const cleanLoc = (usStateMatch && US_STATE_CAP[usStateMatch[1]]) || rawLoc.replace(/^(are\s+there\s+)?(any\s+)?(active\s+)?(storm|weather)\s+alerts?\s+(in|for|at)\s+/i, "").replace(/[?!.]+$/, "").trim();
+        let extractedPlace = "";
+        const pmLoc = rawLoc.match(/\b(?:in|for|at|near|around)\s+([A-Z][a-zA-Z\s.-]{1,35}(?:,\s*[A-Za-z\s]{2,20})?)(?=\s+(?:today|tonight|right\s+now|currently|now)|[?!.]|$)/);
+        if (pmLoc) extractedPlace = pmLoc[1].trim();
+        const cleanLoc = (usCode && US_STATE_CAP[usCode]) || extractedPlace || rawLoc.replace(/^(?:are\s+there\s+)?(?:any\s+)?(?:active\s+)?(?:hurricane|typhoon|severe|storm|weather)\s+(?:or\s+\w+\s+)*alerts?\s+(?:in|for|at)\s+/i, "").replace(/\b(?:right\s+now|today|tonight|currently)\b/gi, "").replace(/[?!.]+$/, "").trim();
         const geo = await cachedFetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanLoc)}&count=1&language=en&format=json`, {}, 300000);
         const g0 = geo && geo.results && geo.results[0];
         if (!g0) return jsonResp({ error: `Location "${cleanLoc}" not found for storm alert check.` }, 404);
