@@ -118,12 +118,6 @@
         },
         "summary": {
           "path": "summary"
-        },
-        "source": {
-          "path": "source"
-        },
-        "answer": {
-          "path": "answer"
         }
       }
     }

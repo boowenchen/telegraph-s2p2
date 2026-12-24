@@ -99,9 +99,6 @@
         },
         "urls": {
           "path": "urls"
-        },
-        "answer": {
-          "path": "answer"
         }
       }
     }

@@ -99,15 +99,6 @@
         },
         "jurisdiction": {
           "path": "jurisdiction"
-        },
-        "registered_address": {
-          "path": "registered_address"
-        },
-        "incorporated": {
-          "path": "incorporated"
-        },
-        "answer": {
-          "path": "answer"
         }
       }
     }

@@ -4758,11 +4758,29 @@ export default {
 
         const vulnCount = issues.length;
         const criticalHit = issues.some((x) => /CWE-89|CWE-78|CWE-94|CWE-798|CWE-502|SWC-115|CVE-|GHSA-/i.test(x));
-        const verdict = vulnCount === 0 ? "Secure" : (criticalHit || vulnCount >= 3) ? "Insecure" : "Needs changes";
-        const ans = `Security review (${mode}) for "${target.slice(0, 60)}": ${verdict} (${vulnCount} findings${issues.length ? ": " + issues.slice(0, 5).join("; ") : ""}).`;
+        let verdict = vulnCount === 0 ? "Secure" : (criticalHit || vulnCount >= 3) ? "Insecure" : "Needs changes";
+        let ans = `Security review (${mode}) for "${target.slice(0, 60)}": ${verdict} (${vulnCount} findings${issues.length ? ": " + issues.slice(0, 5).join("; ") : ""}).`;
+        let aiUsed = false;
+        if (mode === "static_code") {
+          const aiSec = await runWorkersAI(
+            env,
+            "You are an application security auditor. Review the submitted code, config, or security scenario concisely (2-4 sentences). Start with 'VERDICT: Insecure | ', 'VERDICT: Needs changes | ', or 'VERDICT: Secure | '. Cite exact CWE/OWASP flaws if present, or confirm good security controls. Never invent lines not shown.",
+            `Static findings: ${issues.length ? issues.join("; ") : "None"}\n\nTarget:\n${target.slice(0, 3000)}`,
+            240
+          );
+          if (aiSec) {
+            const vm = aiSec.match(/VERDICT:\s*(Insecure|Needs changes|Secure)\s*\|\s*([\s\S]+)/i);
+            if (vm) {
+              if (!criticalHit) verdict = vm[1];
+              ans = `Security review verdict: ${verdict}. ${vm[2].trim()}${issues.length ? ` [Static checks: ${issues.slice(0, 3).join("; ")}]` : ""}`;
+              aiUsed = true;
+            }
+          }
+        }
         return jsonResp({
           target: target.slice(0, 140),
           review_mode: mode,
+          ai_assisted: aiUsed,
           verdict,
           vulnerability_count: vulnCount,
           issues,

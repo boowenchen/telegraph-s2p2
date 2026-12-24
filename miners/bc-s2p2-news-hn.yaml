@@ -82,20 +82,8 @@
         "urls": {
           "path": "urls"
         },
-        "window": {
-          "path": "window"
-        },
         "top_headline": {
           "path": "top_headline"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "source": {
-          "path": "source"
-        },
-        "answer": {
-          "path": "answer"
         }
       }
     }

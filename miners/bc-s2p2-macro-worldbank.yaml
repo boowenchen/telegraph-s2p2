@@ -106,9 +106,6 @@
       "output": {
         "rate_pct": {
           "path": "rate_pct"
-        },
-        "answer": {
-          "path": "answer"
         }
       }
     }
