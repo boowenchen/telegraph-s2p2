@@ -87,33 +87,6 @@
   "docs": {
     "repository": "https://github.com/boowenchen/telegraph-s2p2"
   },
-  "intent_mapping": {
-    "KYC_BIOMETRIC_LIVENESS_GENERAL": {
-      "endpoint": "/m/kyc-liveness",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    }
-  },
   "output_schema": {
     "type": "object",
     "additionalProperties": true,
@@ -135,6 +108,24 @@
       },
       "source": {
         "type": "string"
+      }
+    }
+  },
+  "intent_mapping": {
+    "KYC_BIOMETRIC_LIVENESS_GENERAL": {
+      "endpoint": "/m/kyc-liveness",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "live": {
+          "path": "live"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
       }
     }
   }

@@ -609,383 +609,6 @@
   "docs": {
     "repository": "https://github.com/boowenchen/telegraph-s2p2"
   },
-  "intent_mapping": {
-    "STOCK_PRICE_ASX_EQUITY": {
-      "endpoint": "/omni/stock-asx",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "GAME_RESULT_GENERAL": {
-      "endpoint": "/omni/sports-score",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "SPORTS_SCORE_GENERAL": {
-      "endpoint": "/omni/sports-score",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
-      "endpoint": "/omni/corp-registry",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "B2B_IDENTITY_ENRICHMENT_GENERAL": {
-      "endpoint": "/omni/b2b-enrich",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "THREAT_IP_REPUTATION_GENERAL": {
-      "endpoint": "/omni/threat-ip",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
-      "endpoint": "/omni/crypto-transfer",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
-      "endpoint": "/omni/cross-chain",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
-      "endpoint": "/omni/liquidity-depth",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "ASSET_RESERVE_ATTESTATION_GENERAL": {
-      "endpoint": "/omni/asset-reserves",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "EVENT_OUTCOME_RESOLUTION_GENERAL": {
-      "endpoint": "/omni/event-outcome",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "WEB_SEARCH_GENERAL": {
-      "endpoint": "/omni/web-search",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "NEWS_SEARCH_GENERAL": {
-      "endpoint": "/omni/news-search",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "STORM_ALERT_GENERAL": {
-      "endpoint": "/m/storm-alert",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "FLIGHT_AVAILABILITY_GENERAL": {
-      "endpoint": "/omni/flight-status",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    }
-  },
   "output_schema": {
     "type": "object",
     "additionalProperties": true,
@@ -1007,6 +630,260 @@
       },
       "source": {
         "type": "string"
+      }
+    }
+  },
+  "intent_mapping": {
+    "STOCK_PRICE_ASX_EQUITY": {
+      "endpoint": "/omni/stock-asx",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "price_aud": {
+          "path": "price_aud"
+        }
+      }
+    },
+    "GAME_RESULT_GENERAL": {
+      "endpoint": "/omni/sports-score",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "home_score": {
+          "path": "home_score"
+        },
+        "away_score": {
+          "path": "away_score"
+        }
+      }
+    },
+    "SPORTS_SCORE_GENERAL": {
+      "endpoint": "/omni/sports-score",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "home_score": {
+          "path": "home_score"
+        },
+        "away_score": {
+          "path": "away_score"
+        }
+      }
+    },
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
+      "endpoint": "/omni/corp-registry",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "active": {
+          "path": "active"
+        },
+        "legal_name": {
+          "path": "legal_name"
+        },
+        "registration_id": {
+          "path": "registration_id"
+        },
+        "jurisdiction": {
+          "path": "jurisdiction"
+        },
+        "registered_address": {
+          "path": "registered_address"
+        }
+      }
+    },
+    "B2B_IDENTITY_ENRICHMENT_GENERAL": {
+      "endpoint": "/omni/b2b-enrich",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "employee_count": {
+          "path": "employee_count"
+        },
+        "company": {
+          "path": "company"
+        },
+        "headquarters": {
+          "path": "headquarters"
+        }
+      }
+    },
+    "THREAT_IP_REPUTATION_GENERAL": {
+      "endpoint": "/omni/threat-ip",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
+      "endpoint": "/omni/crypto-transfer",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
+      "endpoint": "/omni/cross-chain",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "consistent": {
+          "path": "consistent"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
+      "endpoint": "/omni/liquidity-depth",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "liquidity_usd": {
+          "path": "liquidity_usd"
+        }
+      }
+    },
+    "ASSET_RESERVE_ATTESTATION_GENERAL": {
+      "endpoint": "/omni/asset-reserves",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "attested_reserve": {
+          "path": "attested_reserve"
+        },
+        "asset": {
+          "path": "asset"
+        },
+        "source": {
+          "path": "source"
+        }
+      }
+    },
+    "EVENT_OUTCOME_RESOLUTION_GENERAL": {
+      "endpoint": "/omni/event-outcome",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "resolved_yes": {
+          "path": "resolved_yes"
+        },
+        "sources": {
+          "path": "sources"
+        }
+      }
+    },
+    "WEB_SEARCH_GENERAL": {
+      "endpoint": "/omni/web-search",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "NEWS_SEARCH_GENERAL": {
+      "endpoint": "/omni/news-search",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "STORM_ALERT_GENERAL": {
+      "endpoint": "/m/storm-alert",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "risk_score": {
+          "path": "risk_score"
+        },
+        "risk_level": {
+          "path": "verdict"
+        }
+      }
+    },
+    "FLIGHT_AVAILABILITY_GENERAL": {
+      "endpoint": "/omni/flight-status",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "available": {
+          "path": "available"
+        }
       }
     }
   }

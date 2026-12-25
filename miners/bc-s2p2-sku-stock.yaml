@@ -87,33 +87,6 @@
   "docs": {
     "repository": "https://github.com/boowenchen/telegraph-s2p2"
   },
-  "intent_mapping": {
-    "SKU_IN_STOCK_GENERAL": {
-      "endpoint": "/m/sku-stock",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    }
-  },
   "output_schema": {
     "type": "object",
     "additionalProperties": true,
@@ -135,6 +108,24 @@
       },
       "source": {
         "type": "string"
+      }
+    }
+  },
+  "intent_mapping": {
+    "SKU_IN_STOCK_GENERAL": {
+      "endpoint": "/m/sku-stock",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "in_stock": {
+          "path": "in_stock"
+        },
+        "quantity": {
+          "path": "quantity"
+        }
       }
     }
   }

@@ -1527,933 +1527,6 @@
   "docs": {
     "repository": "https://github.com/boowenchen/telegraph-s2p2"
   },
-  "intent_mapping": {
-    "TEXT_GENERATION_GENERAL": {
-      "endpoint": "/omni/eval/text-generation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "TEXT_CLASSIFICATION_GENERAL": {
-      "endpoint": "/omni/eval/text-classification",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "SENTIMENT_ANALYSIS_GENERAL": {
-      "endpoint": "/omni/eval/sentiment-analysis",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CHAT_COMPLETION_GENERAL": {
-      "endpoint": "/omni/eval/chat-completion",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CHATBOT_CONVERSATION_GENERAL": {
-      "endpoint": "/omni/eval/chatbot-conversation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "LANGUAGE_GENERATION_GENERAL": {
-      "endpoint": "/omni/eval/language-generation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "QUESTION_ANSWERING_GENERAL": {
-      "endpoint": "/omni/eval/question-answering",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "KEYWORD_EXTRACTION_GENERAL": {
-      "endpoint": "/omni/eval/keyword-extraction",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "ENTITY_EXTRACTION_GENERAL": {
-      "endpoint": "/omni/eval/entity-extraction",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CONTENT_EXTRACTION_GENERAL": {
-      "endpoint": "/omni/eval/content-extraction",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "SEMANTIC_SIMILARITY_GENERAL": {
-      "endpoint": "/omni/eval/semantic-similarity",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "TEXT_SUMMARIZATION_GENERAL": {
-      "endpoint": "/omni/eval/text-summarization",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "GRAMMAR_SPELL_CHECK_GENERAL": {
-      "endpoint": "/omni/eval/grammar-spell-check",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CONTENT_MODERATION_GENERAL": {
-      "endpoint": "/omni/eval/content-moderation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CONTENT_VERIFICATION_GENERAL": {
-      "endpoint": "/omni/eval/content-verification",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "AI_TEXT_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/ai-text-detection",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "TEXT_AUTHENTICITY_CHECK_GENERAL": {
-      "endpoint": "/omni/eval/text-authenticity",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "PLAGIARISM_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/plagiarism-detection",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "LLM_OUTPUT_EVALUATION_GENERAL": {
-      "endpoint": "/omni/eval/llm-output-eval",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "TASK_COMPLETION_GENERAL": {
-      "endpoint": "/omni/eval/task-completion",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "TASK_EXECUTION_QUALITY_GENERAL": {
-      "endpoint": "/omni/eval/task-quality",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "AGENT_TASK_GENERAL": {
-      "endpoint": "/omni/eval/agent-task",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CODE_GENERATION_GENERAL": {
-      "endpoint": "/omni/eval/code-generation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CODE_PATCH_VERIFY_GENERAL": {
-      "endpoint": "/omni/eval/code-patch-verify",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "REGRESSION_VERIFY_GENERAL": {
-      "endpoint": "/omni/eval/regression-verify",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "INVOICE_LEDGER_RECONCILE_GENERAL": {
-      "endpoint": "/omni/eval/invoice-reconcile",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CONTRACT_OBLIGATION_AUDIT_GENERAL": {
-      "endpoint": "/omni/eval/contract-audit",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "CUSTOMER_TICKET_RESOLUTION_GENERAL": {
-      "endpoint": "/omni/eval/ticket-resolution",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "DOCUMENT_AUTHENTICITY_GENERAL": {
-      "endpoint": "/omni/eval/doc-authenticity",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "FARE_RULE_VERIFY_GENERAL": {
-      "endpoint": "/omni/eval/fare-rules",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "RETURN_POLICY_VERIFY_GENERAL": {
-      "endpoint": "/omni/eval/return-policy",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "TRANSACTION_RISK_GENERAL": {
-      "endpoint": "/omni/eval/tx-risk",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "WASH_TRADING_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/wash-trading",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "SOCIAL_BOT_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/social-bot",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "DEEPFAKE_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/deepfake-detect",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "PRODUCT_AUTHENTICITY_GENERAL": {
-      "endpoint": "/omni/eval/product-auth",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    },
-    "PORT_SCAN_AUDIT_GENERAL": {
-      "endpoint": "/omni/eval/port-audit",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
-        },
-        "answer": {
-          "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
-        },
-        "confidence": {
-          "path": "confidence"
-        }
-      }
-    }
-  },
   "output_schema": {
     "type": "object",
     "additionalProperties": true,
@@ -2475,6 +1548,594 @@
       },
       "source": {
         "type": "string"
+      }
+    }
+  },
+  "intent_mapping": {
+    "TEXT_GENERATION_GENERAL": {
+      "endpoint": "/omni/eval/text-generation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "text": {
+          "path": "text"
+        },
+        "title": {
+          "path": "intent"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "TEXT_CLASSIFICATION_GENERAL": {
+      "endpoint": "/omni/eval/text-classification",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "reason": {
+          "path": "reason"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "SENTIMENT_ANALYSIS_GENERAL": {
+      "endpoint": "/omni/eval/sentiment-analysis",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "reason": {
+          "path": "reason"
+        }
+      }
+    },
+    "CHAT_COMPLETION_GENERAL": {
+      "endpoint": "/omni/eval/chat-completion",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "CHATBOT_CONVERSATION_GENERAL": {
+      "endpoint": "/omni/eval/chatbot-conversation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "LANGUAGE_GENERATION_GENERAL": {
+      "endpoint": "/omni/eval/language-generation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "text": {
+          "path": "text"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "QUESTION_ANSWERING_GENERAL": {
+      "endpoint": "/omni/eval/question-answering",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "KEYWORD_EXTRACTION_GENERAL": {
+      "endpoint": "/omni/eval/keyword-extraction",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "ENTITY_EXTRACTION_GENERAL": {
+      "endpoint": "/omni/eval/entity-extraction",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "CONTENT_EXTRACTION_GENERAL": {
+      "endpoint": "/omni/eval/content-extraction",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "title": {
+          "path": "intent"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "SEMANTIC_SIMILARITY_GENERAL": {
+      "endpoint": "/omni/eval/semantic-similarity",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "TEXT_SUMMARIZATION_GENERAL": {
+      "endpoint": "/omni/eval/text-summarization",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "GRAMMAR_SPELL_CHECK_GENERAL": {
+      "endpoint": "/omni/eval/grammar-spell-check",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "CONTENT_MODERATION_GENERAL": {
+      "endpoint": "/omni/eval/content-moderation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        }
+      }
+    },
+    "CONTENT_VERIFICATION_GENERAL": {
+      "endpoint": "/omni/eval/content-verification",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "confidence": {
+          "path": "confidence"
+        },
+        "answer": {
+          "path": "answer"
+        }
+      }
+    },
+    "AI_TEXT_DETECTION_GENERAL": {
+      "endpoint": "/omni/eval/ai-text-detection",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "TEXT_AUTHENTICITY_CHECK_GENERAL": {
+      "endpoint": "/omni/eval/text-authenticity",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "PLAGIARISM_DETECTION_GENERAL": {
+      "endpoint": "/omni/eval/plagiarism-detection",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "LLM_OUTPUT_EVALUATION_GENERAL": {
+      "endpoint": "/omni/eval/llm-output-eval",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "rating": {
+          "path": "answer"
+        }
+      }
+    },
+    "TASK_COMPLETION_GENERAL": {
+      "endpoint": "/omni/eval/task-completion",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "TASK_EXECUTION_QUALITY_GENERAL": {
+      "endpoint": "/omni/eval/task-quality",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        }
+      }
+    },
+    "AGENT_TASK_GENERAL": {
+      "endpoint": "/omni/eval/agent-task",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "CODE_GENERATION_GENERAL": {
+      "endpoint": "/omni/eval/code-generation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "CODE_PATCH_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/code-patch-verify",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "passed": {
+          "path": "passed"
+        }
+      }
+    },
+    "REGRESSION_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/regression-verify",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "regression_found": {
+          "path": "regression_found"
+        },
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "INVOICE_LEDGER_RECONCILE_GENERAL": {
+      "endpoint": "/omni/eval/invoice-reconcile",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "reconciled": {
+          "path": "reconciled"
+        }
+      }
+    },
+    "CONTRACT_OBLIGATION_AUDIT_GENERAL": {
+      "endpoint": "/omni/eval/contract-audit",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "CUSTOMER_TICKET_RESOLUTION_GENERAL": {
+      "endpoint": "/omni/eval/ticket-resolution",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "sources": {
+          "path": "sources"
+        },
+        "brief": {
+          "path": "summary"
+        }
+      }
+    },
+    "DOCUMENT_AUTHENTICITY_GENERAL": {
+      "endpoint": "/omni/eval/doc-authenticity",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "authentic": {
+          "path": "authentic"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "FARE_RULE_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/fare-rules",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "refundable": {
+          "path": "refundable"
+        }
+      }
+    },
+    "RETURN_POLICY_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/return-policy",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "return_window_days": {
+          "path": "return_window_days"
+        },
+        "sources": {
+          "path": "sources"
+        }
+      }
+    },
+    "TRANSACTION_RISK_GENERAL": {
+      "endpoint": "/omni/eval/tx-risk",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "risk_level": {
+          "path": "verdict"
+        },
+        "risk_score": {
+          "path": "risk_score"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "WASH_TRADING_DETECTION_GENERAL": {
+      "endpoint": "/omni/eval/wash-trading",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "wash_volume_pct": {
+          "path": "wash_volume_pct"
+        },
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "SOCIAL_BOT_DETECTION_GENERAL": {
+      "endpoint": "/omni/eval/social-bot",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "DEEPFAKE_DETECTION_GENERAL": {
+      "endpoint": "/omni/eval/deepfake-detect",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "confidence": {
+          "path": "confidence"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "PRODUCT_AUTHENTICITY_GENERAL": {
+      "endpoint": "/omni/eval/product-auth",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "authentic": {
+          "path": "authentic"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
+      }
+    },
+    "PORT_SCAN_AUDIT_GENERAL": {
+      "endpoint": "/omni/eval/port-audit",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "summary": {
+          "path": "summary"
+        },
+        "verdict": {
+          "path": "verdict"
+        }
       }
     }
   }

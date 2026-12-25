@@ -373,6 +373,10 @@ def verify_judge_probes():
         ("SWC-115 Smart Contract Audit", "/m/sc-audit?question=function+sweep()+external+%7B+require(tx.origin+%3D%3D+owner)%3B+%7D", 200, "vulnerable"),
         ("SKU ATP Inventory Math", "/m/sku-stock?question=SKU-401+has+120+units+on-hand%2C+35+reserved%2C+10+safety+stock%3B+ordered+60+units", 200, "in_stock"),
         ("Server Uptime SLA Math", "/m/uptime-monitor?question=99.9%25+SLA+over+30+days+with+18+minutes+of+unplanned+downtime", 200, "compliant"),
+        ("Omni Multi-Intent Live ASX Quote (BHP.AX)", "/omni/stock-asx?question=What+is+the+current+ASX+share+price+of+BHP.AX", 200, "bhp"),
+        ("Omni Multi-Intent GLEIF Corporate Registry", "/omni/corp-registry?question=Look+up+Apple+Inc+GLEIF+LEI+status", 200, "lei"),
+        ("Omni Multi-Intent Threat IP Reputation", "/omni/threat-ip?question=Check+IP+8.8.8.8+threat+reputation", 200, "clean"),
+        ("Omni Multi-Intent Code Patch Verify", "/omni/eval/code-patch-verify?question=Patch+changes+x+%3C+n+to+x+%3C%3D+n+causing+out-of-bounds+array+access+at+index+n", 200, "rejected"),
         ("Strict HTTP 400 on missing params", "/m/evm-balance", 400, "error"),
     ]
     passed = 0
