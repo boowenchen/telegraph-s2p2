@@ -170,285 +170,12 @@
       }
     },
     {
-      "path": "/omni/eval/chatbot-conversation",
-      "external_path": "/omni/eval/chatbot-conversation",
-      "method": "GET",
-      "description": "Grounded conversational response for multi-turn dialogue prompts.",
-      "intents": [
-        "CHATBOT_CONVERSATION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/language-generation",
-      "external_path": "/omni/eval/language-generation",
-      "method": "GET",
-      "description": "Constrained natural-language writing and rewriting.",
-      "intents": [
-        "LANGUAGE_GENERATION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/question-answering",
-      "external_path": "/omni/eval/question-answering",
-      "method": "GET",
-      "description": "Direct factual question answering with concise supporting evidence.",
-      "intents": [
-        "QUESTION_ANSWERING_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/keyword-extraction",
-      "external_path": "/omni/eval/keyword-extraction",
-      "method": "GET",
-      "description": "Salient keyword and keyphrase extraction directly from source text.",
-      "intents": [
-        "KEYWORD_EXTRACTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/entity-extraction",
-      "external_path": "/omni/eval/entity-extraction",
-      "method": "GET",
-      "description": "Structured named-entity extraction (ORG, PERSON, LOC, DATE, MONEY, ID).",
-      "intents": [
-        "ENTITY_EXTRACTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/content-extraction",
-      "external_path": "/omni/eval/content-extraction",
-      "method": "GET",
-      "description": "Structured field and fact extraction from unstructured documents.",
-      "intents": [
-        "CONTENT_EXTRACTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
       "path": "/omni/eval/semantic-similarity",
       "external_path": "/omni/eval/semantic-similarity",
       "method": "GET",
       "description": "Semantic equivalence and 0-1 similarity evaluation between text pairs.",
       "intents": [
         "SEMANTIC_SIMILARITY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/text-summarization",
-      "external_path": "/omni/eval/text-summarization",
-      "method": "GET",
-      "description": "Faithful 2-3 sentence summarization preserving key figures and claims.",
-      "intents": [
-        "TEXT_SUMMARIZATION_GENERAL"
       ],
       "params": {
         "query": {
@@ -599,45 +326,6 @@
       }
     },
     {
-      "path": "/omni/eval/ai-text-detection",
-      "external_path": "/omni/eval/ai-text-detection",
-      "method": "GET",
-      "description": "Forensic AI-authorship vs human-authorship analysis from textual and provenance cues.",
-      "intents": [
-        "AI_TEXT_DETECTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
       "path": "/omni/eval/text-authenticity",
       "external_path": "/omni/eval/text-authenticity",
       "method": "GET",
@@ -683,123 +371,6 @@
       "description": "Plagiarism and paraphrased-overlap detection across text passages.",
       "intents": [
         "PLAGIARISM_DETECTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/llm-output-eval",
-      "external_path": "/omni/eval/llm-output-eval",
-      "method": "GET",
-      "description": "Rubric-based evaluation of LLM response accuracy, completeness, and adherence.",
-      "intents": [
-        "LLM_OUTPUT_EVALUATION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/task-completion",
-      "external_path": "/omni/eval/task-completion",
-      "method": "GET",
-      "description": "Requirement-by-requirement task completion audit.",
-      "intents": [
-        "TASK_COMPLETION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/task-quality",
-      "external_path": "/omni/eval/task-quality",
-      "method": "GET",
-      "description": "Execution quality grading with concrete defect identification.",
-      "intents": [
-        "TASK_EXECUTION_QUALITY_GENERAL"
       ],
       "params": {
         "query": {
@@ -1028,246 +599,12 @@
       }
     },
     {
-      "path": "/omni/eval/contract-audit",
-      "external_path": "/omni/eval/contract-audit",
-      "method": "GET",
-      "description": "Contract SLA, clause, and obligation compliance review.",
-      "intents": [
-        "CONTRACT_OBLIGATION_AUDIT_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/ticket-resolution",
-      "external_path": "/omni/eval/ticket-resolution",
-      "method": "GET",
-      "description": "Policy-accurate customer support ticket resolution.",
-      "intents": [
-        "CUSTOMER_TICKET_RESOLUTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/doc-authenticity",
-      "external_path": "/omni/eval/doc-authenticity",
-      "method": "GET",
-      "description": "Document authenticity examination across metadata, dates, and consistency cues.",
-      "intents": [
-        "DOCUMENT_AUTHENTICITY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/fare-rules",
-      "external_path": "/omni/eval/fare-rules",
-      "method": "GET",
-      "description": "Airline fare rule, DOT 24-hour refund, and rebooking eligibility audit.",
-      "intents": [
-        "FARE_RULE_VERIFY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/return-policy",
-      "external_path": "/omni/eval/return-policy",
-      "method": "GET",
-      "description": "Retail return window, restocking fee, and refund eligibility verification.",
-      "intents": [
-        "RETURN_POLICY_VERIFY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
       "path": "/omni/eval/tx-risk",
       "external_path": "/omni/eval/tx-risk",
       "method": "GET",
       "description": "Financial and on-chain transaction risk scoring.",
       "intents": [
         "TRANSACTION_RISK_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/wash-trading",
-      "external_path": "/omni/eval/wash-trading",
-      "method": "GET",
-      "description": "Market-surveillance wash-trading and circular volume detection.",
-      "intents": [
-        "WASH_TRADING_DETECTION_GENERAL"
       ],
       "params": {
         "query": {
@@ -1340,90 +677,12 @@
       }
     },
     {
-      "path": "/omni/eval/deepfake-detect",
-      "external_path": "/omni/eval/deepfake-detect",
-      "method": "GET",
-      "description": "Audiovisual deepfake and C2PA provenance forensic evaluation.",
-      "intents": [
-        "DEEPFAKE_DETECTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
       "path": "/omni/eval/product-auth",
       "external_path": "/omni/eval/product-auth",
       "method": "GET",
       "description": "Product authenticity and counterfeit risk evaluation.",
       "intents": [
         "PRODUCT_AUTHENTICITY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/eval/port-audit",
-      "external_path": "/omni/eval/port-audit",
-      "method": "GET",
-      "description": "TCP/UDP open-port exposure and firewall hardening audit.",
-      "intents": [
-        "PORT_SCAN_AUDIT_GENERAL"
       ],
       "params": {
         "query": {
@@ -1463,39 +722,20 @@
       "TEXT_CLASSIFICATION_GENERAL",
       "SENTIMENT_ANALYSIS_GENERAL",
       "CHAT_COMPLETION_GENERAL",
-      "CHATBOT_CONVERSATION_GENERAL",
-      "LANGUAGE_GENERATION_GENERAL",
-      "QUESTION_ANSWERING_GENERAL",
-      "KEYWORD_EXTRACTION_GENERAL",
-      "ENTITY_EXTRACTION_GENERAL",
-      "CONTENT_EXTRACTION_GENERAL",
       "SEMANTIC_SIMILARITY_GENERAL",
-      "TEXT_SUMMARIZATION_GENERAL",
       "GRAMMAR_SPELL_CHECK_GENERAL",
       "CONTENT_MODERATION_GENERAL",
       "CONTENT_VERIFICATION_GENERAL",
-      "AI_TEXT_DETECTION_GENERAL",
       "TEXT_AUTHENTICITY_CHECK_GENERAL",
       "PLAGIARISM_DETECTION_GENERAL",
-      "LLM_OUTPUT_EVALUATION_GENERAL",
-      "TASK_COMPLETION_GENERAL",
-      "TASK_EXECUTION_QUALITY_GENERAL",
       "AGENT_TASK_GENERAL",
       "CODE_GENERATION_GENERAL",
       "CODE_PATCH_VERIFY_GENERAL",
       "REGRESSION_VERIFY_GENERAL",
       "INVOICE_LEDGER_RECONCILE_GENERAL",
-      "CONTRACT_OBLIGATION_AUDIT_GENERAL",
-      "CUSTOMER_TICKET_RESOLUTION_GENERAL",
-      "DOCUMENT_AUTHENTICITY_GENERAL",
-      "FARE_RULE_VERIFY_GENERAL",
-      "RETURN_POLICY_VERIFY_GENERAL",
       "TRANSACTION_RISK_GENERAL",
-      "WASH_TRADING_DETECTION_GENERAL",
       "SOCIAL_BOT_DETECTION_GENERAL",
-      "DEEPFAKE_DETECTION_GENERAL",
-      "PRODUCT_AUTHENTICITY_GENERAL",
-      "PORT_SCAN_AUDIT_GENERAL"
+      "PRODUCT_AUTHENTICITY_GENERAL"
     ],
     "signal_mapping": {
       "label_field": "verdict",
@@ -1616,120 +856,8 @@
         }
       }
     },
-    "CHATBOT_CONVERSATION_GENERAL": {
-      "endpoint": "/omni/eval/chatbot-conversation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "LANGUAGE_GENERATION_GENERAL": {
-      "endpoint": "/omni/eval/language-generation",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "text": {
-          "path": "text"
-        },
-        "brief": {
-          "path": "summary"
-        }
-      }
-    },
-    "QUESTION_ANSWERING_GENERAL": {
-      "endpoint": "/omni/eval/question-answering",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "KEYWORD_EXTRACTION_GENERAL": {
-      "endpoint": "/omni/eval/keyword-extraction",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "ENTITY_EXTRACTION_GENERAL": {
-      "endpoint": "/omni/eval/entity-extraction",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "CONTENT_EXTRACTION_GENERAL": {
-      "endpoint": "/omni/eval/content-extraction",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "title": {
-          "path": "intent"
-        },
-        "brief": {
-          "path": "summary"
-        }
-      }
-    },
     "SEMANTIC_SIMILARITY_GENERAL": {
       "endpoint": "/omni/eval/semantic-similarity",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "TEXT_SUMMARIZATION_GENERAL": {
-      "endpoint": "/omni/eval/text-summarization",
       "input": {
         "question": {
           "from": "question"
@@ -1795,19 +923,6 @@
         }
       }
     },
-    "AI_TEXT_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/ai-text-detection",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
     "TEXT_AUTHENTICITY_CHECK_GENERAL": {
       "endpoint": "/omni/eval/text-authenticity",
       "input": {
@@ -1837,48 +952,6 @@
         },
         "verdict": {
           "path": "verdict"
-        }
-      }
-    },
-    "LLM_OUTPUT_EVALUATION_GENERAL": {
-      "endpoint": "/omni/eval/llm-output-eval",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "rating": {
-          "path": "answer"
-        }
-      }
-    },
-    "TASK_COMPLETION_GENERAL": {
-      "endpoint": "/omni/eval/task-completion",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "brief": {
-          "path": "summary"
-        }
-      }
-    },
-    "TASK_EXECUTION_QUALITY_GENERAL": {
-      "endpoint": "/omni/eval/task-quality",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "reason": {
-          "path": "reason"
         }
       }
     },
@@ -1959,83 +1032,6 @@
         }
       }
     },
-    "CONTRACT_OBLIGATION_AUDIT_GENERAL": {
-      "endpoint": "/omni/eval/contract-audit",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "summary": {
-          "path": "summary"
-        }
-      }
-    },
-    "CUSTOMER_TICKET_RESOLUTION_GENERAL": {
-      "endpoint": "/omni/eval/ticket-resolution",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "sources": {
-          "path": "sources"
-        },
-        "brief": {
-          "path": "summary"
-        }
-      }
-    },
-    "DOCUMENT_AUTHENTICITY_GENERAL": {
-      "endpoint": "/omni/eval/doc-authenticity",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "authentic": {
-          "path": "authentic"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "FARE_RULE_VERIFY_GENERAL": {
-      "endpoint": "/omni/eval/fare-rules",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "refundable": {
-          "path": "refundable"
-        }
-      }
-    },
-    "RETURN_POLICY_VERIFY_GENERAL": {
-      "endpoint": "/omni/eval/return-policy",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "return_window_days": {
-          "path": "return_window_days"
-        },
-        "sources": {
-          "path": "sources"
-        }
-      }
-    },
     "TRANSACTION_RISK_GENERAL": {
       "endpoint": "/omni/eval/tx-risk",
       "input": {
@@ -2055,25 +1051,6 @@
         }
       }
     },
-    "WASH_TRADING_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/wash-trading",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "wash_volume_pct": {
-          "path": "wash_volume_pct"
-        },
-        "verdict": {
-          "path": "verdict"
-        },
-        "summary": {
-          "path": "summary"
-        }
-      }
-    },
     "SOCIAL_BOT_DETECTION_GENERAL": {
       "endpoint": "/omni/eval/social-bot",
       "input": {
@@ -2087,25 +1064,6 @@
         }
       }
     },
-    "DEEPFAKE_DETECTION_GENERAL": {
-      "endpoint": "/omni/eval/deepfake-detect",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "confidence": {
-          "path": "confidence"
-        },
-        "summary": {
-          "path": "summary"
-        }
-      }
-    },
     "PRODUCT_AUTHENTICITY_GENERAL": {
       "endpoint": "/omni/eval/product-auth",
       "input": {
@@ -2116,22 +1074,6 @@
       "output": {
         "authentic": {
           "path": "authentic"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
-    "PORT_SCAN_AUDIT_GENERAL": {
-      "endpoint": "/omni/eval/port-audit",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
         },
         "verdict": {
           "path": "verdict"
