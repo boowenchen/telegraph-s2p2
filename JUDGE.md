@@ -18,8 +18,8 @@ Zero pip installs and zero API keys required. The script performs fail-closed li
    - Checks Cloudflare Workers `/health` (`routes = 138`, `89/89` core HTTP 200 smoke checks + `52` Omni endpoints) and runs 26 deep live probes including anti-fabrication checks (returning `UNVERIFIED` when required facts are omitted), OFAC SDN + Chainalysis + UN sanctions screening, NVD + OSV/GHSA + FIRST EPSS + CISA KEV CVE triage, SEC XBRL, Open-Meteo AQI, NOAA alerts, ASX live equities, GLEIF corporate registry, Feodo IP threat intel, code-patch verification, and strict HTTP `400` validation.
    - Verifies live on-chain registration status and SHA-256 `yaml_hash` parity on `devnode.telegraphprotocol.com/api/miners/{id}`.
    - Model disclosure: Evidence-grounded synthesis/review routes and `bc-s2p2-omni-eval` invoke Cloudflare Workers AI free-tier models (`@cf/meta/llama-3.1-8b-instruct-fast` with automatic `@cf/meta/llama-3.2-3b-instruct` failover) with deterministic fallback.
-2. **Track 02 — Evaluator Adapters (`1` active Champion + `27` pending challengers)**:
-   - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 27 pending challengers served from `https://t2.sidecoo.com` (`#1955, #1958, #1972`, `#2072–#2090`, `#2093–#2094`, `#2102`, `#2122`, `#2131`).
+2. **Track 02 — Evaluator Adapters (`1` active Champion + `31` pending challengers)**:
+   - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 31 pending challengers served from `https://t2.sidecoo.com` (`#1955, #1958, #1972`, `#2072–#2090`, `#2093–#2094`, `#2102`, `#2122`, `#2131`, `#2134–#2137`).
    - Recomputes Ethereum Keccak-256 (`0x01` domain separator) for local `.safetensors` files and matches them against manifests and live on-chain `wasm_hash`.
    - Verifies live health of `https://t2.sidecoo.com/health` (`adapterexec` deterministic runtime).
 3. **Track 03 — Evaluation Pool (`4,660` live eligible/admitted rows across `142/142` intents)**:

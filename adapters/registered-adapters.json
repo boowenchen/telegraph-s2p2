@@ -603,5 +603,53 @@
     "registrationId": 2131,
     "txHash": "0x058071f860418bc10ade3aa7217b3585a6a39ec8a92d4a4bcffc31d42fe2dbc3",
     "status": "0x1"
+  },
+  "hv5b_ROUTE_ETA": {
+    "intent": "ROUTE_ETA",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv5b_ROUTE_ETA.safetensors",
+    "size_bytes": 3162920,
+    "keccak256": "0xe0bd9804c671318d7b4f521b53836a4267180e64bd54275159217ec9753158e2",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/05ecf6401515b3b007fa4d87348635149fa5703b/adapters/hard_v3/hv5b_ROUTE_ETA.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv5b_ROUTE_ETA",
+    "registrationId": 2134,
+    "txHash": "0xed478956e52bdcdb8cf81a39831d233e0bd82ffab599ca8322e6350fcfb04a18",
+    "status": "0x1"
+  },
+  "hv5b_MINING_HASHPRICE_VERIFY": {
+    "intent": "MINING_HASHPRICE_VERIFY",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv5b_MINING_HASHPRICE_VERIFY.safetensors",
+    "size_bytes": 3162936,
+    "keccak256": "0x498b65e92908e631f43518395ab56d467c0839b705279d8071eab7ca06a361d8",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/bfc71f1b589a52df0cebac422a73d3a60013221c/adapters/hard_v3/hv5b_MINING_HASHPRICE_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv5b_MINING_HASHPRICE_VERIFY",
+    "registrationId": 2135,
+    "txHash": "0xda1ee3f921b8e514a8b6665f02ec8e353469875dba35da94ee7ea0f8c984b931",
+    "status": "0x1"
+  },
+  "hv5b_LIQUIDITY_DEPTH_VERIFY": {
+    "intent": "LIQUIDITY_DEPTH_VERIFY",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv5b_LIQUIDITY_DEPTH_VERIFY.safetensors",
+    "size_bytes": 3162936,
+    "keccak256": "0xe23d654d8432a76c56109060340181fe6d14a45d66276989a825760b570ee4da",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a5db75039d7fd165dcd9ce856a9a32cc96434c91/adapters/hard_v3/hv5b_LIQUIDITY_DEPTH_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv5b_LIQUIDITY_DEPTH_VERIFY",
+    "registrationId": 2136,
+    "txHash": "0xf65be480bd508a723f1f71df18ca8f575fe9354bc0db60c00654a4691c97df05",
+    "status": "0x1"
+  },
+  "hv5b_SOCIAL_BOT_DETECTION": {
+    "intent": "SOCIAL_BOT_DETECTION",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv5b_SOCIAL_BOT_DETECTION.safetensors",
+    "size_bytes": 3162928,
+    "keccak256": "0x4ac2270cc997fec19b1461222cfde693619ce8230b97f8adfacab75a3058dff7",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/60c14e462219e0b0c117e2f7f21d29121a589759/adapters/hard_v3/hv5b_SOCIAL_BOT_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv5b_SOCIAL_BOT_DETECTION",
+    "registrationId": 2137,
+    "txHash": "0xfb947b0bf057f40082df32a1037eff941f8537cd1ba9ae36938a7b24ce26323c",
+    "status": "0x1"
   }
 }
