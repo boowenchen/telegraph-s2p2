@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-omni-data",
   "protocol": "generic",
   "name": "Telegraph S2P2 Omni Live-Data Multi-Intent Router",
-  "description": "Unified zero-key live public-API router covering 15 real-time intents across ASX equities, ESPN sports, GLEIF corporate registry, Feodo IP threat intel, multi-chain EVM RPCs, DEX liquidity, Chainlink PoR, Polymarket, NOAA alerts, and AviationWeather METAR.",
+  "description": "Unified zero-key live public-API router covering 7 high-signal real-time intents across ASX equities, EVM transfers, Chainlink PoR reserves, GLEIF corporate registry, cross-chain RPC state, DEX liquidity depth, and Polymarket event resolution.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,
@@ -38,7 +38,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             },
             {
               "name": "prompt",
@@ -46,86 +46,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/sports-score",
-      "external_path": "/omni/sports-score",
-      "method": "GET",
-      "description": "Live sports scoreboards and match outcome resolution via ESPN public API.",
-      "intents": [
-        "GAME_RESULT_GENERAL",
-        "SPORTS_SCORE_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/corp-registry",
-      "external_path": "/omni/corp-registry",
-      "method": "GET",
-      "description": "Corporate legal entity status and LEI verification via GLEIF + Wikipedia.",
-      "intents": [
-        "CORPORATE_REGISTRY_LOOKUP_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             }
           ]
         }
@@ -135,7 +56,7 @@
       "path": "/omni/crypto-transfer",
       "external_path": "/omni/crypto-transfer",
       "method": "GET",
-      "description": "Multi-chain EVM transaction confirmation and ERC-20 Transfer log verifier via public RPCs.",
+      "description": "Multi-chain EVM transaction confirmation and ERC-20 Transfer log verifier.",
       "intents": [
         "CRYPTO_TRANSFER_VERIFY_GENERAL"
       ],
@@ -156,7 +77,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             },
             {
               "name": "prompt",
@@ -164,85 +85,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/cross-chain",
-      "external_path": "/omni/cross-chain",
-      "method": "GET",
-      "description": "Live EVM block-height and cross-chain state verifier via public RPCs.",
-      "intents": [
-        "CROSS_CHAIN_STATE_VERIFY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "path": "/omni/liquidity-depth",
-      "external_path": "/omni/liquidity-depth",
-      "method": "GET",
-      "description": "Live DEX pool liquidity USD and slippage impact verifier via DexScreener + GeckoTerminal.",
-      "intents": [
-        "LIQUIDITY_DEPTH_VERIFY_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             }
           ]
         }
@@ -273,7 +116,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             },
             {
               "name": "prompt",
@@ -281,7 +124,124 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/corp-registry",
+      "external_path": "/omni/corp-registry",
+      "method": "GET",
+      "description": "Corporate legal entity status and LEI verification via GLEIF.",
+      "intents": [
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/cross-chain",
+      "external_path": "/omni/cross-chain",
+      "method": "GET",
+      "description": "Live EVM block-height and cross-chain state verifier via public RPCs.",
+      "intents": [
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/liquidity-depth",
+      "external_path": "/omni/liquidity-depth",
+      "method": "GET",
+      "description": "Live DEX pool liquidity USD and slippage impact verifier via DexScreener + GeckoTerminal.",
+      "intents": [
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
             }
           ]
         }
@@ -291,7 +251,7 @@
       "path": "/omni/event-outcome",
       "external_path": "/omni/event-outcome",
       "method": "GET",
-      "description": "Event outcome resolution using Polymarket Gamma API and verified encyclopedic sources.",
+      "description": "Event outcome resolution using Polymarket Gamma API and verified sources.",
       "intents": [
         "EVENT_OUTCOME_RESOLUTION_GENERAL"
       ],
@@ -312,7 +272,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             },
             {
               "name": "prompt",
@@ -320,7 +280,7 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question: complete request verbatim."
+              "description": "Alias of question verbatim."
             }
           ]
         }
@@ -330,13 +290,11 @@
   "semantics": {
     "supported_intents": [
       "STOCK_PRICE_ASX_EQUITY",
-      "GAME_RESULT_GENERAL",
-      "SPORTS_SCORE_GENERAL",
-      "CORPORATE_REGISTRY_LOOKUP_GENERAL",
       "CRYPTO_TRANSFER_VERIFY_GENERAL",
+      "ASSET_RESERVE_ATTESTATION_GENERAL",
+      "CORPORATE_REGISTRY_LOOKUP_GENERAL",
       "CROSS_CHAIN_STATE_VERIFY_GENERAL",
       "LIQUIDITY_DEPTH_VERIFY_GENERAL",
-      "ASSET_RESERVE_ATTESTATION_GENERAL",
       "EVENT_OUTCOME_RESOLUTION_GENERAL"
     ],
     "signal_mapping": {
@@ -369,30 +327,6 @@
   "docs": {
     "repository": "https://github.com/boowenchen/telegraph-s2p2"
   },
-  "output_schema": {
-    "type": "object",
-    "additionalProperties": true,
-    "properties": {
-      "verdict": {
-        "type": "string"
-      },
-      "reason": {
-        "type": "string"
-      },
-      "answer": {
-        "type": "string"
-      },
-      "summary": {
-        "type": "string"
-      },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
-        "type": "string"
-      }
-    }
-  },
   "intent_mapping": {
     "STOCK_PRICE_ASX_EQUITY": {
       "endpoint": "/omni/stock-asx",
@@ -407,35 +341,38 @@
         }
       }
     },
-    "GAME_RESULT_GENERAL": {
-      "endpoint": "/omni/sports-score",
+    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
+      "endpoint": "/omni/crypto-transfer",
       "input": {
         "question": {
           "from": "question"
         }
       },
       "output": {
-        "home_score": {
-          "path": "home_score"
+        "summary": {
+          "path": "summary"
         },
-        "away_score": {
-          "path": "away_score"
+        "verdict": {
+          "path": "verdict"
         }
       }
     },
-    "SPORTS_SCORE_GENERAL": {
-      "endpoint": "/omni/sports-score",
+    "ASSET_RESERVE_ATTESTATION_GENERAL": {
+      "endpoint": "/omni/asset-reserves",
       "input": {
         "question": {
           "from": "question"
         }
       },
       "output": {
-        "home_score": {
-          "path": "home_score"
+        "attested_reserve": {
+          "path": "attested_reserve"
         },
-        "away_score": {
-          "path": "away_score"
+        "asset": {
+          "path": "asset"
+        },
+        "source": {
+          "path": "source"
         }
       }
     },
@@ -464,22 +401,6 @@
         }
       }
     },
-    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
-      "endpoint": "/omni/crypto-transfer",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "summary": {
-          "path": "summary"
-        },
-        "verdict": {
-          "path": "verdict"
-        }
-      }
-    },
     "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
       "endpoint": "/omni/cross-chain",
       "input": {
@@ -490,9 +411,6 @@
       "output": {
         "consistent": {
           "path": "consistent"
-        },
-        "summary": {
-          "path": "summary"
         }
       }
     },
@@ -509,25 +427,6 @@
         }
       }
     },
-    "ASSET_RESERVE_ATTESTATION_GENERAL": {
-      "endpoint": "/omni/asset-reserves",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "attested_reserve": {
-          "path": "attested_reserve"
-        },
-        "asset": {
-          "path": "asset"
-        },
-        "source": {
-          "path": "source"
-        }
-      }
-    },
     "EVENT_OUTCOME_RESOLUTION_GENERAL": {
       "endpoint": "/omni/event-outcome",
       "input": {
@@ -538,10 +437,31 @@
       "output": {
         "resolved_yes": {
           "path": "resolved_yes"
-        },
-        "sources": {
-          "path": "sources"
         }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
       }
     }
   }
