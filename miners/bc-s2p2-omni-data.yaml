@@ -1,0 +1,1013 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122501,
+  "slug": "bc-s2p2-omni-data",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Omni Live-Data Multi-Intent Router",
+  "description": "Unified zero-key live public-API router covering 15 real-time intents across ASX equities, ESPN sports, GLEIF corporate registry, Feodo IP threat intel, multi-chain EVM RPCs, DEX liquidity, Chainlink PoR, Polymarket, NOAA alerts, and AviationWeather METAR.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/omni/stock-asx",
+      "external_path": "/omni/stock-asx",
+      "method": "GET",
+      "description": "Live ASX equity quote in AUD via Yahoo Finance (.AX).",
+      "intents": [
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/sports-score",
+      "external_path": "/omni/sports-score",
+      "method": "GET",
+      "description": "Live sports scoreboards and match outcome resolution via ESPN public API.",
+      "intents": [
+        "GAME_RESULT_GENERAL",
+        "SPORTS_SCORE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/corp-registry",
+      "external_path": "/omni/corp-registry",
+      "method": "GET",
+      "description": "Corporate legal entity status and LEI verification via GLEIF + Wikipedia.",
+      "intents": [
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/b2b-enrich",
+      "external_path": "/omni/b2b-enrich",
+      "method": "GET",
+      "description": "B2B corporate profile and headquarters enrichment via GLEIF + Wikipedia.",
+      "intents": [
+        "B2B_IDENTITY_ENRICHMENT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/threat-ip",
+      "external_path": "/omni/threat-ip",
+      "method": "GET",
+      "description": "IPv4 threat reputation check via abuse.ch Feodo Tracker and ipwho.is.",
+      "intents": [
+        "THREAT_IP_REPUTATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/crypto-transfer",
+      "external_path": "/omni/crypto-transfer",
+      "method": "GET",
+      "description": "Multi-chain EVM transaction confirmation and ERC-20 Transfer log verifier via public RPCs.",
+      "intents": [
+        "CRYPTO_TRANSFER_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/cross-chain",
+      "external_path": "/omni/cross-chain",
+      "method": "GET",
+      "description": "Live EVM block-height and cross-chain state verifier via public RPCs.",
+      "intents": [
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/liquidity-depth",
+      "external_path": "/omni/liquidity-depth",
+      "method": "GET",
+      "description": "Live DEX pool liquidity USD and slippage impact verifier via DexScreener + GeckoTerminal.",
+      "intents": [
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/asset-reserves",
+      "external_path": "/omni/asset-reserves",
+      "method": "GET",
+      "description": "On-chain Chainlink Proof-of-Reserve and DefiLlama stablecoin reserve verifier.",
+      "intents": [
+        "ASSET_RESERVE_ATTESTATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/event-outcome",
+      "external_path": "/omni/event-outcome",
+      "method": "GET",
+      "description": "Event outcome resolution using Polymarket Gamma API and verified encyclopedic sources.",
+      "intents": [
+        "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/web-search",
+      "external_path": "/omni/web-search",
+      "method": "GET",
+      "description": "Factual web search synthesis across Wikipedia, DuckDuckGo, and Hacker News.",
+      "intents": [
+        "WEB_SEARCH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/news-search",
+      "external_path": "/omni/news-search",
+      "method": "GET",
+      "description": "Live technology and global news headline retrieval via Hacker News Algolia.",
+      "intents": [
+        "NEWS_SEARCH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/m/storm-alert",
+      "external_path": "/m/storm-alert",
+      "method": "GET",
+      "description": "Severe weather and storm alert monitor via NOAA NWS with Open-Meteo failover.",
+      "intents": [
+        "STORM_ALERT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/flight-status",
+      "external_path": "/omni/flight-status",
+      "method": "GET",
+      "description": "Live airport METAR aviation weather and flight status verifier via AviationWeather.gov.",
+      "intents": [
+        "FLIGHT_AVAILABILITY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "optional": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The user's complete request in plain language, copied verbatim."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question: complete request verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "STOCK_PRICE_ASX_EQUITY",
+      "GAME_RESULT_GENERAL",
+      "SPORTS_SCORE_GENERAL",
+      "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "B2B_IDENTITY_ENRICHMENT_GENERAL",
+      "THREAT_IP_REPUTATION_GENERAL",
+      "CRYPTO_TRANSFER_VERIFY_GENERAL",
+      "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+      "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+      "ASSET_RESERVE_ATTESTATION_GENERAL",
+      "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "WEB_SEARCH_GENERAL",
+      "NEWS_SEARCH_GENERAL",
+      "STORM_ALERT_GENERAL",
+      "FLIGHT_AVAILABILITY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The user's complete request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "STOCK_PRICE_ASX_EQUITY": {
+      "endpoint": "/omni/stock-asx",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "GAME_RESULT_GENERAL": {
+      "endpoint": "/omni/sports-score",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "SPORTS_SCORE_GENERAL": {
+      "endpoint": "/omni/sports-score",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
+      "endpoint": "/omni/corp-registry",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "B2B_IDENTITY_ENRICHMENT_GENERAL": {
+      "endpoint": "/omni/b2b-enrich",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "THREAT_IP_REPUTATION_GENERAL": {
+      "endpoint": "/omni/threat-ip",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
+      "endpoint": "/omni/crypto-transfer",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
+      "endpoint": "/omni/cross-chain",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
+      "endpoint": "/omni/liquidity-depth",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "ASSET_RESERVE_ATTESTATION_GENERAL": {
+      "endpoint": "/omni/asset-reserves",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "EVENT_OUTCOME_RESOLUTION_GENERAL": {
+      "endpoint": "/omni/event-outcome",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "WEB_SEARCH_GENERAL": {
+      "endpoint": "/omni/web-search",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "NEWS_SEARCH_GENERAL": {
+      "endpoint": "/omni/news-search",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "STORM_ALERT_GENERAL": {
+      "endpoint": "/m/storm-alert",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    },
+    "FLIGHT_AVAILABILITY_GENERAL": {
+      "endpoint": "/omni/flight-status",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "reason": {
+          "path": "reason"
+        },
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        },
+        "confidence": {
+          "path": "confidence"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  }
+}
