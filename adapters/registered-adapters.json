@@ -591,5 +591,17 @@
     "registrationId": 2122,
     "txHash": "0x574fce034664a67489609b704a9ddce59b271e0712c27428b2c9bfe0a08ded06",
     "status": "0x1"
+  },
+  "hv5_GAME_RESULT": {
+    "intent": "GAME_RESULT",
+    "wave": "hard_v3",
+    "file": "adapters/hard_v3/hv5_GAME_RESULT.safetensors",
+    "size_bytes": 3162920,
+    "keccak256": "0x1a7c50cdfd877f28a8a41dba2662aec5b041d3b117f9954a73694a6a9a99ddb6",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/4d3921db56101f290dc6747cf6b50ffed08df045/adapters/hard_v3/hv5_GAME_RESULT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/hv5_GAME_RESULT",
+    "registrationId": 2131,
+    "txHash": "0x058071f860418bc10ade3aa7217b3585a6a39ec8a92d4a4bcffc31d42fe2dbc3",
+    "status": "0x1"
   }
 }
