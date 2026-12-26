@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-omni-data",
   "protocol": "generic",
   "name": "Telegraph S2P2 Omni Live-Data Multi-Intent Router",
-  "description": "Unified zero-key live public-API router covering 7 high-signal real-time intents across ASX equities, EVM transfers, Chainlink PoR reserves, GLEIF corporate registry, cross-chain RPC state, DEX liquidity depth, and Polymarket event resolution.",
+  "description": "Unified zero-key live public-API router covering 6 high-signal real-time intents across ASX equities, EVM transfers, Chainlink PoR reserves, GLEIF corporate registry, cross-chain RPC state, and DEX liquidity depth.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,
@@ -246,45 +246,6 @@
           ]
         }
       }
-    },
-    {
-      "path": "/omni/event-outcome",
-      "external_path": "/omni/event-outcome",
-      "method": "GET",
-      "description": "Event outcome resolution using Polymarket Gamma API and verified sources.",
-      "intents": [
-        "EVENT_OUTCOME_RESOLUTION_GENERAL"
-      ],
-      "params": {
-        "query": {
-          "optional": [
-            {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim."
-            },
-            {
-              "name": "query",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question verbatim."
-            },
-            {
-              "name": "prompt",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "Alias of question verbatim."
-            }
-          ]
-        }
-      }
     }
   ],
   "semantics": {
@@ -294,8 +255,7 @@
       "ASSET_RESERVE_ATTESTATION_GENERAL",
       "CORPORATE_REGISTRY_LOOKUP_GENERAL",
       "CROSS_CHAIN_STATE_VERIFY_GENERAL",
-      "LIQUIDITY_DEPTH_VERIFY_GENERAL",
-      "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      "LIQUIDITY_DEPTH_VERIFY_GENERAL"
     ],
     "signal_mapping": {
       "label_field": "verdict",
@@ -424,19 +384,6 @@
       "output": {
         "liquidity_usd": {
           "path": "liquidity_usd"
-        }
-      }
-    },
-    "EVENT_OUTCOME_RESOLUTION_GENERAL": {
-      "endpoint": "/omni/event-outcome",
-      "input": {
-        "question": {
-          "from": "question"
-        }
-      },
-      "output": {
-        "resolved_yes": {
-          "path": "resolved_yes"
         }
       }
     }
