@@ -651,5 +651,17 @@
     "registrationId": 2137,
     "txHash": "0xfb947b0bf057f40082df32a1037eff941f8537cd1ba9ae36938a7b24ce26323c",
     "status": "0x1"
+  },
+  "wave5r2_TEXT_CLASSIFICATION": {
+    "intent": "TEXT_CLASSIFICATION",
+    "wave": "wave5r2",
+    "file": "adapters/wave5/wave5r2_TEXT_CLASSIFICATION.safetensors",
+    "size_bytes": 3162968,
+    "keccak256": "0x4191967bc0a409608e56415d74c23cbc4d6f29cb88ef04f240901d6b86abd684",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fa848d57b63fefeb5c8ec3f60e42fa4b97808e81/adapters/wave5/wave5r2_TEXT_CLASSIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/wave5r2_TEXT_CLASSIFICATION",
+    "registrationId": 2175,
+    "txHash": "0x20788fd88c3e34a1bc1be3949ca98e5c0190bdfe0fbdbc6847bf3b021bb5b8b3",
+    "status": "0x1"
   }
 }
