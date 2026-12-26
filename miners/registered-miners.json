@@ -1184,15 +1184,15 @@
       "ASSET_RESERVE_ATTESTATION_GENERAL",
       "CORPORATE_REGISTRY_LOOKUP_GENERAL",
       "CROSS_CHAIN_STATE_VERIFY_GENERAL",
-      "LIQUIDITY_DEPTH_VERIFY_GENERAL",
-      "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      "LIQUIDITY_DEPTH_VERIFY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/884b1d119c77256a92e7ebdf28f0c1b5e1ccd15b/miners/bc-s2p2-omni-data.yaml",
-    "yamlHash": "0x1a80e73b58aa8a875b86bd6593402d19fea09bfaf6075bb28b3631ccafaf2388",
-    "txHash": "0x7cb3713dd6f5fe4862649cc2baf7ecab061e6abd19bd63a5c71be47745ae32f4",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/358600397473247b4720e41f04a7515874b3c043/miners/bc-s2p2-omni-data.yaml",
+    "yamlHash": "0xbd0e19bd3d92d03ef1688044b3fef4ae10ab1c253a8120fd8d6e7afda787494d",
+    "txHash": "0xa1e7ba0dd4cf325884ba52a4bcf2d28ca41a309c75efad5f6c5283f1e3c23ace",
     "minPriceUusdc": 10000,
     "route": "/omni/*",
     "previousIds": [
+      7158,
       7158,
       7158,
       7158
