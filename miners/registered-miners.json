@@ -1335,5 +1335,56 @@
     "txHash": "0xfc836ffdb8a82fffd9b3cf7148af9e8e58482249171c307e3dbd9e15ff097d7a",
     "minPriceUusdc": 10000,
     "route": "/omni/*"
+  },
+  "bc-s2p2-omni-realtime6": {
+    "slug": "bc-s2p2-omni-realtime6",
+    "registrationId": 7381,
+    "intents": [
+      "STORM_ALERT_GENERAL",
+      "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "GRID_POWER_PRICE_GENERAL",
+      "VESSEL_TELEMETRY_VERIFY_GENERAL",
+      "LIVE_PORT_CONGESTION_GENERAL",
+      "SENSOR_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1d62ce6f57ed2bd1426cfeb9a6d3dc550b27d222/miners/bc-s2p2-omni-realtime6.yaml",
+    "yamlHash": "0x1d574df85c2eb28c073e5335ba1baccafc92596f515ff7a9d25c9f953abd0777",
+    "txHash": "0x81ba6e619af81d95fdeeebf161c0048fc1a424c3b4e5864172d977d4b31b9a08",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-media5": {
+    "slug": "bc-s2p2-omni-media5",
+    "registrationId": 7382,
+    "intents": [
+      "EMBEDDING_GENERATION_GENERAL",
+      "TEXT_TO_SPEECH_GENERAL",
+      "SPEECH_TO_TEXT_GENERAL",
+      "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+      "MEDIA_FORENSIC_VERIFY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1d62ce6f57ed2bd1426cfeb9a6d3dc550b27d222/miners/bc-s2p2-omni-media5.yaml",
+    "yamlHash": "0x93aa08b608beab05b08429a19f53405dcdb4b6971c375c2f3e5c1562a97a31f8",
+    "txHash": "0x21c182faec569244e6b384ba24ad5767a9bf691996a51f4fa73fcc672aa57034",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-travel7": {
+    "slug": "bc-s2p2-omni-travel7",
+    "registrationId": 7383,
+    "intents": [
+      "TWITTER_SEARCH_GENERAL",
+      "SHIP_RATE_ETA_GENERAL",
+      "PACKAGE_STATUS_GENERAL",
+      "HOTEL_AVAILABILITY_GENERAL",
+      "FLIGHT_AVAILABILITY_GENERAL",
+      "TRAVEL_DISRUPTION_GENERAL",
+      "VIDEO_VERIFICATION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1d62ce6f57ed2bd1426cfeb9a6d3dc550b27d222/miners/bc-s2p2-omni-travel7.yaml",
+    "yamlHash": "0x29c0f84cf2ca5dbff15e2f817ee7d1d4fbaf4481f98c46c64a4cc6b03d0624e9",
+    "txHash": "0xc8e302188311a96f437899fcda92d6259e4f4e4cca50c8057ce4d60736bedae2",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
   }
 }
