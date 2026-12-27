@@ -1,0 +1,427 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122802,
+  "slug": "bc-s2p2-omni-realtime6",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Omni Live Alerts, Energy & Maritime Telemetry Router",
+  "description": "Multi-intent real-time and telemetry router covering NOAA/Open-Meteo storm alerts, Polymarket/Wikipedia event resolution, grid power pricing, AIS vessel telemetry, port congestion, and IoT sensors.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/storm-alert",
+      "external_path": "/m/storm-alert",
+      "method": "GET",
+      "description": "Severe weather and storm alert monitor via NOAA NWS & Open-Meteo.",
+      "intents": [
+        "STORM_ALERT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/event-outcome",
+      "external_path": "/omni/event-outcome",
+      "method": "GET",
+      "description": "Event outcome resolution via Polymarket Gamma API, Wikipedia, and grounded verification.",
+      "intents": [
+        "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/m/grid-energycharts",
+      "external_path": "/m/grid-energycharts",
+      "method": "GET",
+      "description": "Day-ahead wholesale electricity grid power price lookup via Energy-Charts.",
+      "intents": [
+        "GRID_POWER_PRICE_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/vessel-telemetry",
+      "external_path": "/omni/eval/vessel-telemetry",
+      "method": "GET",
+      "description": "Maritime AIS speed, distance, ETA, and vessel telemetry consistency verification.",
+      "intents": [
+        "VESSEL_TELEMETRY_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/port-congestion",
+      "external_path": "/omni/eval/port-congestion",
+      "method": "GET",
+      "description": "Maritime port anchorage queue, dwell time, and berth congestion verification.",
+      "intents": [
+        "LIVE_PORT_CONGESTION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/sensor-telemetry",
+      "external_path": "/omni/eval/sensor-telemetry",
+      "method": "GET",
+      "description": "Industrial IoT sensor calibration, threshold, and drift telemetry audit.",
+      "intents": [
+        "SENSOR_TELEMETRY_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "STORM_ALERT_GENERAL",
+      "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "GRID_POWER_PRICE_GENERAL",
+      "VESSEL_TELEMETRY_VERIFY_GENERAL",
+      "LIVE_PORT_CONGESTION_GENERAL",
+      "SENSOR_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "STORM_ALERT_GENERAL": {
+      "endpoint": "/m/storm-alert",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "EVENT_OUTCOME_RESOLUTION_GENERAL": {
+      "endpoint": "/omni/event-outcome",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "GRID_POWER_PRICE_GENERAL": {
+      "endpoint": "/m/grid-energycharts",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "VESSEL_TELEMETRY_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/vessel-telemetry",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "LIVE_PORT_CONGESTION_GENERAL": {
+      "endpoint": "/omni/eval/port-congestion",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "SENSOR_TELEMETRY_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/sensor-telemetry",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,372 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122803,
+  "slug": "bc-s2p2-omni-media5",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Omni Embedding, Speech, Satellite & Media Forensics Router",
+  "description": "Multi-intent multimodal analytical router covering real 384-d @cf/baai/bge-small-en-v1.5 dense embeddings, speech synthesis scripts, ASR transcript analysis, satellite imagery metrics, and digital media forensics.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/omni/embedding",
+      "external_path": "/omni/embedding",
+      "method": "GET",
+      "description": "Real 384-dimensional dense vector embedding via @cf/baai/bge-small-en-v1.5.",
+      "intents": [
+        "EMBEDDING_GENERATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/text-to-speech",
+      "external_path": "/omni/eval/text-to-speech",
+      "method": "GET",
+      "description": "Spoken-form text normalization, SSML prosody script, and duration estimate.",
+      "intents": [
+        "TEXT_TO_SPEECH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/speech-to-text",
+      "external_path": "/omni/eval/speech-to-text",
+      "method": "GET",
+      "description": "ASR transcript cleaning, punctuation, and audio metadata verification.",
+      "intents": [
+        "SPEECH_TO_TEXT_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/satellite-imagery",
+      "external_path": "/omni/eval/satellite-imagery",
+      "method": "GET",
+      "description": "Remote-sensing NDVI/SAR/geospatial imagery metric analysis.",
+      "intents": [
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/media-forensic",
+      "external_path": "/omni/eval/media-forensic",
+      "method": "GET",
+      "description": "EXIF, C2PA, checksum, and digital media forensic verification.",
+      "intents": [
+        "MEDIA_FORENSIC_VERIFY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "EMBEDDING_GENERATION_GENERAL",
+      "TEXT_TO_SPEECH_GENERAL",
+      "SPEECH_TO_TEXT_GENERAL",
+      "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+      "MEDIA_FORENSIC_VERIFY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "EMBEDDING_GENERATION_GENERAL": {
+      "endpoint": "/omni/embedding",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "embedding": {
+          "path": "embedding"
+        },
+        "dimensions": {
+          "path": "dimensions"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "TEXT_TO_SPEECH_GENERAL": {
+      "endpoint": "/omni/eval/text-to-speech",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "SPEECH_TO_TEXT_GENERAL": {
+      "endpoint": "/omni/eval/speech-to-text",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "SATELLITE_IMAGERY_ANALYSIS_GENERAL": {
+      "endpoint": "/omni/eval/satellite-imagery",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "MEDIA_FORENSIC_VERIFY_GENERAL": {
+      "endpoint": "/omni/eval/media-forensic",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  }
+}

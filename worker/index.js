@@ -7331,35 +7331,35 @@ export default {
       if (path === "/omni/liquidity-depth") {
         const q = String(p.pair || p.token || p.pool || p.query || p.question || p.prompt || "").trim();
         if (!q) return jsonResp({ error: "missing_liquidity_query" }, 400);
+        const symM = q.match(/\b(WETH|ETH|WBTC|BTC|USDC|USDT|SOL|UNI|LINK|AAVE|ARB|OP|PEPE|SHIB|ENA|ONDO|PENDLE|SUI|AVAX|BNB)\b/i);
+        const addrM = q.match(/\b0x[0-9a-fA-F]{40}\b/);
+        const searchKey = addrM ? addrM[0] : (symM ? `${symM[1]} USDC` : q.slice(0, 40));
         // Deterministic slippage check if numbers provided in prompt
         const mImp = q.match(/(\d+(?:\.\d+)?)\s*(?:bps|basis\s*points)/i);
         const mDepthNum = q.match(/depth[^$0-9]{0,20}\$\s*([\d,]+(?:\.\d+)?)\s*([MBK])?/i);
         if (mImp && mDepthNum) {
           try {
-          const gt = await cachedFetchJson(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(searchKey)}&page=1`, { headers: { Accept: "application/json" }, timeoutMs: 5000 }, 45000);
-          const gPools = (gt && Array.isArray(gt.data) ? gt.data : []).filter((x) => Number(x?.attributes?.reserve_in_usd || 0) > 0);
-          gPools.sort((a, b) => Number(b.attributes.reserve_in_usd) - Number(a.attributes.reserve_in_usd));
-          if (gPools.length > 0) {
-            const top = gPools[0];
-            const at = top.attributes;
-            const liqUsd = Number(at.reserve_in_usd);
-            const vol24 = Number((at.volume_usd && at.volume_usd.h24) || 0);
-            const est100kBps = liqUsd > 0 ? Number(((100000 / (liqUsd * 0.5)) * 10000).toFixed(1)) : null;
-            const ans = `Deepest live DEX pool for ${at.name} (${top.id}): liquidity ${fmtUsdShort(liqUsd)} USD, 24h volume ${fmtUsdShort(vol24)} USD, spot price $${at.base_token_price_usd || "N/A"} (est. $100k constant-product impact ~${est100kBps} bps) as of ${nowIso.slice(0, 16)} UTC.`;
-            return jsonResp({
-              pair: at.name, pool_id: top.id, liquidity_usd: Number(liqUsd.toFixed(2)), volume_24h_usd: Number(vol24.toFixed(2)),
-              price_usd: Number(at.base_token_price_usd || 0), est_100k_impact_bps: est100kBps,
-              verdict: liqUsd >= 1000000 ? "DEEP_LIQUIDITY" : "THIN_LIQUIDITY",
-              answer: ans, summary: ans, reason: ans, as_of: nowIso, source: "https://www.geckoterminal.com/",
-            });
-          }
-        } catch {}
-        const aiLiq = await aiDomainFallback(env, "DEX liquidity depth and slippage execution", q, nowIso, {});
+            const gt = await cachedFetchJson(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(searchKey)}&page=1`, { headers: { Accept: "application/json" }, timeoutMs: 5000 }, 45000);
+            const gPools = (gt && Array.isArray(gt.data) ? gt.data : []).filter((x) => Number(x?.attributes?.reserve_in_usd || 0) > 0);
+            gPools.sort((a, b) => Number(b.attributes.reserve_in_usd) - Number(a.attributes.reserve_in_usd));
+            if (gPools.length > 0) {
+              const top = gPools[0];
+              const at = top.attributes;
+              const liqUsd = Number(at.reserve_in_usd);
+              const vol24 = Number((at.volume_usd && at.volume_usd.h24) || 0);
+              const est100kBps = liqUsd > 0 ? Number(((100000 / (liqUsd * 0.5)) * 10000).toFixed(1)) : null;
+              const ans = `Deepest live DEX pool for ${at.name} (${top.id}): liquidity ${fmtUsdShort(liqUsd)} USD, 24h volume ${fmtUsdShort(vol24)} USD, spot price $${at.base_token_price_usd || "N/A"} (est. $100k constant-product impact ~${est100kBps} bps) as of ${nowIso.slice(0, 16)} UTC.`;
+              return jsonResp({
+                pair: at.name, pool_id: top.id, liquidity_usd: Number(liqUsd.toFixed(2)), volume_24h_usd: Number(vol24.toFixed(2)),
+                price_usd: Number(at.base_token_price_usd || 0), est_100k_impact_bps: est100kBps,
+                verdict: liqUsd >= 1000000 ? "DEEP_LIQUIDITY" : "THIN_LIQUIDITY",
+                answer: ans, summary: ans, reason: ans, as_of: nowIso, source: "https://www.geckoterminal.com/",
+              });
+            }
+          } catch {}
+          const aiLiq = await aiDomainFallback(env, "DEX liquidity depth and slippage execution", q, nowIso, {});
           if (aiLiq) return aiLiq;
         }
-        const symM = q.match(/\b(WETH|ETH|WBTC|BTC|USDC|USDT|SOL|UNI|LINK|AAVE|ARB|OP|PEPE|SHIB|ENA|ONDO|PENDLE|SUI|AVAX|BNB)\b/i);
-        const addrM = q.match(/\b0x[0-9a-fA-F]{40}\b/);
-        const searchKey = addrM ? addrM[0] : (symM ? `${symM[1]} USDC` : q.slice(0, 40));
         try {
           const ds = await cachedFetchJson(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(searchKey)}`, { timeoutMs: 5000 }, 45000);
           const pairs = (ds && Array.isArray(ds.pairs) ? ds.pairs : []).filter((x) => x.liquidity && Number(x.liquidity.usd) > 0);
@@ -7451,13 +7451,15 @@ export default {
         const pmNote = pmList.slice(0, 2).map((m) => `Market "${m.question}" closed=${m.closed} outcomePrices=${m.outcomePrices}`).join(" | ");
         const aiEv = await runWorkersAI(
           env,
-          "You are an objective prediction-market event resolution oracle. Start your first sentence with a clear verdict (YES, NO, RESOLVED, or UNRESOLVED/AMBIGUOUS) based strictly on the facts stated in the prompt and retrieved verified context. Never fabricate outcomes for future or unverified events.",
+          `Today's date is ${nowIso.slice(0, 10)} UTC. You are an objective event-resolution oracle. Start your first sentence with YES, NO, or UNRESOLVED based on established verifiable facts up to ${nowIso.slice(0, 10)}, Polymarket data, and Wikipedia context provided. Resolve completed historical events up to ${nowIso.slice(0, 10)} directly as YES or NO; only reply UNRESOLVED for future/ongoing/unverifiable events.`,
           `Question: ${q}\n\nWikipedia Context: ${(wiki.answer || "(none)").slice(0, 600)}\nPolymarket Context: ${pmNote || "(none)"}`,
-          220
+          240
         );
         const ans = aiEv || (wiki.answer ? `Event context: ${wiki.answer.slice(0, 400)}` : `Unverified event outcome for "${q.slice(0, 80)}".`);
-        const vUp = /\bYES\b/i.test(ans.slice(0, 40)) ? "YES" : /\bNO\b/i.test(ans.slice(0, 40)) ? "NO" : /\bUNRESOLVED|UNVERIFIED|AMBIGUOUS\b/i.test(ans.slice(0, 80)) ? "UNRESOLVED" : "RESOLVED";
-        return jsonResp({ verdict: vUp, resolved_yes: vUp === "YES" || vUp === "RESOLVED", ai_assisted: Boolean(aiEv), answer: ans, summary: ans, reason: ans, sources: wiki.sources || [], as_of: nowIso, source: (wiki.sources && wiki.sources[0]) || "https://gamma-api.polymarket.com/" });
+        const head = ans.slice(0, 60);
+        const vUp = /\bUNRESOLVED|UNVERIFIED|AMBIGUOUS\b/i.test(head) ? "UNRESOLVED" : /\bNO\b/i.test(head) && !/^\*?\*?YES\b/i.test(head) ? "NO" : /\bYES\b/i.test(head) ? "YES" : "RESOLVED";
+        const resolvedYes = vUp === "YES" ? true : (vUp === "NO" || vUp === "UNRESOLVED" ? false : null);
+        return jsonResp({ verdict: vUp, resolved_yes: resolvedYes, ai_assisted: Boolean(aiEv), answer: ans, summary: ans, reason: ans, sources: wiki.sources || [], as_of: nowIso, source: (wiki.sources && wiki.sources[0]) || "https://gamma-api.polymarket.com/" });
       }
 
       // O9. Web Search & News Search (WEB_SEARCH_GENERAL & NEWS_SEARCH_GENERAL)
@@ -7513,6 +7515,49 @@ export default {
         );
         const ans = aiFl || metarTxt || "Unverified: no live airline GDS inventory connected; provide flight schedule/seat class or airport ICAO code.";
         return jsonResp({ icao: icao || null, metar: metarTxt || null, available: !/unavailable|unverified|cancel/i.test(ans.slice(0, 90)), verdict: metarTxt || (aiFl && !/unverified/i.test(aiFl.slice(0, 60))) ? "VERIFIED" : "UNVERIFIED", ai_assisted: Boolean(aiFl), answer: ans, summary: ans, reason: ans, as_of: nowIso, source: icao ? `https://aviationweather.gov/api/data/metar?ids=${icao}` : "https://aviationweather.gov/" });
+      }
+
+      // O11. Real Dense Embedding Generator (EMBEDDING_GENERATION_GENERAL) via Cloudflare Workers AI @cf/baai/bge-small-en-v1.5
+      if (path === "/omni/embedding") {
+        const q = String(p.text || p.input || p.question || p.query || p.prompt || "").trim();
+        if (!q) return jsonResp({ error: "missing_text_for_embedding" }, 400);
+        const cKey = `emb:${q.slice(0, 240)}`;
+        const hit = cacheGet(cKey);
+        if (hit) return jsonResp(hit);
+        let vec = null;
+        try {
+          if (env && env.AI && typeof env.AI.run === "function") {
+            const res = await Promise.race([
+              env.AI.run("@cf/baai/bge-small-en-v1.5", { text: [q.slice(0, 2000)] }),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("emb_timeout")), 5000)),
+            ]);
+            const arr = res && res.data && Array.isArray(res.data[0]) ? res.data[0] : null;
+            if (arr && arr.length > 0) vec = arr.map((x) => Number(Number(x).toFixed(6)));
+          }
+        } catch {}
+        if (vec) {
+          const norm = Math.sqrt(vec.reduce((s, x) => s + x * x, 0));
+          const ans = `Generated ${vec.length}-dimensional L2-normalized embedding via @cf/baai/bge-small-en-v1.5 (norm=${norm.toFixed(4)}, head=[${vec.slice(0, 6).join(", ")}]).`;
+          const payload = {
+            intent: "EMBEDDING_GENERATION_GENERAL",
+            model: "@cf/baai/bge-small-en-v1.5",
+            dimensions: vec.length,
+            l2_norm: Number(norm.toFixed(6)),
+            embedding: vec,
+            verdict: "VERIFIED",
+            answer: ans,
+            summary: ans,
+            reason: ans,
+            text: ans,
+            confidence: 0.99,
+            as_of: nowIso,
+            source: "https://developers.cloudflare.com/workers-ai/models/bge-small-en-v1.5/",
+          };
+          cacheSet(cKey, payload, 60000);
+          return jsonResp(payload);
+        }
+        const fb = `Unverified: embedding runtime temporarily unavailable for input length ${q.length}.`;
+        return jsonResp({ intent: "EMBEDDING_GENERATION_GENERAL", dimensions: 0, embedding: [], verdict: "UNVERIFIED", answer: fb, summary: fb, reason: fb, text: fb, confidence: 0.0, as_of: nowIso, source: "https://github.com/boowenchen/telegraph-s2p2" });
       }
 
       // =========================================================================
@@ -7572,13 +7617,49 @@ export default {
           "media-authenticity": ["MEDIA_AUTHENTICITY_CHECK_GENERAL", "You are a digital media forensic analyst. Whenever forensic anomalies (missing C2PA, impossible EXIF dates, mismatched shadows, AI artifacts) or clean provenance signals are provided in the prompt, start your first sentence with MANIPULATED/SYNTHETIC or AUTHENTIC and cite every anomaly; only say UNVERIFIED if no evidence or details are provided."],
           "image-verification": ["IMAGE_VERIFICATION_GENERAL", "You are a visual provenance and image claim verifier. Start your first sentence with VERIFIED, MISATTRIBUTED/ALTERED, or UNVERIFIED based strictly on the provided metadata, reverse-context clues, timestamps, and visual consistency details."],
           "event-outcome-eval": ["EVENT_OUTCOME_RESOLUTION_GENERAL", "You are an objective event-outcome resolution analyst. Start your first sentence with YES, NO, RESOLVED, or UNRESOLVED based strictly on the verifiable facts and resolution criteria stated in the prompt."],
+          "explanation": ["EXPLANATION_GENERAL", "You are a clear technical educator. Explain the requested concept accurately and concisely in 3-5 sentences with one concrete example."],
+          "factual-accuracy": ["FACTUAL_ACCURACY_GENERAL", "You are a strict factual accuracy verifier. Start your first sentence with ACCURATE, INACCURATE, or UNVERIFIED, citing the exact verified fact or correction."],
+          "logical-reasoning": ["LOGICAL_REASONING_GENERAL", "You are a formal logic and quantitative reasoning analyst. State the direct conclusion in sentence one, then show the concise step-by-step deductive proof."],
+          "sql-generation": ["SQL_GENERATION_GENERAL", "You are a senior database engineer. Output clean, ANSI-compliant SQL solving the prompt directly, handling NULLs, grouping, and edge cases, followed by a 1-sentence note."],
+          "summarization": ["SUMMARIZATION_GENERAL", "You are a concise summarizer. Summarize the source text in 2-3 crisp sentences preserving all numbers, entities, and core claims."],
+          "data-extraction": ["DATA_EXTRACTION_GENERAL", "You are a structured data extraction engine. Extract every requested field, value, date, and metric verbatim from the provided text without inventing missing fields."],
+          "vessel-telemetry": ["VESSEL_TELEMETRY_VERIFY_GENERAL", "You are a maritime AIS and vessel telemetry verifier. Check nautical speed (knots), distance (nm), ETA, draft, heading, and MMSI/IMO consistency strictly from the provided telemetry; state VERIFIED, ANOMALY_DETECTED, or UNVERIFIED if live AIS feed data is absent."],
+          "port-congestion": ["LIVE_PORT_CONGESTION_GENERAL", "You are a maritime port operations analyst. Evaluate anchorage queue length, berth wait times, dwell days, and vessel throughput metrics strictly from the prompt; state CONGESTED, NORMAL, or UNVERIFIED if live port feed data is not provided."],
+          "sensor-telemetry": ["SENSOR_TELEMETRY_VERIFY_GENERAL", "You are an industrial IoT sensor telemetry auditor. Check calibration bounds, drift, threshold breaches, and unit conversions strictly from the prompt; start with NOMINAL, ANOMALY_DETECTED, or UNVERIFIED."],
+          "text-to-speech": ["TEXT_TO_SPEECH_GENERAL", "You are a speech synthesis and SSML specialist. Return a clean spoken-form script with SSML prosody/pause hints, normalized numbers/abbreviations, and estimated spoken duration (at ~150 wpm)."],
+          "speech-to-text": ["SPEECH_TO_TEXT_GENERAL", "You are an ASR transcript analyst. Clean, punctuate, or verify the provided transcript/audio metadata accurately; if raw audio bytes are not supplied, state UNVERIFIED clearly while explaining the required audio input."],
+          "satellite-imagery": ["SATELLITE_IMAGERY_ANALYSIS_GENERAL", "You are a remote-sensing and satellite imagery analyst. Evaluate stated NDVI/SAR/thermal/resolution metrics, land-cover changes, or geospatial coordinates strictly from the prompt; state VERIFIED, CHANGE_DETECTED, or UNVERIFIED if raw imagery is absent."],
+          "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. Start your first sentence with AUTHENTIC, TAMPERED, or UNVERIFIED based on concrete EXIF, C2PA, hash, compression, or metadata anomalies provided in the prompt."],
+          "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence verifier. Analyze the provided posts/handles/claims objectively; if live private X/Twitter search results are required and not provided in the prompt, clearly state UNVERIFIED without fabricating tweets or metrics."],
+          "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3), billable weight, surcharges, and business-day transit ETA strictly from the prompt; if live carrier rate tables are missing, state UNVERIFIED."],
+          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are a hospitality booking and rate verifier. Check room nights, taxes, cancellation cutoffs, and total stay cost strictly from the prompt; if live hotel PMS inventory is requested without provided quotes, state UNVERIFIED."],
+          "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt."],
+          "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Evaluate stated frame rate, codec, C2PA provenance, timestamps, shadows, or audio-sync anomalies from the prompt; start with AUTHENTIC, MANIPULATED, or UNVERIFIED."],
         };
         const spec = EVAL_SPECS[slug];
         if (!spec) return jsonResp({ error: "unknown_omni_eval_route", slug }, 404);
         const [intentId, sysPrompt] = spec;
-        const aiOut = await runWorkersAI(env, sysPrompt, q, 420);
-        if (!aiOut) return jsonResp({ error: "ai_runtime_unavailable", intent: intentId }, 503);
-        const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || "VERIFIED";
+        const evCacheKey = `ev:${slug}:${q.slice(0, 240)}`;
+        const evHit = cacheGet(evCacheKey);
+        if (evHit) return jsonResp(evHit);
+        const aiOut = await runWorkersAI(env, sysPrompt, q, 280);
+        if (!aiOut) {
+          const fb = `Unverified: inference capacity temporarily saturated for ${intentId}; provide explicit structured metrics or retry.`;
+          return jsonResp({
+            intent: intentId,
+            verdict: "UNVERIFIED",
+            ai_assisted: false,
+            answer: fb,
+            summary: fb,
+            reason: fb,
+            text: fb,
+            confidence: 0.0,
+            as_of: nowIso,
+            source: "https://github.com/boowenchen/telegraph-s2p2",
+          });
+        }
+        const genSlugs = new Set(["text-generation", "chat-completion", "chatbot-conversation", "language-generation", "language-translation", "question-answering", "keyword-extraction", "entity-extraction", "content-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "explanation", "logical-reasoning", "data-extraction", "text-to-speech", "ticket-resolution", "optimal-execution-route", "live-shelf-price", "image-captioning", "travel-disruption"]);
+        const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (genSlugs.has(slug) ? "COMPLETED" : "UNVERIFIED");
         const lowOut = aiOut.toLowerCase();
         const extraScored = {};
         if (slug === "code-patch-verify") extraScored.passed = /^approved\b/i.test(firstTok) || (!/\brejected\b/i.test(lowOut.slice(0, 80)) && /\bapproved|pass/i.test(lowOut.slice(0, 80)));
@@ -7586,9 +7667,9 @@ export default {
         if (slug === "invoice-reconcile") extraScored.reconciled = /^reconciled\b/i.test(firstTok) && !/discrepancy/i.test(lowOut.slice(0, 80));
         if (slug === "doc-authenticity" || slug === "product-auth") extraScored.authentic = /^authentic\b/i.test(firstTok);
         if (slug === "fare-rules") extraScored.refundable = /full_refund|refundable/i.test(firstTok) && !/non_refundable/i.test(firstTok);
-        if (slug === "return-policy") { const mw = aiOut.match(/(\d+)\s*[-\s]*day/i); extraScored.return_window_days = mw ? parseInt(mw[1], 10) : 30; }
-        if (slug === "wash-trading") extraScored.wash_volume_pct = /wash_trading_detected/i.test(firstTok) ? 85.0 : 0.0;
-        return jsonResp({
+        if (slug === "return-policy") { const mw = aiOut.match(/(\d+)\s*[-\s]*day/i); extraScored.return_window_days = mw ? parseInt(mw[1], 10) : null; }
+        if (slug === "wash-trading") { const mp = aiOut.match(/(\d+(?:\.\d+)?)\s*%/); extraScored.wash_volume_pct = mp ? parseFloat(mp[1]) : (/legitimate/i.test(firstTok) ? 0.0 : null); }
+        const evPayload = {
           intent: intentId,
           verdict: firstTok,
           ...extraScored,
@@ -7600,7 +7681,9 @@ export default {
           confidence: 0.91,
           as_of: nowIso,
           source: "https://github.com/boowenchen/telegraph-s2p2",
-        });
+        };
+        cacheSet(evCacheKey, evPayload, 30000);
+        return jsonResp(evPayload);
       }
 
       return jsonResp({ error: "route_not_found", path }, 404);
