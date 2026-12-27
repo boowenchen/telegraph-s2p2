@@ -738,5 +738,20 @@
     "net_gain_pct": 18.46,
     "tuned_ext_acc": 100.0,
     "wise_w": 1.0
+  },
+  "v6_FARE_RULE_VERIFY": {
+    "intent": "FARE_RULE_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_FARE_RULE_VERIFY.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/61cc476bf2cd72ae457cc51dfdd70131314cb21d/adapters/v6_natural/v6_FARE_RULE_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_FARE_RULE_VERIFY",
+    "registrationId": 2235,
+    "txHash": "0xfb9deca67a7efc5263366d1b05d89a96730d8933098283490ef9b75f834ea1ba",
+    "status": "0x1",
+    "net_gain_pct": 43.84,
+    "tuned_ext_acc": 93.46,
+    "wise_w": 1.0
   }
 }
