@@ -5096,7 +5096,11 @@ export default {
             const vm = aiSec.match(/VERDICT:\s*(Insecure|Needs changes|Secure)\s*\|\s*([\s\S]+)/i);
             if (vm) {
               if (!criticalHit) verdict = vm[1];
-              ans = `Security review verdict: ${verdict}. ${vm[2].trim()}${issues.length ? ` [Static checks: ${issues.slice(0, 3).join("; ")}]` : ""}`;
+              const aiDetail = vm[2].trim();
+              if (issues.length === 0 && /^(?:insecure|needs changes)$/i.test(verdict)) {
+                issues.push(aiDetail.slice(0, 260));
+              }
+              ans = `Security review verdict: ${verdict}. ${aiDetail}${issues.length && vulnCount > 0 ? ` [Static checks: ${issues.slice(0, 3).join("; ")}]` : ""}`;
               aiUsed = true;
             }
           }
@@ -5106,7 +5110,7 @@ export default {
           review_mode: mode,
           ai_assisted: aiUsed,
           verdict,
-          vulnerability_count: vulnCount,
+          vulnerability_count: issues.length,
           issues,
           summary: ans,
           reason: ans,
@@ -5172,9 +5176,13 @@ export default {
           const vm = aiReview.match(/VERDICT:\s*(Request changes|Comment|Approve)\s*\|\s*([\s\S]+)/i);
           if (vm) {
             const aiVerdict = vm[1];
+            const aiDetail = vm[2].trim();
             if (hasSevere) verdict = "Request changes";
             else verdict = aiVerdict;
-            ans = `Code review verdict: ${verdict}. ${vm[2].trim()}${findings.length ? ` [Static checks: ${findings.slice(0, 2).join("; ")}]` : ""}`;
+            if (findings.length === 0 && /^(?:request changes|comment)$/i.test(verdict)) {
+              findings.push(`[REVIEW] ${aiDetail.slice(0, 260)}`);
+            }
+            ans = `Code review verdict: ${verdict}. ${aiDetail}${hasSevere && findings.length ? ` [Static checks: ${findings.slice(0, 2).join("; ")}]` : ""}`;
             aiUsed = true;
           }
         }
@@ -5552,8 +5560,8 @@ export default {
             linesDesc.push(`${qty}x$${up.toFixed(2)}=$${(c / 100).toFixed(2)}`);
           }
         } else {
-          // Parse patterns like "3 x $24.99", "2 units at $15.50", "4@$12.00"
-          const re = /(\d+(?:\.\d+)?)\s*(?:x|×|units?\s*(?:at|@)|items?\s*(?:at|@)|@)\s*\$?\s*([\d,]+(?:\.\d+)?)/gi;
+          // Parse patterns like "3 x $24.99", "2 units at $15.50", "2 laptops at $999 each", "4@$12.00"
+          const re = /(\d+(?:\.\d+)?)\s*(?:x|×|@|(?:[a-zA-Z-]+\s+){1,2}(?:at|@))\s*\$?\s*([\d,]+(?:\.\d+)?)/gi;
           let m;
           while ((m = re.exec(text)) !== null) {
             const qty = parseFloat(m[1]);
@@ -7470,9 +7478,9 @@ export default {
         const evidence = [wiki.answer ? `Wikipedia: ${wiki.answer.slice(0, 500)}` : "", ddgAbs ? `DuckDuckGo: ${ddgAbs.slice(0, 300)}` : "", hnItems.length ? `Recent HN stories: ${hnItems.join(" | ")}` : ""].filter(Boolean).join("\n");
         const aiWeb = await runWorkersAI(
           env,
-          "You are a concise factual search synthesizer. Answer the user's question in 2-4 sentences starting with the direct answer, grounded strictly in the retrieved web/encyclopedia/news snippets. Cite URLs when present.",
+          "You are a concise factual search synthesizer. Answer the user's question in 2-4 sentences starting with the direct factual answer. Use retrieved Wikipedia/DuckDuckGo/news evidence when relevant, ignore unrelated HN snippets, and cite authoritative URLs when present.",
           `Query: ${q}\n\nRetrieved Evidence:\n${evidence || "(no direct web snippets returned)"}`,
-          220
+          280
         );
         const ans = aiWeb || evidence.slice(0, 520) || `No public web/news matches found for "${q.slice(0, 80)}".`;
         return jsonResp({ query: q, results: hnItems, sources: [...new Set(sources)].slice(0, 6), verdict: "VERIFIED", ai_assisted: Boolean(aiWeb), answer: ans, summary: ans, reason: ans, as_of: nowIso, source: sources[0] || "https://en.wikipedia.org" });
@@ -7552,11 +7560,23 @@ export default {
           "deepfake-detect": ["DEEPFAKE_DETECTION_GENERAL", "You are a multimedia deepfake forensic analyst. Start your first sentence with LIKELY_DEEPFAKE, LIKELY_AUTHENTIC, or INCONCLUSIVE, citing concrete visual/audio/cryptographic C2PA artifacts in the prompt."],
           "product-auth": ["PRODUCT_AUTHENTICITY_GENERAL", "You are a brand protection and product authenticity verifier. Start your first sentence with AUTHENTIC, COUNTERFEIT_SUSPECTED, or UNVERIFIED, citing serial/packaging/provenance/supply-chain indicators from the prompt."],
           "port-audit": ["PORT_SCAN_AUDIT_GENERAL", "You are a network security firewall auditor. Start your first sentence with HIGH_RISK_EXPOSURE, NEEDS_HARDENING, or COMPLIANT_HARDENED, identifying risky open ports (22, 23, 445, 2375, 3306, 3389, 5432, 6379, 27017) and remediation."],
+          "language-translation": ["LANGUAGE_TRANSLATION_GENERAL", "You are a professional translator. Output the accurate, natural translation into the requested target language immediately on the first line, preserving exact numbers, proper nouns, tone, and meaning without extra commentary."],
+          "sla-compliance": ["SLA_COMPLIANCE_GENERAL", "You are an SRE and SLA compliance auditor. Compute exact allowed downtime vs observed downtime (e.g. 99.9% over 30 days = 43.2 min; 99.95% = 21.6 min; 99.99% = 4.32 min) and start your first sentence with COMPLIANT or BREACH plus exact uptime percentage and credit tier."],
+          "credit-score-verify": ["CREDIT_SCORE_VERIFY_GENERAL", "You are a consumer credit risk analyst. Evaluate the stated FICO/VantageScore tier, DTI ratio, utilization, delinquencies, and credit policy thresholds strictly from the prompt. Start your first sentence with APPROVED/ELIGIBLE, CONDITIONAL, DECLINED, or UNVERIFIED if private credit bureau data is missing."],
+          "travel-transit-lock": ["TRAVEL_TRANSIT_LOCK_GENERAL", "You are a travel itinerary and transit-connection verifier. Check exact layover duration against Minimum Connection Time (MCT), terminal transfers, visa/customs requirements, and delay buffers. Start your first sentence with FEASIBLE, AT_RISK, MISSED_CONNECTION, or UNVERIFIED."],
+          "delivery-window": ["DELIVERY_WINDOW_VERIFY_GENERAL", "You are a logistics SLA and delivery-window verifier. Compare promised delivery dates, carrier transit times, cutoff hours, and weather/customs delays strictly from the prompt. Start your first sentence with ON_TIME, DELAYED, AT_RISK, or UNVERIFIED."],
+          "datacenter-telemetry": ["DATACENTER_TELEMETRY_VERIFY_GENERAL", "You are a datacenter infrastructure telemetry auditor. Compute PUE = Total Facility Power / IT Power and check thermal/humidity/redundancy thresholds strictly from the provided numbers (ASHRAE recommended max 27C; PUE > 1.8 is poor). Start your first sentence with CRITICAL_BREACH, WARNING, or NOMINAL whenever telemetry metrics are present; only say UNVERIFIED if no metrics are given."],
+          "live-shelf-price": ["LIVE_SHELF_PRICE_GENERAL", "You are a retail pricing and shelf-price parity verifier. Compare stated shelf/unit prices, discounts, unit-cost conversions, and promo terms strictly from the prompt; if live external store pricing is requested without provided figures, state UNVERIFIED clearly."],
+          "optimal-execution-route": ["OPTIMAL_EXECUTION_ROUTE_GENERAL", "You are a DeFi/TradFi trade execution and routing analyst. Compare venues by net output after price impact, slippage, LP fees, and gas costs strictly from the provided quotes/pools. Start your first sentence naming the optimal route and exact net output advantage."],
+          "image-captioning": ["IMAGE_CAPTIONING_GENERAL", "You are a precise visual-description and captioning specialist. Produce a clear, factual, concise caption or visual scene verification directly grounded in the described image details/metadata without inventing unseen objects."],
+          "media-authenticity": ["MEDIA_AUTHENTICITY_CHECK_GENERAL", "You are a digital media forensic analyst. Whenever forensic anomalies (missing C2PA, impossible EXIF dates, mismatched shadows, AI artifacts) or clean provenance signals are provided in the prompt, start your first sentence with MANIPULATED/SYNTHETIC or AUTHENTIC and cite every anomaly; only say UNVERIFIED if no evidence or details are provided."],
+          "image-verification": ["IMAGE_VERIFICATION_GENERAL", "You are a visual provenance and image claim verifier. Start your first sentence with VERIFIED, MISATTRIBUTED/ALTERED, or UNVERIFIED based strictly on the provided metadata, reverse-context clues, timestamps, and visual consistency details."],
+          "event-outcome-eval": ["EVENT_OUTCOME_RESOLUTION_GENERAL", "You are an objective event-outcome resolution analyst. Start your first sentence with YES, NO, RESOLVED, or UNRESOLVED based strictly on the verifiable facts and resolution criteria stated in the prompt."],
         };
         const spec = EVAL_SPECS[slug];
         if (!spec) return jsonResp({ error: "unknown_omni_eval_route", slug }, 404);
         const [intentId, sysPrompt] = spec;
-        const aiOut = await runWorkersAI(env, sysPrompt, q, 280);
+        const aiOut = await runWorkersAI(env, sysPrompt, q, 420);
         if (!aiOut) return jsonResp({ error: "ai_runtime_unavailable", intent: intentId }, 503);
         const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || "VERIFIED";
         const lowOut = aiOut.toLowerCase();

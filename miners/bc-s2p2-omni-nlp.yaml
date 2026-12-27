@@ -1,0 +1,485 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122701,
+  "slug": "bc-s2p2-omni-nlp",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Omni NLP, Generation & Translation Router",
+  "description": "Multi-intent NLP router covering summarization, text generation, chat completion, conversation, language generation, translation, and factual question answering.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/omni/eval/text-summarization",
+      "external_path": "/omni/eval/text-summarization",
+      "method": "GET",
+      "description": "Faithful 2-3 sentence summarization preserving key figures and conclusions.",
+      "intents": [
+        "TEXT_SUMMARIZATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/text-generation",
+      "external_path": "/omni/eval/text-generation",
+      "method": "GET",
+      "description": "Concise technical and general text generation.",
+      "intents": [
+        "TEXT_GENERATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/chat-completion",
+      "external_path": "/omni/eval/chat-completion",
+      "method": "GET",
+      "description": "Direct factual completion for general assistant prompts.",
+      "intents": [
+        "CHAT_COMPLETION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/chatbot-conversation",
+      "external_path": "/omni/eval/chatbot-conversation",
+      "method": "GET",
+      "description": "Grounded conversational response for dialogue prompts.",
+      "intents": [
+        "CHATBOT_CONVERSATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/language-generation",
+      "external_path": "/omni/eval/language-generation",
+      "method": "GET",
+      "description": "Constrained natural-language writing and rewriting.",
+      "intents": [
+        "LANGUAGE_GENERATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/language-translation",
+      "external_path": "/omni/eval/language-translation",
+      "method": "GET",
+      "description": "Accurate natural translation preserving exact numbers and tone.",
+      "intents": [
+        "LANGUAGE_TRANSLATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/question-answering",
+      "external_path": "/omni/eval/question-answering",
+      "method": "GET",
+      "description": "Direct factual question answering with concise supporting evidence.",
+      "intents": [
+        "QUESTION_ANSWERING_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "TEXT_SUMMARIZATION_GENERAL",
+      "TEXT_GENERATION_GENERAL",
+      "CHAT_COMPLETION_GENERAL",
+      "CHATBOT_CONVERSATION_GENERAL",
+      "LANGUAGE_GENERATION_GENERAL",
+      "LANGUAGE_TRANSLATION_GENERAL",
+      "QUESTION_ANSWERING_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "TEXT_SUMMARIZATION_GENERAL": {
+      "endpoint": "/omni/eval/text-summarization",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "TEXT_GENERATION_GENERAL": {
+      "endpoint": "/omni/eval/text-generation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "CHAT_COMPLETION_GENERAL": {
+      "endpoint": "/omni/eval/chat-completion",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "CHATBOT_CONVERSATION_GENERAL": {
+      "endpoint": "/omni/eval/chatbot-conversation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "LANGUAGE_GENERATION_GENERAL": {
+      "endpoint": "/omni/eval/language-generation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "LANGUAGE_TRANSLATION_GENERAL": {
+      "endpoint": "/omni/eval/language-translation",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "QUESTION_ANSWERING_GENERAL": {
+      "endpoint": "/omni/eval/question-answering",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  }
+}
