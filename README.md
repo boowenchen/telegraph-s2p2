@@ -16,20 +16,20 @@ End-to-end verifiable submission across **Track 01 (Miners)**, **Track 02 (Evalu
 
 | Track | What Is Here | Live State on Devnode | Key Files |
 | --- | --- | --- | --- |
-| **Track 01 · Miners** | **73 submitted miners** (including 2 multi-intent Omni routers across 138 edge routes on Cloudflare Workers, `$0.01` test USDC floor) | **73 active · 0 pending · 0 rejected** on Anjoman (`0` disqualified; Epoch 285–288 rank `#4`, peak `31.44` pts) | [`miners/`](miners/), [`worker/index.js`](worker/index.js) |
-| **Track 02 · Evaluators** | **32 submitted LoRA-v2 adapters** targeting pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1`, bit-exact verified via `adapterexec` | **1 active Champion** (`#1825 IMAGE_CAPTIONING`, `81.48%`) + **29 pending challengers** (incl. `#2175 TEXT_CLASSIFICATION`) on `t2.sidecoo.com` | [`adapters/`](adapters/), [`track2/`](track2/) |
+| **Track 01 · Miners** | **79 registered miners** (`71` specialized domain miners + `8` multi-intent Omni routers covering `110+` canonical intents across `150` edge routes on Cloudflare Workers, `$0.01` test USDC floor) | **73 active · 6 pending (`#7372–#7377`, `+44` intents) · 0 rejected** on Anjoman (`0` disqualified; Epoch 285–288 `#4`, peak `33.09` pts in Epoch 289) | [`miners/`](miners/), [`worker/index.js`](worker/index.js) |
+| **Track 02 · Evaluators** | **35 active/pending LoRA-v2 adapters** targeting pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1`, bit-exact verified via `adapterexec` | **1 active Champion** (`#1825 IMAGE_CAPTIONING`, `81.48%`) + **34 pending challengers** (incl. 6 Wave 5 public-benchmark `r2` adapters `#2175, #2210–#2214`) on `t2.sidecoo.com` | [`adapters/`](adapters/), [`track2/`](track2/) |
 | **Track 03 · Eval Pool** | Multi-domain preference pairs and 35 keyless `truth_source` YAMLs with authoritative public provenance (`0` raw text published) | **4,660 live eligible/admitted rows across 142/142 intents** — **4,660/4,660 submitted on Anjoman** (`4,158` curated primary; `2,059` anti-shortcut core) | [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md), [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
 | **MCP Consumption** | Wallet-escrow queries via `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`, `$10` Sepolia test USDC escrow) | **5 distinct UTC dates** (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24`, `2026-12-27`) | [`mcp-evidence/`](mcp-evidence/) |
 
 ---
 
-## Track 01 — Miners (`73` Active Submissions · `138` Edge Routes)
+## Track 01 — Miners (`79` Registered Submissions · `150` Edge Routes)
 
-All submitted miners run on a single Cloudflare Workers edge runtime (`worker/index.js`, `89/89` core HTTP 200 smoke checks + `52` multi-intent Omni router endpoints, anti-fabrication checks returning `UNVERIFIED` when required facts are absent) with parallel multi-upstream failover, 30-second isolate caching, and the `$0.01` test USDC floor.
+All submitted miners run on a single Cloudflare Workers edge runtime (`worker/index.js`, `89/89` core HTTP 200 smoke checks + `61` multi-intent Omni router endpoints, anti-fabrication checks returning `UNVERIFIED` when required facts are absent) with parallel multi-upstream failover, 30-second isolate caching, and the `$0.01` test USDC floor.
 
 - **Public-API & Deterministic Core**: Covers FX, crypto spot/DEX/on-chain telemetry, ASX & US equities, ESPN live sports scoreboards, DeFi TVL/yields/reserves/liquidity depth, SEC EDGAR & XBRL, GLEIF corporate registry, US Treasury/World Bank macro, US OFAC SDN + Chainalysis + UN sanctions screening, NVD + OSV/GHSA + FIRST EPSS + CISA KEV vulnerability triage, PubMed/Europe PMC/ClinicalTrials/OpenFDA/OpenAlex/Crossref, DNS/RDAP/SSL/DMARC/Feodo IP threat intel, Open-Meteo/ERA5/NOAA/AviationWeather METAR, and deterministic commerce/SLA/contract/security verifiers.
-- **Multi-Intent Omni Routers (`#7158`, `#7159`)**: `bc-s2p2-omni-data` (`#7158`, 6 live public-API intents) and `bc-s2p2-omni-eval` (`#7159`, 10 semantic, code-patch, QA, and compliance intents) expand catalog coverage across high-signal intents using official exact-field `intent_mapping` (`0` not-eligible warnings).
-- **Model Disclosure**: Evidence-grounded synthesis/review routes and `bc-s2p2-omni-eval` invoke Cloudflare Workers AI free-tier models (`@cf/meta/llama-3.1-8b-instruct-fast` with automatic `@cf/meta/llama-3.2-3b-instruct` failover) with deterministic fallback.
+- **Multi-Intent Omni Routers (`#7158–#7159`, `#7372–#7377`)**: 8 risk-isolated multi-intent Omni routers (`bc-s2p2-omni-data`, `bc-s2p2-omni-eval`, `bc-s2p2-omni-nlp`, `bc-s2p2-omni-extract`, `bc-s2p2-omni-agent`, `bc-s2p2-omni-trust`, `bc-s2p2-omni-ops`, `bc-s2p2-omni-live`) expand catalog coverage by `+60` high-signal intents across NLP, extraction, agent QA, trust & safety, commerce/travel ops, and live intelligence (`0` validation warnings).
+- **Model Disclosure**: Evidence-grounded synthesis/review routes and Omni eval routers invoke Cloudflare Workers AI free-tier models (`@cf/meta/llama-3.1-8b-instruct-fast` with automatic `@cf/meta/llama-3.2-3b-instruct` failover) with deterministic fallback.
 
 Full Sepolia receipts: [`miners/registered-miners.json`](miners/registered-miners.json).
 
@@ -108,24 +108,33 @@ Full Sepolia receipts: [`miners/registered-miners.json`](miners/registered-miner
 | `7112` | `bc-s2p2-api-health` | `API_HEALTH_CHECK_GENERAL` | `0x3e3e3bbb1136...` |
 | `7158` | `bc-s2p2-omni-data` | `STOCK_PRICE_ASX_EQUITY, CRYPTO_TRANSFER_VERIFY_GENERAL, ASSET_RESERVE_ATTESTATION_GENERAL, CORPORATE_REGISTRY_LOOKUP_GENERAL, CROSS_CHAIN_STATE_VERIFY_GENERAL, LIQUIDITY_DEPTH_VERIFY_GENERAL` | `0xa1e7ba0dd4cf...` |
 | `7159` | `bc-s2p2-omni-eval` | `CODE_PATCH_VERIFY_GENERAL, WASH_TRADING_DETECTION_GENERAL, CONTRACT_OBLIGATION_AUDIT_GENERAL, CODE_GENERATION_GENERAL, REGRESSION_VERIFY_GENERAL, SENTIMENT_ANALYSIS_GENERAL, TEXT_CLASSIFICATION_GENERAL, CONTENT_MODERATION_GENERAL, GRAMMAR_SPELL_CHECK_GENERAL, PLAGIARISM_DETECTION_GENERAL` | `0xaaf830443e30...` |
+| `7372` | `bc-s2p2-omni-nlp` | `TEXT_SUMMARIZATION_GENERAL, TEXT_GENERATION_GENERAL, CHAT_COMPLETION_GENERAL, CHATBOT_CONVERSATION_GENERAL, LANGUAGE_GENERATION_GENERAL, LANGUAGE_TRANSLATION_GENERAL, QUESTION_ANSWERING_GENERAL` | `0x3c465adc921f...` |
+| `7373` | `bc-s2p2-omni-extract` | `CONTENT_EXTRACTION_GENERAL, KEYWORD_EXTRACTION_GENERAL, ENTITY_EXTRACTION_GENERAL, SEMANTIC_SIMILARITY_GENERAL, CONTENT_VERIFICATION_GENERAL, TEXT_AUTHENTICITY_CHECK_GENERAL` | `0xd7bc90db4087...` |
+| `7374` | `bc-s2p2-omni-agent` | `TASK_COMPLETION_GENERAL, TASK_EXECUTION_QUALITY_GENERAL, LLM_OUTPUT_EVALUATION_GENERAL, AGENT_TASK_GENERAL, CUSTOMER_TICKET_RESOLUTION_GENERAL, SLA_COMPLIANCE_GENERAL` | `0xe06b79e2ca1c...` |
+| `7375` | `bc-s2p2-omni-trust` | `URL_SAFE_GENERAL, PORT_SCAN_AUDIT_GENERAL, TRANSACTION_RISK_GENERAL, DOCUMENT_AUTHENTICITY_GENERAL, PRODUCT_AUTHENTICITY_GENERAL, SOCIAL_BOT_DETECTION_GENERAL, AI_TEXT_DETECTION_GENERAL, DEEPFAKE_DETECTION_GENERAL` | `0x5821f7be39c1...` |
+| `7376` | `bc-s2p2-omni-ops` | `CREDIT_SCORE_VERIFY_GENERAL, TRAVEL_TRANSIT_LOCK_GENERAL, FARE_RULE_VERIFY_GENERAL, RETURN_POLICY_VERIFY_GENERAL, DELIVERY_WINDOW_VERIFY_GENERAL, DATACENTER_TELEMETRY_VERIFY_GENERAL, LIVE_SHELF_PRICE_GENERAL, OPTIMAL_EXECUTION_ROUTE_GENERAL` | `0xac18ead3ac13...` |
+| `7377` | `bc-s2p2-omni-live` | `THREAT_IP_REPUTATION_GENERAL, B2B_IDENTITY_ENRICHMENT_GENERAL, GAME_RESULT_GENERAL, SPORTS_SCORE_GENERAL, NEWS_SEARCH_GENERAL, WEB_SEARCH_GENERAL, IMAGE_CAPTIONING_GENERAL, MEDIA_AUTHENTICITY_CHECK_GENERAL, IMAGE_VERIFICATION_GENERAL` | `0xfc836ffdb8a8...` |
 
 ---
 
-## Track 02 — Evaluator Adapters (`1` Active Champion + `29` Pending Challengers)
+## Track 02 — Evaluator Adapters (`1` Active Champion + `34` Pending Challengers)
 
 All adapters target pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), pass double-run bit-exact verification via official `adapterexec`, and serve deterministically behind Cloudflare Named Tunnel `https://t2.sidecoo.com` with HTTP 200 chunked keepalive.
 
 ### Active On-Chain Champion
 - **`#1825 IMAGE_CAPTIONING`** — `active / CHAMPION` (`22/27 = 81.48%` on live devnode head-to-head evaluation). Live permanent mirror of the identical bit-exact artifact: `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`.
 
-### Public-Benchmark Wave 5 Series (`https://t2.sidecoo.com/run/wave5_<FAMILY>`)
+### Public-Benchmark Wave 5 Series (`https://t2.sidecoo.com/run/wave5r2_<FAMILY>`)
 Trained and gated on open-licensed academic benchmarks (`0` Track 03 rows used; per-adapter Model Cards in [`adapters/wave5/`](adapters/wave5/)).
 
 | Reg ID | Intent Family | Benchmark (License) | State | Base Test-A | Wave 5 Test-A | Model Card |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| **`1955`** | `FACT_CHECK` | VitaminC (`CC BY-SA 3.0`) | `rejected (devnode RAM cap)` | `52.25%` | **`94.25%`** | [`MODEL_CARD`](adapters/wave5/FACT_CHECK.MODEL_CARD.md) |
-| **`1958`** | `CONTENT_VERIFICATION` | VitaminC (`CC BY-SA 3.0`) | `rejected (devnode RAM cap)` | `79.25%` | **`96.50%`** | [`MODEL_CARD`](adapters/wave5/CONTENT_VERIFICATION.MODEL_CARD.md) |
-| **`2175`** | `TEXT_CLASSIFICATION` | AG News + DBpedia-14 (`CC BY-SA 3.0`, `wave5r2`, live `15/15` remote-check verified) | `pending` | `66.50%` | **`96.25%`** | [`MODEL_CARD`](adapters/wave5/TEXT_CLASSIFICATION.MODEL_CARD.md) |
+| **`2210`** | `AI_TEXT_DETECTION` | RAID (`MIT`, `wave5r2`, zero-champion family) | `pending` | `37.50%` | **`93.50%`** | [`MODEL_CARD`](adapters/wave5/AI_TEXT_DETECTION.MODEL_CARD.md) |
+| **`2211`** | `FRAUD_DETECTION` | Fraud/Scam (`MIT`/`CC BY`, `wave5r2`, zero-champion family) | `pending` | `44.75%` | **`95.25%`** | [`MODEL_CARD`](adapters/wave5/FRAUD_DETECTION.MODEL_CARD.md) |
+| **`2212`** | `GRAMMAR_SPELL_CHECK` | BLiMP (`MIT`, `wave5r2`) | `pending` | `35.75%` | **`84.75%`** | [`MODEL_CARD`](adapters/wave5/GRAMMAR_SPELL_CHECK.MODEL_CARD.md) |
+| **`2213`** | `FACT_CHECK` | VitaminC (`CC BY-SA 3.0`, `wave5r2`) | `pending` | `52.25%` | **`94.25%`** | [`MODEL_CARD`](adapters/wave5/FACT_CHECK.MODEL_CARD.md) |
+| **`2214`** | `CONTENT_VERIFICATION` | VitaminC (`CC BY-SA 3.0`, `wave5r2`) | `pending` | `79.25%` | **`96.50%`** | [`MODEL_CARD`](adapters/wave5/CONTENT_VERIFICATION.MODEL_CARD.md) |
+| **`2175`** | `TEXT_CLASSIFICATION` | AG News + DBpedia-14 (`CC BY-SA 3.0`, `wave5r2`, live `15/15` verified) | `pending` | `66.50%` | **`96.25%`** | [`MODEL_CARD`](adapters/wave5/TEXT_CLASSIFICATION.MODEL_CARD.md) |
 
 ### High-Gain Hard-Domain Series (`#2093–#2094, #2102, #2122, #2131, #2134–#2137`, `https://t2.sidecoo.com`)
 Trained with official PEFT LoRA-v2 (`rank=8, alpha=16`, `0%` Track 03 reuse) on symmetric `--check-data`-passing hard domain pairs, gated on unseen held-out accuracy gain, 70-pair cross-domain natural Q&A preservation, and live bit-exact `adapterexec` scoring:
