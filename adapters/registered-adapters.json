@@ -723,5 +723,20 @@
     "registrationId": 2214,
     "txHash": "0x138fe85c0667033ea83bbd3ccec5d0587febe50d0228c0a266f29a90a144d3ad",
     "status": "0x1"
+  },
+  "v6_WEATHER_FORECAST_VERIFY": {
+    "intent": "WEATHER_FORECAST_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_WEATHER_FORECAST_VERIFY.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0xee772383c83442a4d2a702b4b0637a0271c632cc56d8405e3295e508adea6938",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8d092e5b4ad1672c4bdc2f47f680af79ed8c4224/adapters/v6_natural/v6_WEATHER_FORECAST_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_WEATHER_FORECAST_VERIFY",
+    "registrationId": 2229,
+    "txHash": "0x08fd6678f9e4412dc6a1d6a897b0501d4aa4e09865b0b11ba6c05076816b2aa9",
+    "status": "0x1",
+    "net_gain_pct": 18.46,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0
   }
 }
