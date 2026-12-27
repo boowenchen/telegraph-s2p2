@@ -79,13 +79,16 @@
   "bc-s2p2-weather-era5": {
     "slug": "bc-s2p2-weather-era5",
     "registrationId": 6603,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-weather-era5.yaml",
-    "yamlHash": "0xc05155a84cb73f397c363c52db1f5fd27084aed7cd0bb0abba3672ee5f92d155",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8dba385725dba403c3c4eb838c1def9371d95b11/miners/bc-s2p2-weather-era5.yaml",
+    "yamlHash": "0x91d89ad3547a76d57d9391cdad66b86ccdff538133983396aec5e8fd5ca24079",
     "intents": [
       "WEATHER_FORECAST_VERIFY_GENERAL"
     ],
-    "txHash": "0xe2c6e43b6ff04670759d83b3e7f8595f65bc3d342cb38d73cc211ba5436c1ee2",
-    "status": "0x1"
+    "txHash": "0x2eab22b26fa3f37be8e9e0586510d9b957c4e1fd71f652e271d8ae676b8e7158",
+    "status": "0x1",
+    "previousIds": [
+      6603
+    ]
   },
   "bc-s2p2-defillama-tvl": {
     "slug": "bc-s2p2-defillama-tvl",
@@ -196,14 +199,17 @@
   "bc-s2p2-evm-balance": {
     "slug": "bc-s2p2-evm-balance",
     "registrationId": 6612,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-evm-balance.yaml",
-    "yamlHash": "0x7f772a5b7a318c2b248cf8a448a0639d2f525e92e2ee296344cc366876d6ba1d",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8dba385725dba403c3c4eb838c1def9371d95b11/miners/bc-s2p2-evm-balance.yaml",
+    "yamlHash": "0x8ff159ff5c9b7a27e0dae79beb9a3bf55daa2be250944d4d0c471ec002fbe42b",
     "intents": [
       "WALLET_BALANCE_CHECK_GENERAL",
       "ONCHAIN_METRIC_VERIFY_GENERAL"
     ],
-    "txHash": "0xc9c06042c455e2b6f9f05c6a29e58950d78f9a544f1e4614252fbcf1255f3cee",
-    "status": "0x1"
+    "txHash": "0x2d77e104d900882c2eaea1f87f86fbaad03785ae250e192e40c870957db4cce5",
+    "status": "0x1",
+    "previousIds": [
+      6612
+    ]
   },
   "bc-s2p2-erc20-supply": {
     "slug": "bc-s2p2-erc20-supply",
