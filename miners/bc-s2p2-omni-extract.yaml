@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-omni-extract",
   "protocol": "generic",
   "name": "Telegraph S2P2 Omni Extraction & Verification Router",
-  "description": "Multi-intent extraction and authenticity router covering structured content extraction, keywords, named entities, semantic similarity, content verification, and text authenticity.",
+  "description": "Structured content/keyword/entity extraction, semantic similarity, verification & authenticity (v2 enhanced extractor).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

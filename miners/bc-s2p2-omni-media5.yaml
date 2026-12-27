@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-omni-media5",
   "protocol": "generic",
   "name": "Telegraph S2P2 Omni Embedding, Speech, Satellite & Media Forensics Router",
-  "description": "Multi-intent multimodal analytical router covering real 384-d @cf/baai/bge-small-en-v1.5 dense embeddings, speech synthesis scripts, ASR transcript analysis, satellite imagery metrics, and digital media forensics.",
+  "description": "Dense 384-d BGE embeddings + cosine analysis, TTS/STT, satellite & media forensics (v2 analytical embedding upgrade).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

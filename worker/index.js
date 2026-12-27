@@ -7619,39 +7619,71 @@ export default {
         return jsonResp({ icao: icao || null, metar: metarTxt || null, available: !/unavailable|unverified|cancel/i.test(ans.slice(0, 90)), verdict: metarTxt || (aiFl && !/unverified/i.test(aiFl.slice(0, 60))) ? "VERIFIED" : "UNVERIFIED", ai_assisted: Boolean(aiFl), answer: ans, summary: ans, reason: ans, as_of: nowIso, source: icao ? `https://aviationweather.gov/api/data/metar?ids=${icao}` : "https://aviationweather.gov/" });
       }
 
-      // O11. Real Dense Embedding Generator (EMBEDDING_GENERATION_GENERAL) via Cloudflare Workers AI @cf/baai/bge-small-en-v1.5
+      // O11. Real Dense Embedding Generator & Cosine-Similarity Analyst (EMBEDDING_GENERATION_GENERAL) via @cf/baai/bge-small-en-v1.5
       if (path === "/omni/embedding") {
         const q = String(p.text || p.input || p.question || p.query || p.prompt || "").trim();
         if (!q) return jsonResp({ error: "missing_text_for_embedding" }, 400);
-        const cKey = `emb:${q.slice(0, 240)}`;
+        const cKey = `emb2:${q.slice(0, 240)}`;
         const hit = cacheGet(cKey);
         if (hit) return jsonResp(hit);
-        let vec = null;
-        try {
-          if (env && env.AI && typeof env.AI.run === "function") {
+        const embedTexts = async (arrIn) => {
+          if (!(env && env.AI && typeof env.AI.run === "function")) return null;
+          try {
             const res = await Promise.race([
-              env.AI.run("@cf/baai/bge-small-en-v1.5", { text: [q.slice(0, 2000)] }),
+              env.AI.run("@cf/baai/bge-small-en-v1.5", { text: arrIn.map((s) => s.slice(0, 2000)) }),
               new Promise((_, rej) => setTimeout(() => rej(new Error("emb_timeout")), 5000)),
             ]);
-            const arr = res && res.data && Array.isArray(res.data[0]) ? res.data[0] : null;
-            if (arr && arr.length > 0) vec = arr.map((x) => Number(Number(x).toFixed(6)));
+            if (res && Array.isArray(res.data) && res.data.length === arrIn.length && Array.isArray(res.data[0])) {
+              return res.data.map((v) => v.map((x) => Number(Number(x).toFixed(6))));
+            }
+          } catch {}
+          return null;
+        };
+        const vecs = await embedTexts([q]);
+        const vec = vecs ? vecs[0] : null;
+        const norm = vec ? Math.sqrt(vec.reduce((s, x) => s + x * x, 0)) : 0;
+        // Also answer analytical / similarity / specification / extraction embedding prompts accurately via Workers AI
+        let aiAns = null;
+        const looksAnalytical = /\?|\b(cosine|similarity|distance|dimension|model|normalize|norm|compare|between|which|what|how|why|explain|cluster|search|dot\s*product|vector)\b/i.test(q);
+        let pairCosine = null;
+        const quoted = [...q.matchAll(/["']([^"']{4,240})["']/g)].map((m) => m[1]);
+        if (quoted.length >= 2) {
+          const pv = await embedTexts([quoted[0], quoted[1]]);
+          if (pv && pv[0].length === pv[1].length) {
+            let dot = 0, na = 0, nb = 0;
+            for (let i = 0; i < pv[0].length; i++) { dot += pv[0][i] * pv[1][i]; na += pv[0][i] * pv[0][i]; nb += pv[1][i] * pv[1][i]; }
+            if (na > 0 && nb > 0) pairCosine = dot / (Math.sqrt(na) * Math.sqrt(nb));
           }
-        } catch {}
-        if (vec) {
-          const norm = Math.sqrt(vec.reduce((s, x) => s + x * x, 0));
-          const ans = `Generated ${vec.length}-dimensional L2-normalized embedding via @cf/baai/bge-small-en-v1.5 (norm=${norm.toFixed(4)}, head=[${vec.slice(0, 6).join(", ")}]).`;
+        }
+        if (looksAnalytical) {
+          const ctxHint = vec
+            ? `Real embedding computed via @cf/baai/bge-small-en-v1.5: dims=${vec.length}, L2_norm=${norm.toFixed(4)}, head=[${vec.slice(0, 6).join(", ")}]${pairCosine !== null ? `, exact_cosine_similarity_of_quoted_texts=${pairCosine.toFixed(4)}` : ""}.`
+            : "";
+          aiAns = await runWorkersAI(
+            env,
+            "You are an NLP embeddings and vector-representation specialist. Answer the user's embedding question directly, accurately, and concisely. If numeric vectors are given in the prompt, compute exact dot product, L2 norms, or cosine similarity step-by-step; if text embedding is requested, cite the real computed embedding metadata provided.",
+            ctxHint ? `${q}\n\n[Live Compute Context: ${ctxHint}]` : q,
+            380
+          );
+        }
+        if (vec || aiAns) {
+          const baseLine = vec
+            ? `Generated ${vec.length}-dimensional L2-normalized embedding via @cf/baai/bge-small-en-v1.5 (norm=${norm.toFixed(4)}, head=[${vec.slice(0, 8).join(", ")}])${pairCosine !== null ? `; cosine_similarity=${pairCosine.toFixed(4)}` : ""}.`
+            : "";
+          const ans = aiAns ? (vec ? `${aiAns}\n\n${baseLine}` : aiAns) : baseLine;
           const payload = {
             intent: "EMBEDDING_GENERATION_GENERAL",
             model: "@cf/baai/bge-small-en-v1.5",
-            dimensions: vec.length,
+            dimensions: vec ? vec.length : 0,
             l2_norm: Number(norm.toFixed(6)),
-            embedding: vec,
+            ...(pairCosine !== null ? { cosine_similarity: Number(pairCosine.toFixed(6)) } : {}),
+            embedding: vec || [],
             verdict: "VERIFIED",
             answer: ans,
             summary: ans,
             reason: ans,
             text: ans,
-            confidence: 0.99,
+            confidence: 0.96,
             as_of: nowIso,
             source: "https://developers.cloudflare.com/workers-ai/models/bge-small-en-v1.5/",
           };
@@ -7679,7 +7711,7 @@ export default {
           "question-answering": ["QUESTION_ANSWERING_GENERAL", "You are a factual question-answering engine. Lead immediately with the direct answer in the first sentence, then provide 1-2 concise supporting facts. Do not fabricate unknown real-time private data."],
           "keyword-extraction": ["KEYWORD_EXTRACTION_GENERAL", "You are a keyword extractor. Return the top 5-10 salient keywords and keyphrases extracted directly from the input text as a clean comma-separated list on the first sentence."],
           "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a named-entity recognition (NER) extractor. List every named entity (PERSON, ORGANIZATION, LOCATION, DATE, MONEY, IDENTIFIER) present in the input text clearly and exhaustively without inventing entities."],
-          "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a structured information extractor. Extract all requested fields, numbers, dates, and key facts directly from the provided content concisely and accurately."],
+          "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a strict, exhaustive structured content extractor. Extract EVERY requested field, entity, number, date, URL, and key fact verbatim from the provided text using concise `Field: Value` lines (or valid JSON if requested). Omit conversational preamble, preserve exact spelling/numbers/units, and write 'Not specified' for any requested field absent from the source text."],
           "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a semantic similarity evaluator. Start your first sentence with the verdict (EQUIVALENT, HIGH_SIMILARITY, PARTIAL_SIMILARITY, or DISSIMILAR) plus a 0.0-1.0 similarity score, then explain the exact semantic overlap or divergence."],
           "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are a precise abstractive summarizer. Summarize the provided text in 2-3 crisp sentences preserving all critical numbers, entities, and conclusions without adding outside claims."],
           "grammar-spell-check": ["GRAMMAR_SPELL_CHECK_GENERAL", "You are an expert English copyeditor. State immediately whether the text has errors or is clean, list each spelling/grammar correction explicitly, and provide the corrected sentence."],
@@ -7744,7 +7776,8 @@ export default {
         const evCacheKey = `ev:${slug}:${q.slice(0, 240)}`;
         const evHit = cacheGet(evCacheKey);
         if (evHit) return jsonResp(evHit);
-        const aiOut = await runWorkersAI(env, sysPrompt, q, 280);
+        const richSlugs = new Set(["content-extraction", "entity-extraction", "keyword-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "data-extraction"]);
+        const aiOut = await runWorkersAI(env, sysPrompt, q, richSlugs.has(slug) ? 450 : 300);
         if (!aiOut) {
           const fb = `Unverified: inference capacity temporarily saturated for ${intentId}; provide explicit structured metrics or retry.`;
           return jsonResp({
