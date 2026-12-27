@@ -1225,5 +1225,115 @@
       7159
     ],
     "status": "0x1"
+  },
+  "bc-s2p2-omni-nlp": {
+    "slug": "bc-s2p2-omni-nlp",
+    "registrationId": 7372,
+    "intents": [
+      "TEXT_SUMMARIZATION_GENERAL",
+      "TEXT_GENERATION_GENERAL",
+      "CHAT_COMPLETION_GENERAL",
+      "CHATBOT_CONVERSATION_GENERAL",
+      "LANGUAGE_GENERATION_GENERAL",
+      "LANGUAGE_TRANSLATION_GENERAL",
+      "QUESTION_ANSWERING_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-nlp.yaml",
+    "yamlHash": "0x2c9e6b6beb6f0077f6f13178747e685a8cbd218c25a78e4e17d656ec2811e626",
+    "txHash": "0x3c465adc921fe3e1a253747c28af04d7fe4ca68477b26a4e680826458403a0d8",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-extract": {
+    "slug": "bc-s2p2-omni-extract",
+    "registrationId": 7373,
+    "intents": [
+      "CONTENT_EXTRACTION_GENERAL",
+      "KEYWORD_EXTRACTION_GENERAL",
+      "ENTITY_EXTRACTION_GENERAL",
+      "SEMANTIC_SIMILARITY_GENERAL",
+      "CONTENT_VERIFICATION_GENERAL",
+      "TEXT_AUTHENTICITY_CHECK_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-extract.yaml",
+    "yamlHash": "0x0a144d21fb0badb192bb4b155bc45dc096ee0de64d7042a54b7c1893d851bca1",
+    "txHash": "0xd7bc90db4087ea3909a03a8087dc5d8fe3bb936ac02c46b4eef1272c8d0e0ed3",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-agent": {
+    "slug": "bc-s2p2-omni-agent",
+    "registrationId": 7374,
+    "intents": [
+      "TASK_COMPLETION_GENERAL",
+      "TASK_EXECUTION_QUALITY_GENERAL",
+      "LLM_OUTPUT_EVALUATION_GENERAL",
+      "AGENT_TASK_GENERAL",
+      "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+      "SLA_COMPLIANCE_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-agent.yaml",
+    "yamlHash": "0x40b9c76f251c115a38ff049a5d6684ea805a6863fe22f0632fb4d47ba4e42af5",
+    "txHash": "0xe06b79e2ca1cb15601530d1866e66ae79e301e2b13f0fc4099319e55d66f9700",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-trust": {
+    "slug": "bc-s2p2-omni-trust",
+    "registrationId": 7375,
+    "intents": [
+      "URL_SAFE_GENERAL",
+      "PORT_SCAN_AUDIT_GENERAL",
+      "TRANSACTION_RISK_GENERAL",
+      "DOCUMENT_AUTHENTICITY_GENERAL",
+      "PRODUCT_AUTHENTICITY_GENERAL",
+      "SOCIAL_BOT_DETECTION_GENERAL",
+      "AI_TEXT_DETECTION_GENERAL",
+      "DEEPFAKE_DETECTION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-trust.yaml",
+    "yamlHash": "0xc71da101df4bd14459fe2493f7152e72b01c882ec161886c9c69b345eb63c7fd",
+    "txHash": "0x5821f7be39c1ae19dc64380aae502b66d3649bf96a5bc8e2ddc4d1e63b9365c4",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-ops": {
+    "slug": "bc-s2p2-omni-ops",
+    "registrationId": 7376,
+    "intents": [
+      "CREDIT_SCORE_VERIFY_GENERAL",
+      "TRAVEL_TRANSIT_LOCK_GENERAL",
+      "FARE_RULE_VERIFY_GENERAL",
+      "RETURN_POLICY_VERIFY_GENERAL",
+      "DELIVERY_WINDOW_VERIFY_GENERAL",
+      "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+      "LIVE_SHELF_PRICE_GENERAL",
+      "OPTIMAL_EXECUTION_ROUTE_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-ops.yaml",
+    "yamlHash": "0xdbeb7aa96f150612ab799764d85b0cf73a4be39e8d056ea67b55d122ec6319a6",
+    "txHash": "0xac18ead3ac13e50b046a548d3547d5addb87feaeed93db0edb260194d39b2ae6",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
+  },
+  "bc-s2p2-omni-live": {
+    "slug": "bc-s2p2-omni-live",
+    "registrationId": 7377,
+    "intents": [
+      "THREAT_IP_REPUTATION_GENERAL",
+      "B2B_IDENTITY_ENRICHMENT_GENERAL",
+      "GAME_RESULT_GENERAL",
+      "SPORTS_SCORE_GENERAL",
+      "NEWS_SEARCH_GENERAL",
+      "WEB_SEARCH_GENERAL",
+      "IMAGE_CAPTIONING_GENERAL",
+      "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+      "IMAGE_VERIFICATION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-live.yaml",
+    "yamlHash": "0x9d0b5a21e01a0b6abd290ab76eabd471b0ef664faeb13d5a8a6082f579ac36bd",
+    "txHash": "0xfc836ffdb8a82fffd9b3cf7148af9e8e58482249171c307e3dbd9e15ff097d7a",
+    "minPriceUusdc": 10000,
+    "route": "/omni/*"
   }
 }
