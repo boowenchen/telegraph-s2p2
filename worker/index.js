@@ -4841,37 +4841,70 @@ export default {
         if (evmMatch) {
           const addr = evmMatch[0];
           srcUrl = `https://api.gopluslabs.io/api/v1/address_security/${addr}?chain_id=1`;
-          const gp = await cachedFetchJson(srcUrl, { timeoutMs: 5500 }, 30000);
-          if (!gp || gp.code !== 1 || !gp.result) throw new Error(`GoPlus address security lookup failed for ${addr}`);
-          const r = gp.result;
-          const severeKeys = [
-            ["sanctioned", "Sanctioned address flag", 0.95],
-            ["stealing_attack", "Known stealing/drainer attack address", 0.92],
-            ["phishing_activities", "Phishing activities detected", 0.88],
-            ["cybercrime", "Cybercrime linked address", 0.90],
-            ["money_laundering", "Money laundering linked address", 0.88],
-            ["blackmail_activities", "Blackmail/extortion activities", 0.85],
-            ["darkweb_transactions", "Darkweb transaction exposure", 0.82],
-            ["financial_crime", "Financial crime linked address", 0.85],
-            ["honeypot_related_address", "Honeypot-related deployer/beneficiary", 0.80],
-            ["malicious_mining_activities", "Malicious mining/cryptojacking", 0.72],
-            ["fake_kyc", "Fake KYC linked address", 0.70],
-            ["mixer", "Mixer/tumbler interaction detected", 0.55],
-            ["blacklist_doubt", "Suspected malicious/blacklisted behavior", 0.50],
-          ];
-          for (const [k, label, w] of severeKeys) {
-            if (String(r[k] || "0") === "1") {
-              signals.push(`${k}: ${label}`);
-              if (w > riskScore) riskScore = w;
+          let gpOk = false;
+          try {
+            const gp = await cachedFetchJson(srcUrl, { timeoutMs: 4500 }, 30000);
+            if (gp && gp.code === 1 && gp.result) {
+              gpOk = true;
+              const r = gp.result;
+              const severeKeys = [
+                ["sanctioned", "Sanctioned address flag", 0.95],
+                ["stealing_attack", "Known stealing/drainer attack address", 0.92],
+                ["phishing_activities", "Phishing activities detected", 0.88],
+                ["cybercrime", "Cybercrime linked address", 0.90],
+                ["money_laundering", "Money laundering linked address", 0.88],
+                ["blackmail_activities", "Blackmail/extortion activities", 0.85],
+                ["darkweb_transactions", "Darkweb transaction exposure", 0.82],
+                ["financial_crime", "Financial crime linked address", 0.85],
+                ["honeypot_related_address", "Honeypot-related deployer/beneficiary", 0.80],
+                ["malicious_mining_activities", "Malicious mining/cryptojacking", 0.72],
+                ["fake_kyc", "Fake KYC linked address", 0.70],
+                ["mixer", "Mixer/tumbler interaction detected", 0.55],
+                ["blacklist_doubt", "Suspected malicious/blacklisted behavior", 0.50],
+              ];
+              for (const [k, label, w] of severeKeys) {
+                if (String(r[k] || "0") === "1") {
+                  signals.push(`${k}: ${label}`);
+                  if (w > riskScore) riskScore = w;
+                }
+              }
+              if (Number(r.number_of_malicious_contracts_created || 0) > 0) {
+                signals.push(`malicious_contracts_created=${r.number_of_malicious_contracts_created}`);
+                riskScore = Math.max(riskScore, 0.9);
+              }
+              if (!signals.length) {
+                signals.push("GoPlus Security: zero phishing, drainer, sanction, or crime flags on Ethereum mainnet");
+                riskScore = 0.05;
+              }
             }
+          } catch {}
+          if (!gpOk) {
+            // Failover to Chainalysis Sanctions Oracle on-chain eth_call (0x40C57923924B5c5c5455c48D93317139ADDaC8fb isSanctioned(address))
+            try {
+              const callData = "0xdf592f7d" + addr.slice(2).toLowerCase().padStart(64, "0");
+              const rpc = await fetchJson("https://ethereum-rpc.publicnode.com", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: "0x40C57923924B5c5c5455c48D93317139ADDaC8fb", data: callData }, "latest"] }),
+                timeoutMs: 4000,
+              });
+              if (rpc && typeof rpc.result === "string" && rpc.result.startsWith("0x")) {
+                const sanctioned = BigInt(rpc.result) !== 0n;
+                srcUrl = "https://etherscan.io/address/0x40C57923924B5c5c5455c48D93317139ADDaC8fb";
+                if (sanctioned) {
+                  signals.push("chainalysis_sanctions_oracle: OFAC/SDN sanctioned address confirmed on-chain");
+                  riskScore = 0.96;
+                } else {
+                  signals.push("chainalysis_sanctions_oracle: NOT listed on OFAC sanctions oracle (GoPlus API temporarily unavailable)");
+                  riskScore = 0.10;
+                }
+                gpOk = true;
+              }
+            } catch {}
           }
-          if (Number(r.number_of_malicious_contracts_created || 0) > 0) {
-            signals.push(`malicious_contracts_created=${r.number_of_malicious_contracts_created}`);
-            riskScore = Math.max(riskScore, 0.9);
-          }
-          if (!signals.length) {
-            signals.push("GoPlus Security: zero phishing, drainer, sanction, or crime flags on Ethereum mainnet");
-            riskScore = 0.05;
+          if (!gpOk) {
+            signals.push("upstream_temporarily_unavailable: GoPlus and on-chain oracle timed out");
+            riskScore = 0.5;
           }
         } else {
           // Non-EVM subject: check domain/IP reputation if present + structured payment/fraud heuristic signals
@@ -6936,10 +6969,10 @@ export default {
         if (!q) return jsonResp({ error: "missing_inventory_query" }, 400);
         const ql = q.toLowerCase();
         const getNum = (re) => { const m = ql.match(re); return m ? parseFloat(m[1].replace(/,/g, "")) : null; };
-        const onHand = getNum(/(?:on.?hand|stock|available\s*units?|inventory\s*of)[^0-9]{0,18}([\d,]+(?:\.\d+)?)/) ?? getNum(/([\d,]+)\s*(?:units?\s*)?(?:on.?hand|in\s*stock)/);
-        const reserved = getNum(/(?:reserved|allocated|committed|backordered)[^0-9]{0,18}([\d,]+(?:\.\d+)?)/) ?? 0;
+        const onHand = getNum(/(?:on.?hand|stock|available\s*units?|inventory\s*of)[^0-9]{0,18}([\d,]+(?:\.\d+)?)/) ?? getNum(/([\d,]+)\s*(?:units?\s*)?(?:on.?hand|in\s*stock|in\s*warehouse|available)/);
+        const reserved = getNum(/(?:reserved|allocated|committed|backordered)[^0-9]{0,18}([\d,]+(?:\.\d+)?)/) ?? getNum(/([\d,]+)\s*(?:units?\s*)?(?:reserved|allocated|committed)/) ?? 0;
         const safety = getNum(/safety\s*stock[^0-9]{0,18}([\d,]+(?:\.\d+)?)/) ?? 0;
-        const ordered = getNum(/(?:order(?:ed)?|requested|need(?:ed)?|qty|quantity|demand\s*of)[^0-9]{0,18}([\d,]+(?:\.\d+)?)/);
+        const ordered = getNum(/(?:order(?:ed)?|requested|need(?:ed)?|qty|quantity|demand\s*of)[^0-9]{0,18}([\d,]+(?:\.\d+)?)/) ?? getNum(/([\d,]+)\s*(?:units?\s*)?(?:ordered|requested|needed)/);
         if (onHand !== null) {
           const atp = onHand - reserved - safety;
           const inStock = ordered !== null ? atp >= ordered : atp > 0;
@@ -6948,6 +6981,8 @@ export default {
           const ans = `SKU inventory ATP check: ${verdict}. Available-To-Promise (ATP) = ${onHand} on-hand - ${reserved} reserved - ${safety} safety stock = ${atp} units${ordered !== null ? ` vs ${ordered} requested (${inStock ? `fulfillable with ${atp - ordered} remaining` : `shortfall of ${deficit} units`})` : ""}.`;
           return jsonResp({ on_hand: onHand, reserved, safety_stock: safety, atp, requested: ordered, in_stock: inStock, verdict, answer: ans, summary: ans, reason: ans, confidence: 0.96, as_of: nowIso, source: "deterministic-atp-inventory" });
         }
+        const aiSku = await aiDomainFallback(env, "retail SKU availability, inventory ATP, and fulfillment verification", q, nowIso, { in_stock: null });
+        if (aiSku) return aiSku;
         const ans = `Unverified: live retailer catalog inventory is not connected. Supply explicit on-hand, reserved, safety-stock, and requested quantities for deterministic ATP calculation.`;
         return jsonResp({ in_stock: false, verdict: "UNVERIFIED", answer: ans, summary: ans, reason: ans, confidence: 0.2, as_of: nowIso, source: "deterministic-atp-inventory" });
       }

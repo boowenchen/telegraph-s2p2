@@ -132,14 +132,17 @@
   "bc-s2p2-honeypot-fraud": {
     "slug": "bc-s2p2-honeypot-fraud",
     "registrationId": 6607,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1c69d53e41639facce0551699c7bb9f6581a5eea/miners/bc-s2p2-honeypot-fraud.yaml",
-    "yamlHash": "0x804a61d0409360185cde6823c46dd5259887d17489c5bf15969dcce44cd03672",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7c138a38818dd7519c6405459ec601646ec87604/miners/bc-s2p2-honeypot-fraud.yaml",
+    "yamlHash": "0xc70a3a43c70381154d4d51429da9c2e05def8c0d0d2c95f85c83d4cfc0841648",
     "intents": [
       "FRAUD_DETECTION_GENERAL"
     ],
-    "txHash": "0x8efaee4015b3b17d04a8c5b65b93fabe64bdc1be4f84f1c7dc18115b3465849f",
+    "txHash": "0xb62558db6175e774c2f0f892911dee20abff84766c139e996ada60bf438f3961",
     "status": "0x1",
-    "lastUpdateTx": "0x772eb782e1b229d6307915875606f4d65f394b87ceba87dec1e7e692caacdd49"
+    "lastUpdateTx": "0x772eb782e1b229d6307915875606f4d65f394b87ceba87dec1e7e692caacdd49",
+    "previousIds": [
+      6607
+    ]
   },
   "bc-s2p2-evm-gas": {
     "slug": "bc-s2p2-evm-gas",
@@ -205,14 +208,15 @@
   "bc-s2p2-erc20-supply": {
     "slug": "bc-s2p2-erc20-supply",
     "registrationId": 6613,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8c593b5fca3ca896b203c11b75239f7db6aa3b36/miners/bc-s2p2-erc20-supply.yaml",
-    "yamlHash": "0xe4c644e2534dba4a01a1f09beb442fef70825338a315bff25e6dd2f82796d74d",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7c138a38818dd7519c6405459ec601646ec87604/miners/bc-s2p2-erc20-supply.yaml",
+    "yamlHash": "0x88359e9bd1cc2f5d10a8e2274f4da3f20f7a76ede0a243dad97a07c249c6f2ca",
     "intents": [
       "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
     ],
-    "txHash": "0xb23d57f03a138ec2d064eb34911fe1a42a270466bf8d98a929bf0a6074be84dd",
+    "txHash": "0x8ab13f1be8a4d5dae43131f8a6c851a3f550d841b4f97244ad9f68983931c25f",
     "status": "0x1",
     "previousIds": [
+      6613,
       6613
     ],
     "lastUpdateTx": "0x4b6deb1303bb1b1fb0ffe771cd79d4a7108b9a33211690e43048c1e960d279ae"
@@ -496,13 +500,16 @@
   "bc-s2p2-vies-vat": {
     "slug": "bc-s2p2-vies-vat",
     "registrationId": 6741,
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47f0a26a43cef7eaed0ec43c4edfe91f5c7ce7da/miners/bc-s2p2-vies-vat.yaml",
-    "yamlHash": "0x10f0ba6d3fa37628cec6f4f2e92c580ab7fd78e6ae42b1e4c60e7259917b7f9a",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7c138a38818dd7519c6405459ec601646ec87604/miners/bc-s2p2-vies-vat.yaml",
+    "yamlHash": "0x2fce93ef90e0f9ad2951d7ff055d8a6d743d74465627429bd2c1cf32d5f722d2",
     "intents": [
       "VENDOR_VERIFY_GENERAL"
     ],
-    "txHash": "0xa8a97259275be951e53df757bf7d5402c832d941ac09388db6a1f66e5016f443",
-    "status": "0x1"
+    "txHash": "0xce98a4bbd0066d4658a59d93925effb325d20dc986d6cc847416ef76cdcdc7fe",
+    "status": "0x1",
+    "previousIds": [
+      6741
+    ]
   },
   "bc-s2p2-fedreg-rules": {
     "slug": "bc-s2p2-fedreg-rules",

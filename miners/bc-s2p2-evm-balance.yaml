@@ -26,12 +26,12 @@
         "query": {
           "required": [
             {
-              "name": "address",
+              "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Address or ENS name"
+              "description": "The complete question or request in plain language, copied verbatim."
             }
           ],
           "optional": [
@@ -66,6 +66,14 @@
                 "ONCHAIN_METRIC_VERIFY_GENERAL"
               ],
               "description": "What to read for the address at the block: balance (native-coin balance, in Gwei) or tx_count (its nonce)"
+            },
+            {
+              "name": "address",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Address or ENS name"
             }
           ]
         }
@@ -100,10 +108,14 @@
       },
       "metric": {
         "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
       }
     },
     "required": [
-      "address"
+      "question"
     ]
   },
   "errors": {

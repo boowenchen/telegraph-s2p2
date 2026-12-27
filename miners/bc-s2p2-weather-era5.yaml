@@ -25,6 +25,16 @@
         "query": {
           "required": [
             {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
               "name": "location",
               "type": "string",
               "intents": [
@@ -63,11 +73,14 @@
       },
       "date": {
         "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
       }
     },
     "required": [
-      "location",
-      "date"
+      "question"
     ]
   },
   "errors": {
