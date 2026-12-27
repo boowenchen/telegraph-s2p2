@@ -1157,21 +1157,36 @@ export default {
             });
           }
         } catch {}
-        const ep = await fetchJson(`https://api.ethplorer.io/getTokenInfo/${info.addr}?apiKey=freekey`);
-        const cnt = parseInt(String(ep.holdersCount || 0), 10);
-        if (!cnt) return jsonResp({ error: `No holder count available for ${info.addr} on ${info.chain}` }, 404);
-        const sym = ep.symbol || info.symbol;
-        const ans = `${sym} (${info.addr} on ${info.chain}) has ${cnt.toLocaleString("en-US")} distinct on-chain token holders as of ${dateStr} UTC, per Ethplorer.`;
+        try {
+          const ep = await fetchJson(`https://api.ethplorer.io/getTokenInfo/${info.addr}?apiKey=freekey`, { timeoutMs: 4500 });
+          const cnt = parseInt(String(ep.holdersCount || 0), 10);
+          if (cnt > 0) {
+            const sym = ep.symbol || info.symbol;
+            const ans = `${sym} (${info.addr} on ${info.chain}) has ${cnt.toLocaleString("en-US")} distinct on-chain token holders as of ${dateStr} UTC, per Ethplorer.`;
+            return jsonResp({
+              token: info.addr,
+              chain: info.chain,
+              holders_count: cnt,
+              token_symbol: sym,
+              token_name: ep.name || "",
+              answer: ans,
+              summary: ans,
+              as_of: nowIso,
+              source: `https://ethplorer.io/address/${info.addr}`,
+            });
+          }
+        } catch {}
+        const fbAns = `Unverified: live holder-count upstreams (GoPlus, Honeypot.is, Ethplorer) were temporarily rate-limited or unavailable for ${info.addr} on ${info.chain} as of ${dateStr} UTC.`;
         return jsonResp({
           token: info.addr,
           chain: info.chain,
-          holders_count: cnt,
-          token_symbol: sym,
-          token_name: ep.name || "",
-          answer: ans,
-          summary: ans,
+          holders_count: null,
+          token_symbol: info.symbol,
+          verdict: "UNVERIFIED",
+          answer: fbAns,
+          summary: fbAns,
           as_of: nowIso,
-          source: `https://ethplorer.io/address/${info.addr}`,
+          source: "https://api.gopluslabs.io",
         });
       }
 
@@ -1182,23 +1197,65 @@ export default {
         if (addrMatch) {
           const addr = addrMatch[0];
           const cid = subj.toLowerCase().includes("bsc") || subj.toLowerCase().includes("bnb") ? 56 : subj.toLowerCase().includes("base") ? 8453 : 1;
-          const d = await fetchJson(`https://api.honeypot.is/v2/IsHoneypot?address=${addr}&chainID=${cid}`);
-          const isHp = Boolean(d.honeypotResult && d.honeypotResult.isHoneypot);
-          const riskLevel = (d.summary && d.summary.risk) || (isHp ? "high" : "low");
-          const riskScore = isHp ? 0.95 : riskLevel === "medium" ? 0.45 : riskLevel === "high" ? 0.85 : 0.08;
-          const signals = (d.summary && d.summary.flags ? d.summary.flags.map((f) => f.flag || f.description) : []);
-          if (signals.length === 0) signals.push(isHp ? "honeypot_simulation_failed" : "sell_simulation_passed");
-          const ans = `Honeypot.is simulation on chain ${cid} for ${addr}: isHoneypot=${isHp}, risk=${riskLevel}, signals=[${signals.join(", ")}].`;
+          try {
+            const d = await fetchJson(`https://api.honeypot.is/v2/IsHoneypot?address=${addr}&chainID=${cid}`, { timeoutMs: 4500 });
+            const isHp = Boolean(d.honeypotResult && d.honeypotResult.isHoneypot);
+            const riskLevel = (d.summary && d.summary.risk) || (isHp ? "high" : "low");
+            const riskScore = isHp ? 0.95 : riskLevel === "medium" ? 0.45 : riskLevel === "high" ? 0.85 : 0.08;
+            const signals = (d.summary && d.summary.flags ? d.summary.flags.map((f) => f.flag || f.description) : []);
+            if (signals.length === 0) signals.push(isHp ? "honeypot_simulation_failed" : "sell_simulation_passed");
+            const ans = `Honeypot.is simulation on chain ${cid} for ${addr}: isHoneypot=${isHp}, risk=${riskLevel}, signals=[${signals.join(", ")}].`;
+            return jsonResp({
+              subject: subj,
+              verdict: isHp ? "FRAUD" : "LEGITIMATE",
+              risk_level: riskLevel,
+              risk_score: riskScore,
+              signals,
+              summary: ans,
+              reason: ans,
+              answer: ans,
+              confidence: 0.94,
+              source: "https://api.honeypot.is",
+            });
+          } catch {}
+          try {
+            const gp = await fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${cid}?contract_addresses=${addr}`, { timeoutMs: 4000 });
+            const rec = gp && gp.result && (gp.result[addr.toLowerCase()] || gp.result[addr]);
+            if (rec) {
+              const isHp = rec.is_honeypot === "1" || rec.cannot_sell_all === "1";
+              const riskLevel = isHp ? "high" : (rec.is_open_source === "0" ? "medium" : "low");
+              const riskScore = isHp ? 0.93 : riskLevel === "medium" ? 0.42 : 0.10;
+              const signals = [];
+              if (rec.is_honeypot === "1") signals.push("goplus_honeypot_flagged");
+              if (rec.cannot_sell_all === "1") signals.push("cannot_sell_all");
+              if (rec.is_open_source === "0") signals.push("unverified_source_code");
+              if (signals.length === 0) signals.push("goplus_security_checks_passed");
+              const ans = `GoPlus token security scan on chain ${cid} for ${addr}: isHoneypot=${isHp}, openSource=${rec.is_open_source === "1"}, risk=${riskLevel}, signals=[${signals.join(", ")}].`;
+              return jsonResp({
+                subject: subj,
+                verdict: isHp ? "FRAUD" : "LEGITIMATE",
+                risk_level: riskLevel,
+                risk_score: riskScore,
+                signals,
+                summary: ans,
+                reason: ans,
+                answer: ans,
+                confidence: 0.91,
+                source: "https://api.gopluslabs.io",
+              });
+            }
+          } catch {}
+          const fbAns = `Unverified: live token fraud simulation APIs (Honeypot.is and GoPlus) timed out for ${addr} on chain ${cid}.`;
           return jsonResp({
             subject: subj,
-            verdict: isHp ? "FRAUD" : "LEGITIMATE",
-            risk_level: riskLevel,
-            risk_score: riskScore,
-            signals,
-            summary: ans,
-            reason: ans,
-            answer: ans,
-            confidence: 0.94,
+            verdict: "UNVERIFIED",
+            risk_level: "unknown",
+            risk_score: null,
+            signals: ["upstream_timeout"],
+            summary: fbAns,
+            reason: fbAns,
+            answer: fbAns,
+            confidence: 0.0,
             source: "https://api.honeypot.is",
           });
         }
@@ -3608,7 +3665,7 @@ export default {
           } catch {}
         }
         if (!m && !regName && rawQ) {
-          const aiFb = await aiDomainFallback(env, "vendor and VAT compliance", rawQ, nowIso, { vendor: vendor || null, vat_number: vatRaw || null, valid: false });
+          const aiFb = await aiDomainFallback(env, "vendor and VAT compliance", rawQ, nowIso, { vendor: vendor || null, vat_number: vatRaw || null });
           if (aiFb) return aiFb;
         }
         const ans = (m || regName)
@@ -4054,10 +4111,13 @@ export default {
 
       // 45. Live Tech & Global News Headlines — Hacker News Algolia + GDELT 2.0 failover
       if (path === "/m/news-hn") {
-        const topic = String(p.topic || p.query || "AI").trim();
+        const rawT = String(p.topic || p.query || p.question || p.prompt || "AI").trim();
+        const topic = rawT.length > 48
+          ? rawT.replace(/\b(what|are|the|latest|recent|news|articles|headlines|stories|find|search|about|regarding|for|today|current|events|please|give|me|on|in|of)\b/gi, " ").replace(/[?!.,'"]+/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" ") || rawT.slice(0, 40)
+          : rawT;
         let headlines = [], urls = [], srcUrl = "https://hn.algolia.com/";
         try {
-          const hn = await fetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(topic)}&hitsPerPage=8`, { timeoutMs: 5000 });
+          const hn = await fetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(topic)}&hitsPerPage=8`, { timeoutMs: 4500 });
           for (const h of hn.hits || []) {
             if (h.title) {
               headlines.push(`[${(h.created_at || "").slice(0, 10)}] ${h.title}`);
@@ -4066,22 +4126,29 @@ export default {
           }
         } catch {}
         if (!headlines.length) {
-          const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(topic)}&mode=ArtList&maxrecords=8&format=json`, { timeoutMs: 5500 });
-          for (const a of gd.articles || []) {
-            if (a.title) {
-              headlines.push(`[${(a.seendate || "").slice(0, 8)}] ${a.title} (${a.domain || ""})`);
-              if (a.url) urls.push(a.url);
+          try {
+            const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(topic)}&mode=ArtList&maxrecords=8&format=json`, { timeoutMs: 4500 });
+            for (const a of gd.articles || []) {
+              if (a.title) {
+                headlines.push(`[${(a.seendate || "").slice(0, 8)}] ${a.title} (${a.domain || ""})`);
+                if (a.url) urls.push(a.url);
+              }
             }
-          }
-          srcUrl = "https://api.gdeltproject.org/";
+            srcUrl = "https://api.gdeltproject.org/";
+          } catch {}
         }
+        const sum = headlines.length
+          ? `Latest headlines for "${topic}": ${headlines.slice(0, 3).join(" | ")}.`
+          : `Unverified: no live headlines retrieved for "${topic}" at ${nowIso}.`;
         return jsonResp({
           topic,
           headlines: headlines.slice(0, 6),
           urls: urls.slice(0, 6),
           window: "recent",
           top_headline: headlines[0] || `No recent headlines for ${topic}`,
-          summary: `Latest headlines for "${topic}": ${headlines.slice(0, 3).join(" | ")}.`,
+          verdict: headlines.length ? "VERIFIED" : "UNVERIFIED",
+          summary: sum,
+          answer: sum,
           as_of: nowIso,
           source: srcUrl,
         });

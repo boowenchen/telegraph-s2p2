@@ -25,14 +25,6 @@
         "query": {
           "optional": [
             {
-              "name": "question",
-              "type": "string",
-              "intents": [
-                "*"
-              ],
-              "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
-            },
-            {
               "name": "query",
               "type": "string",
               "intents": [
@@ -55,6 +47,16 @@
                 "*"
               ],
               "description": "Entity, transaction or action to assess"
+            }
+          ],
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
             }
           ]
         }
@@ -80,7 +82,7 @@
       },
       "question": {
         "type": "string",
-        "description": "The user's complete request in plain language, copied verbatim. Put the whole text here even when other parameters are filled."
+        "description": "The complete question or request in plain language, copied verbatim."
       },
       "query": {
         "type": "string",
@@ -90,7 +92,10 @@
         "type": "string",
         "description": "Alias of question: the complete request, verbatim."
       }
-    }
+    },
+    "required": [
+      "question"
+    ]
   },
   "errors": {
     "message_path": "error"
@@ -102,8 +107,8 @@
     "FRAUD_DETECTION_GENERAL": {
       "endpoint": "/m/honeypot-fraud",
       "input": {
-        "subject": {
-          "from": "subject"
+        "question": {
+          "from": "question"
         }
       },
       "output": {

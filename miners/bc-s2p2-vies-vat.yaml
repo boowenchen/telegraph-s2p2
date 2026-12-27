@@ -25,6 +25,16 @@
         "query": {
           "required": [
             {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
               "name": "vendor",
               "type": "string",
               "intents": [
@@ -63,11 +73,14 @@
       },
       "vat_number": {
         "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
       }
     },
     "required": [
-      "vendor",
-      "vat_number"
+      "question"
     ]
   },
   "errors": {
@@ -80,11 +93,8 @@
     "VENDOR_VERIFY_GENERAL": {
       "endpoint": "/m/vies-vat",
       "input": {
-        "vendor": {
-          "from": "vendor"
-        },
-        "vat_number": {
-          "from": "vat_number"
+        "question": {
+          "from": "question"
         }
       },
       "output": {
