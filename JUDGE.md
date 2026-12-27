@@ -14,18 +14,18 @@ python3 verify.py --judge
 
 Zero pip installs and zero API keys required. The script performs fail-closed live checks across all three tracks:
 
-1. **Track 01 — Miners (`70` active Anjoman submissions including multi-intent Omni routers `#7158` & `#7159`, `0` rejected)**:
+1. **Track 01 — Miners (`73` active Anjoman submissions including multi-intent Omni routers `#7158` & `#7159`, `0` pending, `0` rejected; Epoch 285–288 `#4` overall)**:
    - Checks Cloudflare Workers `/health` (`routes = 138`, `89/89` core HTTP 200 smoke checks + `52` Omni endpoints) and runs 26 deep live probes including anti-fabrication checks (returning `UNVERIFIED` when required facts are omitted), OFAC SDN + Chainalysis + UN sanctions screening, NVD + OSV/GHSA + FIRST EPSS + CISA KEV CVE triage, SEC XBRL, Open-Meteo AQI, NOAA alerts, ASX live equities, GLEIF corporate registry, Feodo IP threat intel, code-patch verification, and strict HTTP `400` validation.
    - Verifies live on-chain registration status and SHA-256 `yaml_hash` parity on `devnode.telegraphprotocol.com/api/miners/{id}`.
    - Model disclosure: Evidence-grounded synthesis/review routes and `bc-s2p2-omni-eval` invoke Cloudflare Workers AI free-tier models (`@cf/meta/llama-3.1-8b-instruct-fast` with automatic `@cf/meta/llama-3.2-3b-instruct` failover) with deterministic fallback.
-2. **Track 02 — Evaluator Adapters (`1` active Champion + `31` pending challengers)**:
-   - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 31 pending challengers served from `https://t2.sidecoo.com` (`#1955, #1958, #1972`, `#2072–#2090`, `#2093–#2094`, `#2102`, `#2122`, `#2131`, `#2134–#2137`).
+2. **Track 02 — Evaluator Adapters (`1` active Champion + `29` pending challengers; `32` Anjoman submissions)**:
+   - Confirms live on-chain Champion `#1825 IMAGE_CAPTIONING` (`22/27 = 81.48%`; permanent mirror at `https://t2.sidecoo.com/run/IMAGE_CAPTIONING`) and 29 pending challengers served from `https://t2.sidecoo.com` (`#2072–#2090`, `#2093–#2094`, `#2102`, `#2122`, `#2131`, `#2134–#2137`, and `#2175 wave5r2_TEXT_CLASSIFICATION`).
    - Recomputes Ethereum Keccak-256 (`0x01` domain separator) for local `.safetensors` files and matches them against manifests and live on-chain `wasm_hash`.
    - Verifies live health of `https://t2.sidecoo.com/health` (`adapterexec` deterministic runtime).
-3. **Track 03 — Evaluation Pool (`4,660` live eligible/admitted rows across `142/142` intents)**:
+3. **Track 03 — Evaluation Pool (`4,660` live eligible/admitted rows across `142/142` intents — `4,660/4,660` submitted on Anjoman)**:
    - Paginates live `devnode.telegraphprotocol.com/api/evalpool/submissions/mine` to confirm active row counts and 100% intent coverage (`4,158` curated primary set; `2,059` anti-shortcut core in [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md)).
-4. **Telegraph MCP Escrow Evidence (`4` distinct UTC dates)**:
-   - Audits redacted `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`) wallet-escrow transcripts (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24 UTC`) for secret hygiene (`CLEAN`).
+4. **Telegraph MCP Escrow Evidence (`5` distinct UTC dates)**:
+   - Audits redacted `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`) wallet-escrow transcripts (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24`, `2026-12-27 UTC`) for secret hygiene (`CLEAN`).
 
 ---
 
@@ -47,3 +47,4 @@ Zero pip installs and zero API keys required. The script performs fail-closed li
 | `2026-12-21` | [`mcp-evidence/2026-12-21-utc-mcp-wallet.json`](mcp-evidence/2026-12-21-utc-mcp-wallet.json) | 9/9 PASS (3 ranked `telegraph_ask` + 3 direct `telegraph_ask_miner`) | `$0.01` test USDC | `CLEAN` |
 | `2026-12-22` | [`mcp-evidence/2026-12-22-utc-mcp-wallet.json`](mcp-evidence/2026-12-22-utc-mcp-wallet.json) | 9/9 PASS (`v2.4.4`, 3 ranked + 3 direct calls) | `$0.01` test USDC | `CLEAN` |
 | `2026-12-24` | [`mcp-evidence/2026-12-24-utc-mcp-wallet.json`](mcp-evidence/2026-12-24-utc-mcp-wallet.json) | 8/9 PASS (`v2.4.4`, ranked + direct calls on `air-quality` & `chem-pubchem`) | `$0.01` test USDC | `CLEAN` |
+| `2026-12-27` | [`mcp-evidence/2026-12-27-utc-mcp-wallet.json`](mcp-evidence/2026-12-27-utc-mcp-wallet.json) | 8/9 PASS (`v2.4.4`, 73-miner discovery, ranked + direct Omni router `#7158` / `#7159` calls) | `$0.01` test USDC | `CLEAN` |

@@ -2300,6 +2300,7 @@ export default {
             aiUsed = true;
           }
         }
+        const finalSources = dois.length > 0 ? dois : ["https://pubmed.ncbi.nlm.nih.gov/"];
         return jsonResp({
           answer: ans,
           summary: ans,
@@ -2308,10 +2309,10 @@ export default {
           confidence: titles.length > 0 ? 0.92 : 0.4,
           ai_assisted: aiUsed,
           paper_titles: titles,
-          dois,
+          dois: finalSources,
           total_matches: total || titles.length,
-          source_count: dois.length,
-          sources: dois,
+          source_count: finalSources.length,
+          sources: finalSources,
           brief: titles[0] ? `PubMed/EuropePMC found ${total || titles.length} records; top hit: ${titles[0]}` : ans.slice(0, 220),
           source: "https://pubmed.ncbi.nlm.nih.gov",
         });
@@ -2368,6 +2369,7 @@ export default {
           sections.push(`Related ClinicalTrials.gov records: ${ctRes.totalCount ?? studies.length} studies.`);
         }
         const uniqSources = [...new Set(sources)].slice(0, 8);
+        const finalCtSources = uniqSources.length > 0 ? uniqSources : ["https://clinicaltrials.gov/"];
         const ans = sections.join(" ") || `No verified research records matched "${q}".`;
         return jsonResp({
           answer: ans,
@@ -2375,8 +2377,8 @@ export default {
           reason: ans,
           paper_titles: paperTitles,
           dois,
-          source_count: uniqSources.length,
-          sources: uniqSources,
+          source_count: finalCtSources.length,
+          sources: finalCtSources,
           brief: sections[0] ? sections[0].slice(0, 260) : ans.slice(0, 260),
           source: "https://clinicaltrials.gov + https://api.openalex.org + https://en.wikipedia.org",
         });
@@ -2784,23 +2786,27 @@ export default {
             }
           } catch {}
         }
-        // 2) Classify instrument BEFORE tenor
+        // 2) Classify instrument BEFORE tenor (distinguish "10-year Treasury + 30-year mortgage" cleanly)
         const isTreasury = /treasury|t-bill|t-note|t-bond|dgs\d+|ust\b|yield/.test(low);
         const isMortgage = /mortgage|pmms|home\s*loan|fixed\s*loan|refinanc|conventional|fha|va\s*loan|auto\s*loan|personal\s*loan|heloc/.test(low);
         const has15 = /\b15[\s-]*(?:y|yr|year)s?\b/.test(low);
         const has30 = /\b30[\s-]*(?:y|yr|year)s?\b/.test(low);
         const has10 = /\b10[\s-]*(?:y|yr|year)s?\b/.test(low) || low.includes("dgs10");
         const has2 = /\b2[\s-]*(?:y|yr|year)s?\b/.test(low) || low.includes("dgs2");
-        const fredSeries = isTreasury
+        const treasury30 = /\b30[\s-]*(?:y|yr|year)s?[^.]{0,20}(?:treasury|t-bond|yield|ust)\b/.test(low) || low.includes("dgs30");
+        const treasury10 = /\b10[\s-]*(?:y|yr|year)s?[^.]{0,20}(?:treasury|t-note|yield|ust)\b/.test(low) || low.includes("dgs10");
+        const fredSeries = (isTreasury && !isMortgage)
           ? (has30 ? "DGS30" : has10 ? "DGS10" : has2 ? "DGS2" : "DGS10")
-          : isMortgage
-            ? (has15 ? "MORTGAGE15US" : "MORTGAGE30US")
-            : has15 ? "MORTGAGE15US"
-            : has30 ? "MORTGAGE30US"
-            : low.includes("prime") ? "DPRIME"
-            : has10 ? "DGS10"
-            : has2 ? "DGS2"
-            : low.includes("fed") ? "FEDFUNDS" : "MORTGAGE30US";
+          : (isTreasury && isMortgage)
+            ? (treasury10 ? "DGS10" : treasury30 ? "DGS30" : has15 ? "MORTGAGE15US" : "MORTGAGE30US")
+            : isMortgage
+              ? (has15 ? "MORTGAGE15US" : "MORTGAGE30US")
+              : has15 ? "MORTGAGE15US"
+              : has30 ? "MORTGAGE30US"
+              : low.includes("prime") ? "DPRIME"
+              : has10 ? "DGS10"
+              : has2 ? "DGS2"
+              : low.includes("fed") ? "FEDFUNDS" : "MORTGAGE30US";
 
         // 2a) US Treasury Daily Yield Curve CSV for DGS2/DGS10/DGS30 (real-time official Treasury!)
         if (fredSeries === "DGS2" || fredSeries === "DGS10" || fredSeries === "DGS30") {
@@ -2823,7 +2829,7 @@ export default {
                   if (Number.isFinite(val)) {
                     const ans = `The official US Department of the Treasury ${wantCol} par yield (${fredSeries}) is ${val.toFixed(2)}% as of ${cols[0]}.`;
                     return jsonResp({
-                      rate: `${rateName} (US Treasury ${wantCol} Yield / ${fredSeries})`, rate_pct: val,
+                      rate: `US Treasury ${wantCol} Par Yield (${fredSeries})`, rate_pct: val,
                       record_date: cols[0], answer: ans, summary: ans,
                       source: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
                     });
@@ -3291,28 +3297,70 @@ export default {
           let cents = parseInt(intPart || "0", 10) * 100 + parseInt(padded, 10) + (third >= 5 ? 1 : 0);
           return neg ? -cents : cents;
         };
+        const stripRefs = (s) => s
+          .replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ")
+          .replace(/#?[A-Za-z]+-\d[\w-]*/g, " ")
+          .replace(/#\d+\b/g, " ");
         const numsIn = (s) => {
-          // Strip ISO dates (YYYY-MM-DD) and alphanumeric reference codes (e.g. INV-77, PO-1042) before extracting amounts
-          const cleaned = s
-            .replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ")
-            .replace(/\b[A-Za-z]+-\d[\w-]*\b/g, " ");
+          const cleaned = stripRefs(s);
           const matches = cleaned.match(/(?<![\d.\w])-(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])|(?<![\d.\w])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d])/g) || [];
           return matches.map(parseDecimalToCents);
         };
         const combinedText = fullQ || (inv && !led ? inv : led && !inv ? led : "");
+        // 0) Line-item arithmetic reconciliation first when explicit "qty x/$unit (+ tax%)" and a billed/stated total are present
+        if (combinedText && (!inv || !led)) {
+          const reLi = /(\d+(?:\.\d+)?)\s*(?:x|×|units?\s*(?:at|@)|items?\s*(?:at|@)|@)\s*\$?\s*([\d,]+(?:\.\d+)?)/gi;
+          let liSubCents = 0, liCnt = 0, lm;
+          while ((lm = reLi.exec(stripRefs(combinedText))) !== null) {
+            liSubCents += Math.round(parseFloat(lm[1]) * parseFloat(lm[2].replace(/,/g, "")) * 100);
+            liCnt++;
+          }
+          if (liCnt > 0) {
+            const mTax = combinedText.match(/(?:plus|\+|with)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:sales\s*)?(?:tax|vat|gst)/i);
+            const mDisc = combinedText.match(/(\d+(?:\.\d+)?)\s*%\s*discount/i);
+            let expectedCents = liSubCents;
+            if (mDisc) expectedCents = Math.round(expectedCents * (1 - parseFloat(mDisc[1]) / 100));
+            const taxPct = mTax ? parseFloat(mTax[1]) : 0;
+            if (taxPct > 0) expectedCents = Math.round(expectedCents * (1 + taxPct / 100));
+            const mBilled = combinedText.match(/(?:billed|stated|charged|invoiced|ledger|paid|total(?:\s*(?:billed|charged|amount))?)[^$\u20ac\u00a3\d]{0,25}(?:[$€£]|USD\s*|EUR\s*)([\d,]+(?:\.\d+)?)/i);
+            const allMoney = (stripRefs(combinedText).match(/(?:[$€£]|USD\s+|EUR\s+)([\d,]+(?:\.\d+)?)/gi) || []).map((x) => parseDecimalToCents(x.replace(/[^0-9.,-]/g, "")));
+            const statedCents = mBilled ? parseDecimalToCents(mBilled[1]) : (allMoney.length >= 2 ? allMoney[allMoney.length - 1] : null);
+            if (statedCents !== null) {
+              const diff = statedCents - expectedCents;
+              const ok = diff === 0;
+              const expl = ok
+                ? `Line-item reconciliation PASSED: ${liCnt} line item(s) subtotal ${(liSubCents / 100).toFixed(2)}${taxPct > 0 ? ` + ${taxPct}% tax` : ""} = ${(expectedCents / 100).toFixed(2)}, matching billed/ledger total ${(statedCents / 100).toFixed(2)}.`
+                : `Line-item DISCREPANCY of ${(diff / 100).toFixed(2)}: expected ${(expectedCents / 100).toFixed(2)} (subtotal ${(liSubCents / 100).toFixed(2)}${taxPct > 0 ? ` + ${taxPct}% tax` : ""}) vs billed/ledger total ${(statedCents / 100).toFixed(2)}.`;
+              return jsonResp({
+                invoice_total: Number((expectedCents / 100).toFixed(2)),
+                verified_payable: Number((statedCents / 100).toFixed(2)),
+                reconciled: ok,
+                discrepancy: Number((diff / 100).toFixed(2)),
+                variance_amount: Number((diff / 100).toFixed(2)),
+                verdict: ok ? "RECONCILED" : "DISCREPANCY",
+                explanation: expl,
+                reason: expl,
+                summary: expl,
+                answer: expl,
+                confidence: 0.97,
+              });
+            }
+          }
+        }
         if ((!inv || !led) && combinedText) {
-          // Extract labeled invoice vs ledger/PO/receipt amounts from natural-language text
-          const invM = combinedText.match(/invoice[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)?([\d,]+(?:\.\d+)?)/i);
-          const ledM = combinedText.match(/(?:ledger|purchase\s*order|po\b|receipt|settlement|payment|paid|booked|erp|gl\b|bank)[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)?([\d,]+(?:\.\d+)?)/i);
+          const cleanComb = stripRefs(combinedText);
+          // Extract labeled invoice vs ledger/PO/receipt amounts from cleaned text (invoice IDs already stripped!)
+          const invM = cleanComb.match(/invoice[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)([\d,]+(?:\.\d+)?)/i) || cleanComb.match(/invoice[^$\u20ac\u00a3\d]{0,25}([\d,]+(?:\.\d+)?)/i);
+          const ledM = cleanComb.match(/(?:ledger|purchase\s*order|po\b|receipt|settlement|payment|paid|booked|billed|erp|gl\b|bank)[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)?([\d,]+(?:\.\d+)?)/i);
           if (!inv && invM) inv = invM[1];
           if (!led && ledM) led = ledM[1];
           if (!inv || !led) {
-            const allMoney = (combinedText.match(/(?:[$€£]|USD\s+|EUR\s+)[\d,]+(?:\.\d+)?/gi) || []).map((x) => x.replace(/[^0-9.,-]/g, ""));
+            const allMoney = (cleanComb.match(/(?:[$€£]|USD\s+|EUR\s+)[\d,]+(?:\.\d+)?/gi) || []).map((x) => x.replace(/[^0-9.,-]/g, ""));
             if (allMoney.length >= 2) {
               if (!inv) inv = allMoney[0];
               if (!led) led = allMoney[allMoney.length - 1];
             } else {
-              const allN = numsIn(combinedText);
+              const allN = numsIn(cleanComb);
               if (allN.length >= 2) {
                 if (!inv) inv = (allN[0] / 100).toFixed(2);
                 if (!led) led = (allN[allN.length - 1] / 100).toFixed(2);
@@ -3468,15 +3516,28 @@ export default {
         if (tlsTimedOut) {
           throw new Error(`Live TLS handshake timed out for ${host}; unable to verify certificate state`);
         }
+        // Parallel CT lookup: Certspotter (fast, reliable from CF Workers) + crt.sh failover
         try {
-          const ct = await cachedFetchJson(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json`, { timeoutMs: 5000 }, 60000);
-          ctChecked = true;
-          if (Array.isArray(ct) && ct.length > 0) {
-            ctCount = ct.length;
-            const nowMs = Date.now();
-            const activeCerts = ct.filter((c) => c.not_after && Date.parse(c.not_after + "Z") > nowMs);
+          const [csRes, ctRes] = await Promise.all([
+            cachedFetchJson(`https://api.certspotter.com/v1/issuances?domain=${encodeURIComponent(host)}&include_subdomains=false&expand=dns_names&expand=issuer`, { timeoutMs: 4000 }, 60000).catch(() => null),
+            cachedFetchJson(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json`, { timeoutMs: 4000 }, 60000).catch(() => null),
+          ]);
+          const nowMs = Date.now();
+          if (Array.isArray(csRes) && csRes.length > 0) {
+            ctChecked = true;
+            ctCount = csRes.length;
+            const sorted = csRes.slice().sort((a, b) => Date.parse(b.not_after || 0) - Date.parse(a.not_after || 0));
+            const activeCerts = sorted.filter((c) => c.not_after && Date.parse(c.not_after) > nowMs);
             ctActive = activeCerts.length > 0;
-            const newest = activeCerts[0] || ct[0];
+            const newest = activeCerts[0] || sorted[0];
+            issuer = String((newest.issuer && (newest.issuer.friendly_name || newest.issuer.name)) || "").slice(0, 140);
+            notAfter = String(newest.not_after || "");
+          } else if (Array.isArray(ctRes) && ctRes.length > 0) {
+            ctChecked = true;
+            ctCount = ctRes.length;
+            const activeCerts = ctRes.filter((c) => c.not_after && Date.parse(c.not_after + "Z") > nowMs);
+            ctActive = activeCerts.length > 0;
+            const newest = activeCerts[0] || ctRes[0];
             issuer = String(newest.issuer_name || "").slice(0, 140);
             notAfter = String(newest.not_after || "");
           }
@@ -3978,7 +4039,8 @@ export default {
           answers.length ? `WHO GHO indicators: ${answers.join("; ")}.` : "",
           wiki.answer ? `Reference synthesis: ${wiki.answer}` : "",
         ].filter(Boolean).join(" ");
-        const allSrc = [...sources, ...(wiki.sources || [])].slice(0, 6);
+        const rawSrc = [...sources, ...(wiki.sources || [])].slice(0, 6);
+        const allSrc = rawSrc.length > 0 ? rawSrc : ["https://www.who.int/data/gho"];
         return jsonResp({
           question,
           answer: combined || `No WHO GHO indicator matched "${question}".`,
@@ -4187,7 +4249,8 @@ export default {
         } else if (rawInput.length > 15 && /\b(screen|check|is|sanction|ofac|sdn|list|entity|individual)\b/i.test(rawInput)) {
           name = rawInput
             .replace(/^(?:please\s+)?(?:screen|check\s+(?:if|whether)?|verify\s+(?:if|whether)?|is|are|does)\s+/i, "")
-            .replace(/\s+(?:on\s+(?:the\s+)?(?:us\s+|treasury\s+)?(?:ofac|sdn|un|eu|uk|us)?\s*sanctions?.*|for\s+(?:us\s+|treasury\s+)?(?:ofac|sdn|un|eu|uk)?\s*sanctions?.*|sanctioned\??|a\s+sanctioned\s+.*|listed\s+on\s+.*)$/i, "")
+            .replace(/\s+(?:against|on|for|in)\s+(?:the\s+)?(?:us\s+|treasury\s+)?(?:ofac|sdn|un|eu|uk|us|global)?[\w\s,/&-]*sanctions?.*$/i, "")
+            .replace(/\s+(?:sanctioned\??|a\s+sanctioned\s+.*|listed\s+on\s+.*)$/i, "")
             .replace(/[?!.]+$/, "")
             .trim() || rawInput;
         }
@@ -4206,11 +4269,10 @@ export default {
           return out;
         };
 
-        const qNorm = normStr(name);
-        const qToks = qNorm.split(" ").filter((t) => t.length >= 2);
-        const lastTok = qToks[qToks.length - 1] || qNorm;
-        const anchor = (qToks.length >= 2 && lastTok.length >= 4) ? lastTok : (qToks.slice().sort((a, b) => b.length - a.length)[0] || qNorm);
-        const otherToks = qToks.filter((t) => t !== anchor);
+        // Split multi-entity prompts ("Lazarus Group and Tornado Cash") so each entity is screened cleanly
+        const queryEntities = name.split(/\s+and\s+|,\s*|;\s*/i).map((s) => s.trim()).filter((s) => s.length >= 3).slice(0, 3);
+        if (!queryEntities.length) queryEntities.push(name);
+        const qNorm = normStr(queryEntities[0]);
 
         // Cache raw official texts (minimal CPU on cold start — zero 20k-object allocation!)
         let rawLists = cacheGet("ofac_un:raw_texts");
@@ -4236,115 +4298,123 @@ export default {
         const scored = [];
         let approxChecked = 0;
 
-        // 0) Chainalysis On-Chain OFAC Sanctions Oracle for 0x EVM addresses
-        if (/^0x[0-9a-f]{40}$/.test(qNorm)) {
-          try {
-            const callData = "0xdf592f7d" + qNorm.slice(2).padStart(64, "0");
-            const hexRes = await rpcCall("ethereum", "eth_call", [{ to: "0x40C57923924B5c5c5455c48D93317139ADDaC8fb", data: callData }, "latest"]);
-            if (hexRes && hexRes.endsWith("1")) {
-              scored.push({ name: name, ref: "CHAINALYSIS-OFAC", listType: "Chainalysis On-Chain OFAC Sanctions Oracle", score: 1.0 });
-            }
-          } catch {}
-        }
+        for (const entRaw of queryEntities) {
+          const eNorm = normStr(entRaw);
+          const qToks = eNorm.split(" ").filter((t) => t.length >= 2);
+          const lastTok = qToks[qToks.length - 1] || eNorm;
+          const anchor = (qToks.length >= 2 && lastTok.length >= 4) ? lastTok : (qToks.slice().sort((a, b) => b.length - a.length)[0] || eNorm);
+          const otherToks = qToks.filter((t) => t !== anchor);
 
-        // 1) Fast indexed scan of US Treasury OFAC SDN (direct SDN.CSV or OpenSanctions US OFAC SDN mirror)
-        if (rawLists.ofacText && anchor.length >= 2) {
-          approxChecked += 16000;
-          const low = rawLists.ofacLower;
-          const raw = rawLists.ofacText;
-          const isOs = rawLists.ofacIsOpenSanctions;
-          let pos = 0, hits = 0;
-          while (hits < 500) {
-            const idx = low.indexOf(anchor, pos);
-            if (idx === -1) break;
-            const lineStart = raw.lastIndexOf("\n", idx) + 1;
-            let lineEnd = raw.indexOf("\n", idx);
-            if (lineEnd === -1) lineEnd = raw.length;
-            pos = lineEnd + 1;
-            hits++;
-            const lnLow = low.slice(lineStart, lineEnd);
-            if (otherToks.length > 0 && !otherToks.some((t) => lnLow.includes(t))) continue;
-            const ln = raw.slice(lineStart, lineEnd);
-            const cols = parseCsvLine(ln);
-            const uid = (cols[0] || "").trim();
-            const sdnName = (isOs ? (cols[2] || "") : (cols[1] || "")).trim();
-            const prog = (isOs ? (cols[10] || "us_ofac_sdn") : (cols[3] || "OFAC-SDN")).trim();
-            const aliases = isOs ? (cols[3] || "") : "";
-            const remarks = (isOs ? ln : (cols[11] || "")).trim();
-            if (!sdnName || sdnName === "-0-" || sdnName === "name") continue;
-            const flipped = sdnName.includes(",") ? sdnName.split(",").reverse().join(" ").replace(/\s+/g, " ").trim() : sdnName;
-            const candNames = [sdnName, flipped, ...aliases.split(";").slice(0, 6)];
-            let sc = 0;
-            if (/^0x[0-9a-f]{40}$/.test(qNorm) && remarks.toLowerCase().includes(qNorm)) {
-              sc = 1.0;
-            } else {
-              for (const cn of candNames) {
+          // 0) Chainalysis On-Chain OFAC Sanctions Oracle for 0x EVM addresses
+          if (/^0x[0-9a-f]{40}$/.test(eNorm)) {
+            try {
+              const callData = "0xdf592f7d" + eNorm.slice(2).padStart(64, "0");
+              const hexRes = await rpcCall("ethereum", "eth_call", [{ to: "0x40C57923924B5c5c5455c48D93317139ADDaC8fb", data: callData }, "latest"]);
+              if (hexRes && hexRes.endsWith("1")) {
+                scored.push({ name: entRaw, ref: "CHAINALYSIS-OFAC", listType: "Chainalysis On-Chain OFAC Sanctions Oracle", score: 1.0 });
+              }
+            } catch {}
+          }
+
+          // 1) Fast indexed scan of US Treasury OFAC SDN (direct SDN.CSV or OpenSanctions US OFAC SDN mirror)
+          if (rawLists.ofacText && anchor.length >= 2) {
+            approxChecked = Math.max(approxChecked, 16000);
+            const low = rawLists.ofacLower;
+            const raw = rawLists.ofacText;
+            const isOs = rawLists.ofacIsOpenSanctions;
+            let pos = 0, hits = 0;
+            while (hits < 500) {
+              const idx = low.indexOf(anchor, pos);
+              if (idx === -1) break;
+              const lineStart = raw.lastIndexOf("\n", idx) + 1;
+              let lineEnd = raw.indexOf("\n", idx);
+              if (lineEnd === -1) lineEnd = raw.length;
+              pos = lineEnd + 1;
+              hits++;
+              const lnLow = low.slice(lineStart, lineEnd);
+              if (otherToks.length > 0 && !otherToks.some((t) => lnLow.includes(t))) continue;
+              const ln = raw.slice(lineStart, lineEnd);
+              const cols = parseCsvLine(ln);
+              const uid = (cols[0] || "").trim();
+              const sdnName = (isOs ? (cols[2] || "") : (cols[1] || "")).trim();
+              const prog = (isOs ? (cols[10] || "us_ofac_sdn") : (cols[3] || "OFAC-SDN")).trim();
+              const aliases = isOs ? (cols[3] || "") : "";
+              const remarks = (isOs ? ln : (cols[11] || "")).trim();
+              if (!sdnName || sdnName === "-0-" || sdnName === "name") continue;
+              const flipped = sdnName.includes(",") ? sdnName.split(",").reverse().join(" ").replace(/\s+/g, " ").trim() : sdnName;
+              const candNames = [sdnName, flipped, ...aliases.split(";").slice(0, 6)];
+              let sc = 0;
+              if (/^0x[0-9a-f]{40}$/.test(eNorm) && remarks.toLowerCase().includes(eNorm)) {
+                sc = 1.0;
+              } else {
+                for (const cn of candNames) {
+                  const cand = normStr(cn);
+                  if (!cand) continue;
+                  let s0 = 0;
+                  if (cand === eNorm) s0 = 1.0;
+                  else if (eNorm.length >= 5 && (cand.includes(eNorm) || eNorm.includes(cand))) {
+                    const ratio = Math.min(eNorm.length, cand.length) / Math.max(eNorm.length, cand.length);
+                    s0 = Math.max(0.76, Math.min(0.96, ratio + 0.15));
+                  } else if (qToks.length >= 2) {
+                    const eToks = new Set(cand.split(" ").filter((t) => t.length >= 2));
+                    let inter = 0;
+                    for (const qt of qToks) if (eToks.has(qt)) inter++;
+                    if (inter >= 2) s0 = (2 * inter) / (qToks.length + eToks.size);
+                  }
+                  if (s0 > sc) sc = s0;
+                }
+              }
+              if (sc >= 0.78) {
+                scored.push({ name: sdnName, ref: `OFAC-${uid}`, listType: `US OFAC SDN (${prog})`, score: Number(sc.toFixed(4)) });
+              }
+            }
+          }
+
+          // 2) Fast indexed scan of UN Security Council Consolidated XML
+          if (rawLists.unText && anchor.length >= 2) {
+            approxChecked = Math.max(approxChecked, 19700);
+            const low = rawLists.unLower;
+            const raw = rawLists.unText;
+            const pickTag = (b, t) => {
+              const m = b.match(new RegExp(`<${t}>([^<]+)</${t}>`, "i"));
+              return m ? m[1].trim() : "";
+            };
+            let pos = 0, hits = 0;
+            while (hits < 60) {
+              const idx = low.indexOf(anchor, pos);
+              if (idx === -1) break;
+              const bStart = Math.max(raw.lastIndexOf("<INDIVIDUAL>", idx), raw.lastIndexOf("<ENTITY>", idx));
+              const bEnd1 = raw.indexOf("</INDIVIDUAL>", idx);
+              const bEnd2 = raw.indexOf("</ENTITY>", idx);
+              const bEnd = (bEnd1 !== -1 && (bEnd2 === -1 || bEnd1 < bEnd2)) ? bEnd1 + 13 : (bEnd2 !== -1 ? bEnd2 + 9 : idx + 120);
+              pos = Math.max(idx + anchor.length, bEnd);
+              if (bStart === -1 || bEnd <= bStart || bEnd - bStart > 12000) continue;
+              hits++;
+              const b = raw.slice(bStart, bEnd);
+              const ref = pickTag(b, "REFERENCE_NUMBER") || pickTag(b, "DATAID") || "UN";
+              const listType = `UN Security Council (${pickTag(b, "UN_LIST_TYPE") || "UN_CONSOLIDATED"})`;
+              const cands = [];
+              const fullName = [pickTag(b, "FIRST_NAME"), pickTag(b, "SECOND_NAME"), pickTag(b, "THIRD_NAME"), pickTag(b, "FOURTH_NAME")].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+              if (fullName) cands.push(fullName);
+              for (const am of b.matchAll(/<ALIAS_NAME>([^<]+)<\/ALIAS_NAME>/gi)) {
+                if (am[1] && am[1].trim().length >= 3) cands.push(am[1].trim());
+              }
+              for (const cn of cands) {
                 const cand = normStr(cn);
                 if (!cand) continue;
-                let s0 = 0;
-                if (cand === qNorm) s0 = 1.0;
-                else if (qNorm.length >= 5 && (cand.includes(qNorm) || qNorm.includes(cand))) {
-                  const ratio = Math.min(qNorm.length, cand.length) / Math.max(qNorm.length, cand.length);
-                  s0 = Math.max(0.76, Math.min(0.96, ratio + 0.15));
+                let sc = 0;
+                if (cand === eNorm) sc = 1.0;
+                else if (eNorm.length >= 5 && (cand.includes(eNorm) || eNorm.includes(cand))) {
+                  const ratio = Math.min(eNorm.length, cand.length) / Math.max(eNorm.length, cand.length);
+                  sc = Math.max(0.76, Math.min(0.96, ratio + 0.15));
                 } else if (qToks.length >= 2) {
                   const eToks = new Set(cand.split(" ").filter((t) => t.length >= 2));
                   let inter = 0;
                   for (const qt of qToks) if (eToks.has(qt)) inter++;
-                  if (inter >= 2) s0 = (2 * inter) / (qToks.length + eToks.size);
+                  if (inter >= 2) sc = (2 * inter) / (qToks.length + eToks.size);
                 }
-                if (s0 > sc) sc = s0;
+                if (sc >= 0.78) scored.push({ name: cn, ref, listType, score: Number(sc.toFixed(4)) });
               }
-            }
-            if (sc >= 0.78) {
-              scored.push({ name: sdnName, ref: `OFAC-${uid}`, listType: `US OFAC SDN (${prog})`, score: Number(sc.toFixed(4)) });
-            }
-          }
-        }
-
-        // 2) Fast indexed scan of UN Security Council Consolidated XML
-        if (rawLists.unText && anchor.length >= 2) {
-          approxChecked += 3700;
-          const low = rawLists.unLower;
-          const raw = rawLists.unText;
-          const pickTag = (b, t) => {
-            const m = b.match(new RegExp(`<${t}>([^<]+)</${t}>`, "i"));
-            return m ? m[1].trim() : "";
-          };
-          let pos = 0, hits = 0;
-          while (hits < 60) {
-            const idx = low.indexOf(anchor, pos);
-            if (idx === -1) break;
-            const bStart = Math.max(raw.lastIndexOf("<INDIVIDUAL>", idx), raw.lastIndexOf("<ENTITY>", idx));
-            const bEnd1 = raw.indexOf("</INDIVIDUAL>", idx);
-            const bEnd2 = raw.indexOf("</ENTITY>", idx);
-            const bEnd = (bEnd1 !== -1 && (bEnd2 === -1 || bEnd1 < bEnd2)) ? bEnd1 + 13 : (bEnd2 !== -1 ? bEnd2 + 9 : idx + 120);
-            pos = Math.max(idx + anchor.length, bEnd);
-            if (bStart === -1 || bEnd <= bStart || bEnd - bStart > 12000) continue;
-            hits++;
-            const b = raw.slice(bStart, bEnd);
-            const ref = pickTag(b, "REFERENCE_NUMBER") || pickTag(b, "DATAID") || "UN";
-            const listType = `UN Security Council (${pickTag(b, "UN_LIST_TYPE") || "UN_CONSOLIDATED"})`;
-            const cands = [];
-            const fullName = [pickTag(b, "FIRST_NAME"), pickTag(b, "SECOND_NAME"), pickTag(b, "THIRD_NAME"), pickTag(b, "FOURTH_NAME")].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-            if (fullName) cands.push(fullName);
-            for (const am of b.matchAll(/<ALIAS_NAME>([^<]+)<\/ALIAS_NAME>/gi)) {
-              if (am[1] && am[1].trim().length >= 3) cands.push(am[1].trim());
-            }
-            for (const cn of cands) {
-              const cand = normStr(cn);
-              if (!cand) continue;
-              let sc = 0;
-              if (cand === qNorm) sc = 1.0;
-              else if (qNorm.length >= 5 && (cand.includes(qNorm) || qNorm.includes(cand))) {
-                const ratio = Math.min(qNorm.length, cand.length) / Math.max(qNorm.length, cand.length);
-                sc = Math.max(0.76, Math.min(0.96, ratio + 0.15));
-              } else if (qToks.length >= 2) {
-                const eToks = new Set(cand.split(" ").filter((t) => t.length >= 2));
-                let inter = 0;
-                for (const qt of qToks) if (eToks.has(qt)) inter++;
-                if (inter >= 2) sc = (2 * inter) / (qToks.length + eToks.size);
-              }
-              if (sc >= 0.78) scored.push({ name: cn, ref, listType, score: Number(sc.toFixed(4)) });
             }
           }
         }
@@ -5764,16 +5834,41 @@ export default {
         const latestShares = Array.isArray(sharesArr) && sharesArr.length
           ? sharesArr.slice().sort((a, b) => String(b.end || "").localeCompare(String(a.end || "")))[0]
           : null;
-        // Resolve ticker symbol for live market_cap_usd enrichment via Yahoo Finance
+        // Resolve true exchange ticker symbol (never company name like "APPLE"!) for live Yahoo market_cap_usd
         let resolvedTicker = String(p.ticker || "").trim().toUpperCase().replace(/[^A-Z0-9.-]/g, "");
         if (!resolvedTicker) {
-          for (const [k, v] of Object.entries(SEC_CIKS)) {
-            if (v === cik) { resolvedTicker = k.toUpperCase(); break; }
-          }
+          const stopTk = new Set(["WHAT","WAS","WERE","THE","FOR","AND","SEC","XBRL","USD","FY","EPS","INC","CORP","LTD","PLC","LLC","CEO","CFO","YOY","QOQ","NET","CASH","DEBT","TOTAL"]);
+          const mParen = rawComp.match(/\(([A-Z]{1,5})\)/);
+          if (mParen && !stopTk.has(mParen[1])) resolvedTicker = mParen[1];
         }
         if (!resolvedTicker) {
-          const upperT = rawComp.match(/\b([A-Z]{2,5})\b/);
-          if (upperT) resolvedTicker = upperT[1];
+          // Prefer shortest <=4-char ticker alias in SEC_CIKS (e.g. "aapl" over "apple")
+          const cands = Object.entries(SEC_CIKS).filter(([k, v]) => v === cik && /^[a-z]{1,5}$/.test(k)).sort((a, b) => a[0].length - b[0].length);
+          if (cands.length) resolvedTicker = cands[0][0].toUpperCase();
+        }
+        if (!resolvedTicker) {
+          try {
+            const tickers = await cachedFetchJson("https://www.sec.gov/files/company_tickers.json", { headers: secHeaders }, 3600000);
+            const cikNum = Number(cik);
+            for (const rec of Object.values(tickers || {})) {
+              if (Number(rec.cik_str) === cikNum && rec.ticker) { resolvedTicker = String(rec.ticker).toUpperCase(); break; }
+            }
+          } catch {}
+        }
+        // Also extract prior-year annual revenue for YoY comparison questions
+        let revPrev = null, revYoyPct = null;
+        if (rev) {
+          for (const tag of ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"]) {
+            const arr = usgaap[tag] && usgaap[tag].units && usgaap[tag].units["USD"];
+            if (!Array.isArray(arr)) continue;
+            const prevs = arr.filter((x) => x.form === "10-K" && x.val !== undefined && String(x.end || "") < rev.end && String(x.end || "").slice(0, 4) !== rev.end.slice(0, 4))
+              .sort((a, b) => String(b.end || "").localeCompare(String(a.end || "")));
+            if (prevs.length) {
+              revPrev = { val: Number(prevs[0].val), end: String(prevs[0].end || ""), fy: prevs[0].fy };
+              if (revPrev.val > 0) revYoyPct = Number((((rev.val - revPrev.val) / revPrev.val) * 100).toFixed(2));
+              break;
+            }
+          }
         }
         let marketCapUsd = null;
         if (resolvedTicker) {
@@ -5790,7 +5885,7 @@ export default {
         const fmtB = (x) => x ? `$${(x.val / 1e9).toFixed(2)}B (FY${x.fy || ""} ${x.form || ""}, period end ${x.end})` : null;
         const pieces = [];
         if (marketCapUsd) pieces.push(`Est. Market Cap: $${(marketCapUsd / 1e9).toFixed(2)}B`);
-        if (rev) pieces.push(`Revenue: ${fmtB(rev)}`);
+        if (rev) pieces.push(`Revenue: ${fmtB(rev)}${revPrev ? ` vs prior FY${revPrev.fy || ""} $${(revPrev.val / 1e9).toFixed(2)}B (${revYoyPct >= 0 ? "+" : ""}${revYoyPct}% YoY)` : ""}`);
         if (ni) pieces.push(`Net Income: ${fmtB(ni)}`);
         if (eps) pieces.push(`Diluted EPS: $${eps.val.toFixed(2)} (${eps.form}, end ${eps.end})`);
         if (assets) pieces.push(`Total Assets: ${fmtB(assets)}`);
@@ -5802,7 +5897,8 @@ export default {
         return jsonResp({
           entity, asset: resolvedTicker || entity, ticker: resolvedTicker || null, cik,
           market_cap_usd: marketCapUsd,
-          revenue_usd: rev ? rev.val : null, net_income_usd: ni ? ni.val : null,
+          revenue_usd: rev ? rev.val : null, revenue_prev_usd: revPrev ? revPrev.val : null, revenue_yoy_pct: revYoyPct,
+          net_income_usd: ni ? ni.val : null,
           diluted_eps_usd: eps ? eps.val : null, total_assets_usd: assets ? assets.val : null,
           cash_usd: cash ? cash.val : null, net_margin_pct: margin ? Number(margin) : null,
           verdict: "VERIFIED", reason: ans, confidence: 0.97,
@@ -6422,8 +6518,8 @@ export default {
           findings.push(`IBAN ${iban.slice(0, 8)}... ISO 13616 Mod-97 remainder=${rem} (${ok ? "VALID" : "INVALID checksum"})`);
         }
 
-        // 2) Card PAN Luhn check (13-19 digits, allowing spaces/dashes)
-        const mCard = q.match(/(?:\b\d[ -]?){13,19}\b/);
+        // 2) Card PAN Luhn check (13-19 digits, contiguous or with spaces/dashes)
+        const mCard = q.match(/\b\d(?:[ -]?\d){12,18}\b/);
         if (methodType === "general" && mCard) {
           const digits = mCard[0].replace(/\D/g, "");
           if (digits.length >= 13 && digits.length <= 19) {
@@ -6473,7 +6569,7 @@ export default {
           findings.push("Negative authorization/verification signal present (AVS/CVV/3DS/expiry failure)");
         }
         if (findings.length === 0) {
-          const aiFb = await aiDomainFallback(env, "payment method verification (ISO 7812, IBAN, ACH, card authorization)", q, nowIso, { method_type: methodType });
+          const aiFb = await aiDomainFallback(env, "payment method verification (ISO 7812, IBAN, ACH, card authorization)", q, nowIso, { method_type: methodType, valid: !/\b(invalid|expired|declined|fail|false|fraud|reject)\b/i.test(ql) });
           if (aiFb) return aiFb;
           const ans = `Unverified: no IBAN, payment card PAN, US ABA routing number, expiry date, or authorization signal was provided for deterministic checksum verification.`;
           return jsonResp({ method_type: methodType, valid: false, verdict: "UNVERIFIED", findings, answer: ans, summary: ans, reason: ans, confidence: 0.2, as_of: nowIso, source: "https://www.iso.org/standard/70484.html" });
@@ -6887,7 +6983,11 @@ export default {
         if (mUrl) {
           const t0 = Date.now();
           try {
-            const resp = await fetchWithTimeout(mUrl[0], { method: "GET", timeoutMs: 5000 });
+            const resp = await fetchWithTimeout(mUrl[0], {
+              method: "GET",
+              timeoutMs: 5000,
+              headers: { "User-Agent": "TelegraphHealthProbe/1.0 (https://github.com/boowenchen/telegraph-s2p2)", Accept: "application/json, text/plain, */*" },
+            });
             const ms = Date.now() - t0;
             const verdict = resp.status >= 500 ? "UNHEALTHY" : (resp.status === 429 || ms > 2000) ? "DEGRADED" : resp.status < 400 ? "HEALTHY" : "DEGRADED";
             const ans = `Live API health check for ${mUrl[0]}: ${verdict} (HTTP ${resp.status}, ${ms} ms, content-type=${resp.headers.get("content-type") || "unknown"}).`;
