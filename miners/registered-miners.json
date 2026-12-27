@@ -1268,11 +1268,15 @@
       "CONTENT_VERIFICATION_GENERAL",
       "TEXT_AUTHENTICITY_CHECK_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/209bd1b58fc2c47969635bd872c8b2fdb5a9379d/miners/bc-s2p2-omni-extract.yaml",
-    "yamlHash": "0x0a144d21fb0badb192bb4b155bc45dc096ee0de64d7042a54b7c1893d851bca1",
-    "txHash": "0xd7bc90db4087ea3909a03a8087dc5d8fe3bb936ac02c46b4eef1272c8d0e0ed3",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/943eb48daaf1fabdab94a05bb755c7e8a9149ab7/miners/bc-s2p2-omni-extract.yaml",
+    "yamlHash": "0xa2f6204ab20a4ae8b22d8f1002a7186eeb91cc8e26e53aaf06d94f8ddebf9e2b",
+    "txHash": "0x99761b9f13fb733b9c1a647d6b68d484e5568e5aed2b974693cde7d409971417",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7373
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-omni-agent": {
     "slug": "bc-s2p2-omni-agent",
@@ -1376,11 +1380,15 @@
       "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
       "MEDIA_FORENSIC_VERIFY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1d62ce6f57ed2bd1426cfeb9a6d3dc550b27d222/miners/bc-s2p2-omni-media5.yaml",
-    "yamlHash": "0x93aa08b608beab05b08429a19f53405dcdb4b6971c375c2f3e5c1562a97a31f8",
-    "txHash": "0x21c182faec569244e6b384ba24ad5767a9bf691996a51f4fa73fcc672aa57034",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/943eb48daaf1fabdab94a05bb755c7e8a9149ab7/miners/bc-s2p2-omni-media5.yaml",
+    "yamlHash": "0x41b89374a97b1f09873a9423bfdb83e8e32286e22f848f7bd2c5bb51b7c5ab3e",
+    "txHash": "0x2a39485bfc98d56e1615faab2c4ada33d50462eeaabcb39dd11ce64ff8e56473",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7382
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-omni-travel7": {
     "slug": "bc-s2p2-omni-travel7",
