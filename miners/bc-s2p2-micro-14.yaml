@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-micro-14",
   "protocol": "generic",
   "name": "Telegraph S2P2 Travel Disruption & Datacenter Telemetry Micro-Router",
-  "description": "Focused 2-intent micro-router covering TRAVEL_DISRUPTION_GENERAL, DATACENTER_TELEMETRY_VERIFY_GENERAL.",
+  "description": "Focused 2-intent micro-router covering TRAVEL_DISRUPTION_GENERAL, DATACENTER_TELEMETRY_VERIFY_GENERAL (v2 upgraded reasoning backend).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

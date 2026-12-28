@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-micro-07",
   "protocol": "generic",
   "name": "Telegraph S2P2 Social Bot & Credit Score Micro-Router",
-  "description": "Focused 2-intent micro-router covering SOCIAL_BOT_DETECTION_GENERAL, CREDIT_SCORE_VERIFY_GENERAL.",
+  "description": "Focused 2-intent micro-router covering SOCIAL_BOT_DETECTION_GENERAL, CREDIT_SCORE_VERIFY_GENERAL (v2 upgraded reasoning backend).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-micro-10",
   "protocol": "generic",
   "name": "Telegraph S2P2 Threat IP & B2B Enrichment Micro-Router",
-  "description": "Focused 2-intent micro-router covering THREAT_IP_REPUTATION_GENERAL, B2B_IDENTITY_ENRICHMENT_GENERAL.",
+  "description": "Focused 2-intent micro-router covering THREAT_IP_REPUTATION_GENERAL, B2B_IDENTITY_ENRICHMENT_GENERAL (v2 upgraded reasoning backend).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

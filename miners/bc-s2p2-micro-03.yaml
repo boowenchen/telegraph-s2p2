@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-micro-03",
   "protocol": "generic",
   "name": "Telegraph S2P2 Translation & Factual QA Micro-Router",
-  "description": "Focused 2-intent micro-router covering LANGUAGE_TRANSLATION_GENERAL, QUESTION_ANSWERING_GENERAL.",
+  "description": "Focused 2-intent micro-router covering LANGUAGE_TRANSLATION_GENERAL, QUESTION_ANSWERING_GENERAL (v2 upgraded reasoning backend).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,
@@ -102,9 +102,8 @@
       "QUESTION_ANSWERING_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "verdict",
-      "reason_field": "reason",
-      "confidence_field": "confidence"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
