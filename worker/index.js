@@ -1014,26 +1014,42 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
 
       // 6. Weather Current & Forecast — Open-Meteo (honors window_hours, no silent city default, full answer field)
       if (path === "/m/weather-openmeteo") {
+        const qt = String(p.query || p.question || p.prompt || "").trim();
         let loc = String(p.location || p.city || "").trim();
-        if (!loc) {
-          const qt = String(p.query || p.question || p.prompt || "").trim();
-          const m = qt.match(/\b(?:in|for|at)\s+([A-Za-z][A-Za-z .,'-]{1,40}?)(?:\s+(?:today|tomorrow|next|over|for|this|right|now|currently|weather|temperature|forecast)|\?|$)/i);
+        if (!loc && qt) {
+          const m = qt.match(/\b(?:in|for|at)\s+([A-Za-z][A-Za-z .,'-]{1,40}?)(?:\s+(?:today|tomorrow|next|over|for|this|right|now|currently|weather|temperature|forecast|on\s+20\d{2})|\?|$)/i);
           if (m) loc = m[1].trim();
         }
         if (!loc) return jsonResp({ error: "Missing required parameter: location (or city)" }, 400);
         const geo = await geocodeLocation(loc);
-        const wh = Math.max(1, Math.min(168, parseInt(p.window_hours || "24", 10) || 24));
-        const dayIdx = Math.min(6, Math.floor((wh - 1) / 24));
+        const qtl = qt.toLowerCase();
+        let wh = Math.max(1, Math.min(168, parseInt(p.window_hours || "24", 10) || 24));
+        let dayIdx = Math.min(6, Math.floor((wh - 1) / 24));
+        if (!p.window_hours && qt) {
+          if (/\btomorrow\b/.test(qtl)) { dayIdx = 1; wh = 48; }
+          else if (/\bday\s+after\s+tomorrow\b/.test(qtl)) { dayIdx = 2; wh = 72; }
+          else {
+            const mDays = qtl.match(/\b(?:in|next)\s+(\d)\s*days?\b/);
+            if (mDays) { dayIdx = Math.min(6, Math.max(1, parseInt(mDays[1], 10))); wh = dayIdx * 24; }
+          }
+        }
         const d = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code&timezone=UTC&forecast_days=7`);
+        const mDate = qt.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+        if (mDate && Array.isArray(d.daily?.time)) {
+          const idx = d.daily.time.indexOf(mDate[1]);
+          if (idx >= 0) dayIdx = idx;
+        }
         const temp = Number(d.current.temperature_2m);
         const tempF = Number(((temp * 9) / 5 + 32).toFixed(1));
         const tmax = Number(d.daily.temperature_2m_max[dayIdx] ?? d.daily.temperature_2m_max[0]);
         const tmin = Number(d.daily.temperature_2m_min[dayIdx] ?? d.daily.temperature_2m_min[0]);
         const precipProb = Number(d.daily.precipitation_probability_max[dayIdx] ?? 0);
         const precipMm = Number(d.daily.precipitation_sum[dayIdx] ?? 0);
-        const cond = wmoDesc(d.current.weather_code ?? d.daily.weather_code[dayIdx]);
+        const cond = wmoDesc(dayIdx > 0 ? (d.daily.weather_code[dayIdx] ?? d.current.weather_code) : (d.current.weather_code ?? d.daily.weather_code[0]));
         const whenDate = d.daily.time[dayIdx] || d.daily.time[0];
-        const summary = `Current temperature in ${geo.name} is ${temp}°C (${tempF}°F), ${cond}, humidity ${Number(d.current.relative_humidity_2m ?? 0)}%, wind ${Number(d.current.wind_speed_10m ?? 0)} km/h. Forecast for ${whenDate} (${wh}h window): high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm), per Open-Meteo.`;
+        const summary = dayIdx > 0
+          ? `Weather forecast for ${geo.name} on ${whenDate}: ${cond}, high ${tmax}°C (${((tmax * 9) / 5 + 32).toFixed(1)}°F), low ${tmin}°C (${((tmin * 9) / 5 + 32).toFixed(1)}°F), precipitation probability ${precipProb}% (${precipMm} mm). Current conditions: ${temp}°C, humidity ${Number(d.current.relative_humidity_2m ?? 0)}%, wind ${Number(d.current.wind_speed_10m ?? 0)} km/h, per Open-Meteo.`
+          : `Current temperature in ${geo.name} is ${temp}°C (${tempF}°F), ${cond}, humidity ${Number(d.current.relative_humidity_2m ?? 0)}%, wind ${Number(d.current.wind_speed_10m ?? 0)} km/h. Forecast for ${whenDate} (${wh}h window): high ${tmax}°C, low ${tmin}°C, precipitation probability ${precipProb}% (${precipMm} mm), per Open-Meteo.`;
         return jsonResp({
           location: geo.name,
           temperature_c: temp,
@@ -1495,7 +1511,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
 
       // 12. Multi-Chain Live Gas & Fee Feed (EVM JSON-RPC + Bitcoin Mempool + Solana RPC)
       if (path === "/m/evm-gas") {
-        const rawChain = String(p.chain || "ethereum").toLowerCase().trim();
+        const rawChain = String(p.chain || p.network || p.query || p.question || p.prompt || "ethereum").toLowerCase().trim();
         if (rawChain.includes("btc") || rawChain.includes("bitcoin")) {
           let fees = null, src = "https://mempool.space/api/v1/fees/recommended";
           try {
@@ -2501,22 +2517,39 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const pmStop = new Set(["what","does","do","did","say","says","about","how","why","when","where","which","who","explain","tell","describe","compare","between","recent","latest","current","clinical","literature","studies","study","research","evidence","show","shows","effect","effects","of","the","for","in","on","at","to","and","with","from","that","this","are","is","was","were","can","could","should","would","please","summarize","review","find","look","report","brief","title"]);
         const cleanTerms = rawQ.replace(/[^a-zA-Z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !pmStop.has(w.toLowerCase()));
         const q = (cleanTerms.length >= 1 && rawQ.length > 35) ? cleanTerms.slice(0, 6).join(" ") : rawQ;
+        const isBiomedQ = /\b(clinical|patient|disease|drug|cancer|tumor|protein|gene|crispr|mrna|vaccine|therapy|medical|hospital|syndrome|virus|bacteria|antibiotic|insulin|diabetes|alzheimer|parkinson|cardio|oncology|surgery|trial|nct\d+|pubmed|biomed|pharma|cell|neural\s*disease|pathology|diagnosis|symptom|dose|mg\/kg)\b/i.test(rawQ);
         let titles = [], dois = [], total = 0;
-        try {
-          const s = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(q)}&retmode=json&retmax=5`, { timeoutMs: 4500 });
-          const ids = (s.esearchresult && s.esearchresult.idlist) || [];
-          total = parseInt((s.esearchresult && s.esearchresult.count) || "0", 10);
-          if (ids.length > 0) {
-            const sum = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`, { timeoutMs: 4500 });
-            for (const id of ids) {
-              const rec = sum.result && sum.result[id];
-              if (rec && rec.title) {
-                titles.push(rec.title);
-                dois.push(`https://pubmed.ncbi.nlm.nih.gov/${id}/`);
+        if (!isBiomedQ) {
+          // General academic search (CS, AI, physics, math, economics, engineering) -> OpenAlex first (250M+ cross-discipline peer-reviewed works)
+          try {
+            const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q.slice(0, 140))}&sort=cited_by_count:desc&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 4500 });
+            total = Math.max(total, Number((oa.meta && oa.meta.count) || 0));
+            for (const w of (oa.results || [])) {
+              if (w.title) {
+                const cites = w.cited_by_count ? `, ${w.cited_by_count.toLocaleString("en-US")} citations` : "";
+                titles.push(`${w.title} (${w.publication_year || "n.d."}${cites})`);
+                dois.push(w.doi || w.id || "https://openalex.org/");
               }
             }
-          }
-        } catch {}
+          } catch {}
+        }
+        if (titles.length === 0) {
+          try {
+            const s = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(q)}&retmode=json&retmax=5`, { timeoutMs: 4500 });
+            const ids = (s.esearchresult && s.esearchresult.idlist) || [];
+            total = parseInt((s.esearchresult && s.esearchresult.count) || "0", 10);
+            if (ids.length > 0) {
+              const sum = await fetchJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`, { timeoutMs: 4500 });
+              for (const id of ids) {
+                const rec = sum.result && sum.result[id];
+                if (rec && rec.title) {
+                  titles.push(rec.title);
+                  dois.push(`https://pubmed.ncbi.nlm.nih.gov/${id}/`);
+                }
+              }
+            }
+          } catch {}
+        }
         if (titles.length === 0) {
           try {
             const ep = await fetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=5`, { timeoutMs: 4500 });
@@ -6883,12 +6916,12 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           if (expired) valid = false;
           findings.push(`Expiry ${mExp[1]}/${yy}: ${expired ? "EXPIRED" : "ACTIVE"}`);
         }
-        if (/cvv\s*fail|avs\s*mismatch|3ds\s*fail|stolen|expired|declined|insufficient\s*funds/.test(ql)) {
+        if (/cvv\s*fail|avs\s*mismatch|3ds\s*fail|stolen|expired|declined|insufficient\s*funds|closed\s*(?:bank\s*)?account|account\s*(?:is\s*)?closed|mismatch(?:ed)?\s*(?:account\s*)?(?:holder|name|owner|billing)|frozen|revoked|blocked|suspended|chargeback|fraud|invalid\s*account|r01\b|r02\b|r03\b|r04\b|unable\s*to\s*locate|not\s*authorized/.test(ql)) {
           valid = false;
-          findings.push("Negative authorization/verification signal present (AVS/CVV/3DS/expiry failure)");
+          findings.push("Negative account/authorization signal present (closed/frozen/mismatched holder or AVS/CVV/3DS/expiry failure)");
         }
         if (findings.length === 0) {
-          const aiFb = await aiDomainFallback(env, "payment method verification (ISO 7812, IBAN, ACH, card authorization)", q, nowIso, { method_type: methodType, valid: !/\b(invalid|expired|declined|fail|false|fraud|reject)\b/i.test(ql) });
+          const aiFb = await aiDomainFallback(env, "payment method verification (ISO 7812, IBAN, ACH, account status, holder match, and card authorization)", q, nowIso, { method_type: methodType, valid: !/\b(invalid|expired|declined|closed|mismatch|fail|false|fraud|reject)\b/i.test(ql) });
           if (aiFb) return aiFb;
           const ans = `Unverified: no IBAN, payment card PAN, US ABA routing number, expiry date, or authorization signal was provided for deterministic checksum verification.`;
           return jsonResp({ method_type: methodType, valid: false, verdict: "UNVERIFIED", findings, answer: ans, summary: ans, reason: ans, confidence: 0.2, as_of: nowIso, source: "https://www.iso.org/standard/70484.html" });
