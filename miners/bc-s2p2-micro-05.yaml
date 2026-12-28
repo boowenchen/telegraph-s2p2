@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-micro-05",
   "protocol": "generic",
   "name": "Telegraph S2P2 Entity Extraction & Port Audit Micro-Router",
-  "description": "Focused 2-intent micro-router covering ENTITY_EXTRACTION_GENERAL, PORT_SCAN_AUDIT_GENERAL (v2 upgraded reasoning backend).",
+  "description": "Focused 2-intent micro-router covering ENTITY_EXTRACTION_GENERAL, PORT_SCAN_AUDIT_GENERAL (v3 plain-text 120B NER & security backend).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

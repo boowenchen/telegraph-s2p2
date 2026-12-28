@@ -102,9 +102,8 @@
       "B2B_IDENTITY_ENRICHMENT_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "verdict",
-      "reason_field": "reason",
-      "confidence_field": "confidence"
+      "label_field": "answer",
+      "reason_field": "answer"
     }
   },
   "input_schema": {
