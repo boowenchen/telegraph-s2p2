@@ -1493,5 +1493,22 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": -1
+  },
+  "v6_SENSOR_TELEMETRY_VERIFY": {
+    "intent": "SENSOR_TELEMETRY_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_SENSOR_TELEMETRY_VERIFY.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0x2fb6d09ab0740385f64e20cd3ec5627630e71fa4e73954820f8c1162608cdc68",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/54a040b0177ea8443a5ce37796889925653018ca/adapters/v6_natural/v6_SENSOR_TELEMETRY_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_SENSOR_TELEMETRY_VERIFY",
+    "registrationId": 2335,
+    "txHash": "0xbd9fdadee22eaeee44cc6ee11ffe953f76984bda7fdc027c8afe58854202059e",
+    "status": "0x1",
+    "net_gain_pct": 33.12,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": null,
+    "guard_drop_pairs": -1
   }
 }
