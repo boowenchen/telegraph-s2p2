@@ -1510,5 +1510,39 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": -1
+  },
+  "v6_CODE_PATCH_VERIFY": {
+    "intent": "CODE_PATCH_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_CODE_PATCH_VERIFY.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x5b6f0d1d94506b777f6af66f2fe9c993a33ca5c873de45d464a5fb18aeec2bed",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/db0aed1baf3c913aea6a072894514fdc32dfa7e5/adapters/v6_natural/v6_CODE_PATCH_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_CODE_PATCH_VERIFY",
+    "registrationId": 2336,
+    "txHash": "0x4eafdabdac90250ad97f8b0accd4f4d202b075f0867a26e6831ce8051d064c19",
+    "status": "0x1",
+    "net_gain_pct": 43.12,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": -1
+  },
+  "v6_DATACENTER_TELEMETRY_VERIFY": {
+    "intent": "DATACENTER_TELEMETRY_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_DATACENTER_TELEMETRY_VERIFY.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0x86096bea55e6f4e065b369d3f8e779fe54b0dfd41c7e5444268780a68a31df44",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/db0aed1baf3c913aea6a072894514fdc32dfa7e5/adapters/v6_natural/v6_DATACENTER_TELEMETRY_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_DATACENTER_TELEMETRY_VERIFY",
+    "registrationId": 2337,
+    "txHash": "0xf2fcc1e263cf2a5b60d0099b374d36ed05699a663beac5618f9cc26af17ba706",
+    "status": "0x1",
+    "net_gain_pct": 15.0,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
   }
 }
