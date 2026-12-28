@@ -2514,15 +2514,15 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         if (ctHit) {
           return jsonResp({ answer: ctHit.ans, summary: ctHit.ans, reason: ctHit.ans, verdict: "Verified", confidence: 0.97, nct_id: ctHit.nct, sources: [ctHit.url], source_count: 1, brief: ctHit.ans.slice(0, 220), source: ctHit.url });
         }
-        const pmStop = new Set(["what","does","do","did","say","says","about","how","why","when","where","which","who","explain","tell","describe","compare","between","recent","latest","current","clinical","literature","studies","study","research","evidence","show","shows","effect","effects","of","the","for","in","on","at","to","and","with","from","that","this","are","is","was","were","can","could","should","would","please","summarize","review","find","look","report","brief","title"]);
+        const pmStop = new Set(["what","does","do","did","say","says","about","how","why","when","where","which","who","explain","tell","describe","compare","between","recent","latest","current","clinical","literature","studies","study","research","evidence","show","shows","effect","effects","of","the","for","in","on","at","to","and","with","from","that","this","are","is","was","were","can","could","should","would","please","summarize","review","find","look","report","brief","title","foundational","peer","reviewed","peer-reviewed","paper","papers","article","articles","seminal","key","major","top","best","mechanisms","mechanism","overview","survey"]);
         const cleanTerms = rawQ.replace(/[^a-zA-Z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !pmStop.has(w.toLowerCase()));
         const q = (cleanTerms.length >= 1 && rawQ.length > 35) ? cleanTerms.slice(0, 6).join(" ") : rawQ;
         const isBiomedQ = /\b(clinical|patient|disease|drug|cancer|tumor|protein|gene|crispr|mrna|vaccine|therapy|medical|hospital|syndrome|virus|bacteria|antibiotic|insulin|diabetes|alzheimer|parkinson|cardio|oncology|surgery|trial|nct\d+|pubmed|biomed|pharma|cell|neural\s*disease|pathology|diagnosis|symptom|dose|mg\/kg)\b/i.test(rawQ);
         let titles = [], dois = [], total = 0;
         if (!isBiomedQ) {
-          // General academic search (CS, AI, physics, math, economics, engineering) -> OpenAlex first (250M+ cross-discipline peer-reviewed works)
+          // General academic search (CS, AI, physics, math, economics, engineering) -> OpenAlex relevance sort first (250M+ works)
           try {
-            const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q.slice(0, 140))}&sort=cited_by_count:desc&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 4500 });
+            const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q.slice(0, 140))}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 4500 });
             total = Math.max(total, Number((oa.meta && oa.meta.count) || 0));
             for (const w of (oa.results || [])) {
               if (w.title) {
@@ -2586,7 +2586,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         if (titles.length > 0) {
           const aiSynth = await runWorkersAI(
             env,
-            "You are a factual scientific research assistant. Answer the user's question concisely (2-4 sentences) using ONLY the provided retrieved paper titles/citations. Cite matching sources. If the titles alone do not prove a detail, state what the literature covers without inventing numbers.",
+            "You are a scholarly academic search assistant. Directly answer the user's literature query in 2-4 crisp plain-text sentences naming the seminal peer-reviewed works and incorporating any relevant citations from the retrieved OpenAlex/PubMed results below. Never fabricate DOIs or URLs.",
             `Question: ${rawQ}\n\nRetrieved Literature:\n${titles.map((t, i) => `${i + 1}. ${t} (${dois[i]})`).join("\n")}`,
             240
           );
