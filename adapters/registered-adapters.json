@@ -1195,5 +1195,31 @@
     "wise_w": 1.0,
     "best_cand": "svd_soup",
     "guard_drop_pairs": -1
+  },
+  "s2b_THREAT_INTELLIGENCE_hybrid": {
+    "intent": "THREAT_INTELLIGENCE",
+    "wave": "stage2b_hybrid",
+    "class": "hybrid",
+    "file": "adapters/hybrid_fix/s2b_THREAT_INTELLIGENCE_hybrid.safetensors",
+    "size_bytes": 1590000,
+    "keccak256": "0x2f08a21b4237b3b01e053eb98ed66a8fa437116979519cafa757fdb76a6cebc7",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/34781e7524c06099c7d6df8bea7ef704782289ab/adapters/hybrid_fix/s2b_THREAT_INTELLIGENCE_hybrid.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/s2b_THREAT_INTELLIGENCE_hybrid",
+    "registrationId": 2296,
+    "txHash": "0xac105e9066729d403424636fa7ae76a76d1bd447b3db10e2a7e90d3f2c291f4c",
+    "status": "0x1"
+  },
+  "v6_URL_SCAN_hybrid": {
+    "intent": "URL_SCAN",
+    "wave": "v6_natural_hybrid",
+    "class": "hybrid",
+    "file": "adapters/hybrid_fix/v6_URL_SCAN_hybrid.safetensors",
+    "size_bytes": 6308776,
+    "keccak256": "0xfc185a89ef528e420f689dfd95c7dc7b2d754c8795679191e2a71e9a4c93afce",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/34781e7524c06099c7d6df8bea7ef704782289ab/adapters/hybrid_fix/v6_URL_SCAN_hybrid.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_URL_SCAN_hybrid",
+    "registrationId": 2297,
+    "txHash": "0xc5c1829afb9c234f1af1ea65d0b45dc34d9aae813d0f0c3aa4393e6851b6a4de",
+    "status": "0x1"
   }
 }
