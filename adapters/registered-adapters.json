@@ -1323,5 +1323,39 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": 0
+  },
+  "v6_DNS_RECORD_LOOKUP": {
+    "intent": "DNS_RECORD_LOOKUP",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_DNS_RECORD_LOOKUP.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x57983cd2ba12fb561e853b952a1d76c5a43201fce26136b2040965f9af494e2c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/575007c9f9b08582fea0f77c1f0ba1ccbc3142d2/adapters/v6_natural/v6_DNS_RECORD_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_DNS_RECORD_LOOKUP",
+    "registrationId": 2324,
+    "txHash": "0xe4c9ee7a0cb523654d11e03f530ca0ac406a69de624d8ef6378490b0acc47dc8",
+    "status": "0x1",
+    "net_gain_pct": 51.88,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
+  },
+  "v6_TWITTER_SEARCH": {
+    "intent": "TWITTER_SEARCH",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_TWITTER_SEARCH.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0xdc165b3cad67a7f53862662a1a30347c81783dd9fa4a2b5dcd4d8b9fedea873b",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/575007c9f9b08582fea0f77c1f0ba1ccbc3142d2/adapters/v6_natural/v6_TWITTER_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_TWITTER_SEARCH",
+    "registrationId": 2325,
+    "txHash": "0x7c0a30046a3a899ba78035523e76a573226756d4620d792549b5ccc1b0e04385",
+    "status": "0x1",
+    "net_gain_pct": 26.25,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": null,
+    "guard_drop_pairs": 0
   }
 }
