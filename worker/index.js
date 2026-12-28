@@ -548,17 +548,54 @@ async function callOpenAICompat(url, apiKey, payload, timeoutMs) {
   return cleanLlmOutput((msg && msg.content) || "");
 }
 
+async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, extraGenCfg, timeoutMs) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    generationConfig: {
+      maxOutputTokens: Math.max(maxTokens, 320),
+      temperature: 0.1,
+      ...(extraGenCfg || {}),
+    },
+  };
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": UA },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!r.ok) return "";
+  const d = await r.json();
+  const parts = (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+  const raw = parts.filter((p) => p && !p.thought && typeof p.text === "string").map((p) => p.text).join("\n");
+  return cleanLlmOutput(raw);
+}
+
 async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260) {
   const msgs = [
     { role: "system", content: systemPrompt },
     { role: "user", content: userPrompt },
   ];
-  // Tier 1-3: Groq LPU high-IQ frontier models (120B -> Qwen 3.8 27B -> 20B) via Worker Secret
+  // Tier 1-2: Google Gemini 3.1 / 3.5 Flash-Lite via Worker Secret (sub-1.5s, high RPD, frontier accuracy)
+  if (env && env.GEMINI_API_KEY) {
+    const geminiTiers = [
+      { model: "gemini-3.1-flash-lite", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 4800 },
+      { model: "gemini-3.5-flash-lite", extra: {}, ms: 5500 },
+    ];
+    for (const g of geminiTiers) {
+      try {
+        const out = await callGemini(env.GEMINI_API_KEY, g.model, systemPrompt, userPrompt, maxTokens, g.extra, g.ms);
+        if (out.length > 0) return out;
+      } catch {}
+    }
+  }
+  // Tier 3-5: Groq LPU high-IQ frontier models (120B -> Qwen 3.8 27B -> 20B) via Worker Secret
   if (env && env.GROQ_API_KEY) {
     const groqTiers = [
-      { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 5500 },
-      { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 360), temperature: 0.1, ms: 5000 },
-      { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 600), temperature: 0.1, ms: 4500 },
+      { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 4200 },
+      { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 360), temperature: 0.1, ms: 4000 },
+      { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 600), temperature: 0.1, ms: 3800 },
     ];
     for (const t of groqTiers) {
       try {
@@ -572,23 +609,26 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260) {
       } catch {}
     }
   }
-  // Tier 4: OpenRouter free auto-router via Worker Secret
+  // Tier 6: OpenRouter fast non-reasoning free models via Worker Secret
   if (env && env.OPENROUTER_API_KEY) {
-    try {
-      const out = await callOpenAICompat(
-        "https://openrouter.ai/api/v1/chat/completions",
-        env.OPENROUTER_API_KEY,
-        { model: "openrouter/free", messages: msgs, max_tokens: Math.max(maxTokens, 360), temperature: 0.1 },
-        6500
-      );
-      if (out.length > 0) return out;
-    } catch {}
+    const orModels = ["google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free"];
+    for (const om of orModels) {
+      try {
+        const out = await callOpenAICompat(
+          "https://openrouter.ai/api/v1/chat/completions",
+          env.OPENROUTER_API_KEY,
+          { model: om, messages: msgs, max_tokens: Math.max(maxTokens, 360), temperature: 0.1 },
+          4200
+        );
+        if (out.length > 0) return out;
+      } catch {}
+    }
   }
-  // Tier 5: Cloudflare Workers AI built-in zero-key fallback
+  // Tier 7: Cloudflare Workers AI built-in zero-key fallback
   if (!env || !env.AI || typeof env.AI.run !== "function") return null;
   const models = [
-    ["@cf/meta/llama-3.1-8b-instruct-fast", 6500],
-    ["@cf/meta/llama-3.2-3b-instruct", 5000],
+    ["@cf/meta/llama-3.1-8b-instruct-fast", 5500],
+    ["@cf/meta/llama-3.2-3b-instruct", 4500],
   ];
   for (const [model, ms] of models) {
     try {
