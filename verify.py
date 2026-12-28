@@ -422,6 +422,20 @@ def verify_judge_probes():
                 f"p={ad.get('mcnemar_p',1.0):.2e}) | TestB_delta={ad.get('test_b_delta',0)*100:+5.1f}% | "
                 f"Guard_drop={ad.get('guard_drop',0)*100:+4.1f}% | gate={d.get('gate_passed')}"
             )
+
+    # 4. v6_natural Dual-Regime Series Gate Report (if present)
+    v6_rep = os.path.join(HERE, "adapters", "v6_natural", "GATE_REPORT_V6_NATURAL_ALL.json")
+    if os.path.isfile(v6_rep):
+        d = json.load(open(v6_rep, encoding="utf-8"))
+        fams = d.get("families") or {}
+        shipped = sorted((k, v) for k, v in fams.items() if v.get("status") == "PASS_SHIP")
+        print(f"  v6_natural Dual-Regime Gate Report ({len(shipped)} PASS_SHIP / {len(fams)} evaluated):")
+        for fam, r in shipped:
+            print(
+                f"    {fam:28s} | NoRef={r.get('base_ext_noref_acc',0):5.1f}% -> {r.get('tuned_ext_noref_acc',0):5.1f}% "
+                f"({r.get('net_gain_pct',0):+5.1f}%) | Ref={r.get('tuned_ext_ref_acc',0):5.1f}% | "
+                f"Guard={r.get('guard_acc',0):5.1f}% (drop={r.get('guard_drop_pairs',0):+d})"
+            )
     return failures
 
 
