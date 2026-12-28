@@ -15,7 +15,7 @@ python3 verify.py --judge
 Zero pip installs and zero API keys required. The script performs fail-closed live checks across all three tracks:
 
 1. **Track 01 — Miners (`88` Anjoman-submitted miners: `73` active + `15` pending `#7374, #7408–#7421`, `0` rejected)**:
-   - Checks Cloudflare Workers `/health` (`routes = 168`, `89/89` core HTTP 200 smoke checks + `79` multi-intent endpoints) and runs 26 deep live probes covering anti-fabrication (`UNVERIFIED` when required facts are omitted), OFAC SDN + Chainalysis + UN sanctions screening, NVD + OSV/GHSA + FIRST EPSS + CISA KEV CVE triage, SEC XBRL, Open-Meteo AQI, NOAA alerts, ASX live equities, GLEIF corporate registry, Feodo IP threat intel, code-patch verification, live 384-d embeddings (`@cf/baai/bge-small-en-v1.5`), and strict HTTP `400` validation.
+   - Checks Cloudflare Workers `/health` (`routes = 138`, `89/89` core HTTP 200 smoke checks + multi-intent endpoints) and runs 26 deep live probes covering anti-fabrication (`UNVERIFIED` when required facts are omitted), OFAC SDN + Chainalysis + UN sanctions screening, NVD + OSV/GHSA + FIRST EPSS + CISA KEV CVE triage, SEC XBRL, Open-Meteo AQI, NOAA alerts, ASX live equities, GLEIF corporate registry, Feodo IP threat intel, code-patch verification, live 384-d embeddings (`@cf/baai/bge-small-en-v1.5`), and strict HTTP `400` validation.
    - Verifies live on-chain registration status, zero disqualifications, and SHA-256 `yaml_hash` parity on `devnode.telegraphprotocol.com/api/miners/{id}` across the entire fleet, including all `14` new 2-intent micro-routers (`bc-s2p2-micro-01..14`, `#7408–#7421`, `28` live smoke-tested intents).
    - Model disclosure: Evidence-grounded synthesis/review routes and eval routers invoke Cloudflare Workers AI free-tier models (`@cf/meta/llama-3.1-8b-instruct-fast` with two-attempt retry and automatic `@cf/meta/llama-3.2-3b-instruct` failover, plus `@cf/baai/bge-small-en-v1.5` for embeddings) with deterministic fallback.
 2. **Track 02 — Evaluator Adapters (`1` active Champion + `65` pending challengers; `66/66` submitted on Anjoman, `0` rejected)**:
@@ -33,7 +33,7 @@ Zero pip installs and zero API keys required. The script performs fail-closed li
 
 | Component | Runtime Host | Operational Cost | Typical Latency | Safeguards |
 | --- | --- | --- | --- | --- |
-| Track 01 Miners (`168` edge routes) | Cloudflare Workers + Workers AI dual-model failover | `$0/mo` (Workers free tier + public APIs) | `80–650 ms` | Parallel failover, 30s isolate cache, `UNVERIFIED` / HTTP `400` input guards, `$0.01` test USDC floor |
+| Track 01 Miners (`138` edge routes) | Cloudflare Workers + Workers AI dual-model failover | `$0/mo` (Workers free tier + public APIs) | `80–650 ms` | Parallel failover, 30s isolate cache, `UNVERIFIED` / HTTP `400` input guards, `$0.01` test USDC floor |
 | Track 02 Evaluator Serving (`90+` adapters) | WSL2 `adapterexec` via `https://t2.sidecoo.com` | `$0/mo` (Cloudflare Named Tunnel) | `2.9–5.3 s` warm batch | Deterministic `engine.wasm`, 4 MiB body cap, max 256 pairs/request, HTTP 200 chunked keepalive |
 | Track 03 Eval Pool Pipeline | Local Python + Foundry `cast` EIP-191 signer | `$0` (public standards + Sepolia testnet) | 16-row / 50-row sync batches | Offline provenance, 25/25 class balance, `material_check` completeness, Jaccard dedup, 0% Track 02 overlap |
 
