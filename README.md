@@ -16,9 +16,9 @@ End-to-end verifiable submission across **Track 01 (Miners)**, **Track 02 (Evalu
 
 | Track | What Is Here | Live State on Devnode & Anjoman | Key Files |
 | --- | --- | --- | --- |
-| **Track 01 · Miners** | **88 Anjoman-submitted miners** (`71` specialized domain miners + `3` multi-intent routers `#7158, #7159, #7374` + **`14` isolated 2-intent micro-routers `#7408–#7421`** across `138` Cloudflare Workers edge routes at `$0.01` test USDC floor) | **73 active · 15 pending (`#7374`, `#7408–#7421`, `+34` smoke-tested intents) · 0 rejected** on Anjoman (`0` disqualified; Epoch 285–292 consistent top-6 with `15` top-3 finishes and `#1` ranks in `ASSET_RESERVE_ATTESTATION`, `CONTRACT_OBLIGATION_AUDIT`, `WAREHOUSE_INVENTORY`) | [`miners/`](miners/), [`worker/index.js`](worker/index.js) |
-| **Track 02 · Evaluators** | **66 active/pending LoRA-v2 adapters** on pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1`, bit-exact verified via `adapterexec` on `https://t2.sidecoo.com` | **1 active Champion** (`#1825 IMAGE_CAPTIONING`, `81.48%`) + **65 pending challengers** — anchored by **`28` `v6_natural` Dual-Regime adapters (`#2229, #2235, #2258–#2283`)**, `9` public-benchmark Wave 5/`wave5r2`, `9` Hard-Domain, and `19` Permanent-Endpoint challengers (**66/66 submitted on Anjoman, 0 rejected**) | [`adapters/`](adapters/), [`track2/`](track2/) |
-| **Track 03 · Eval Pool** | Multi-domain preference pairs & 35 keyless `truth_source` YAMLs with authoritative public provenance (`0` raw text published) | **4,707+ live `eligible + admitted` rows across all `142/142` canonical intents (only 100% catalog coverage on devnode)** — **`4,706` submitted on Anjoman** (`4,205` curated primary; `2,106` anti-shortcut core incl. Wave 11 Goldilocks v5) | [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md), [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
+| **Track 01 · Miners** | **88 Anjoman-submitted miners** (`71` specialized domain miners + `3` multi-intent routers `#7158, #7159, #7374` + **`14` isolated 2-intent micro-routers `#7408–#7421`** across `138` Cloudflare Workers edge routes at `$0.01` test USDC floor) | **74 active (`#7374` active, P2 #2 network-wide) · 14 pending (`#7408–#7421`, `+28` smoke-tested intents) · 0 rejected** on Anjoman (`0` disqualified; Epoch 291–292 **#5** overall, `#3` in live Epoch 293, multiple `#1` intent finishes) | [`miners/`](miners/), [`worker/index.js`](worker/index.js) |
+| **Track 02 · Evaluators** | **64+ active/pending LoRA-v2 adapters** on pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1`, bit-exact verified via `adapterexec` on `https://t2.sidecoo.com` | **2 active Champions** (**`#1955 FACT_CHECK` `96.67%`**, **`#1825 IMAGE_CAPTIONING` `81.48%`**) + **62+ pending challengers** — anchored by **`28` `v6_natural` Dual-Regime adapters (`#2229, #2235, #2258–#2283`)**, Wave 5/`wave5r2`, Hard-Domain, and Permanent-Endpoint challengers | [`adapters/`](adapters/), [`track2/`](track2/) |
+| **Track 03 · Eval Pool** | Multi-domain preference pairs & 35 keyless `truth_source` YAMLs with authoritative public provenance (`0` raw text published) | **4,802+ live `eligible + admitted` rows across all `142/142` canonical intents (only 100% catalog coverage on devnode)** — **`4,802` submitted on Anjoman** (`#3` volume, `#1` breadth; incl. Wave 11 Goldilocks v5) | [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md), [`track3/PROVENANCE.md`](track3/PROVENANCE.md) |
 | **MCP Consumption** | Wallet-escrow queries via `@telegraphprotocol/telegraph-protocol-mcp@latest` (`v2.4.4`, `$10` Sepolia test USDC escrow) | **5 distinct UTC dates** (`2026-12-20`, `2026-12-21`, `2026-12-22`, `2026-12-24`, `2026-12-27`) | [`mcp-evidence/`](mcp-evidence/) |
 
 ---
@@ -134,11 +134,12 @@ Full Sepolia receipts: [`miners/registered-miners.json`](miners/registered-miner
 
 ---
 
-## Track 02 — Evaluator Adapters (`1` Active Champion + `65` Pending Challengers)
+## Track 02 — Evaluator Adapters (`2` Active Champions + `62` Pending Challengers)
 
-All adapters target pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), pass double-run bit-exact verification via official `adapterexec`, and serve deterministically behind Cloudflare Named Tunnel `https://t2.sidecoo.com` with 32-slot concurrency and HTTP 200 chunked keepalive. All **66/66** active and pending registrations are submitted on Anjoman (`0` rejected).
+All adapters target pinned foundation `minicheck-deberta-v3-large-512-with-ref-v1` (SHA-256 `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, `max_tokens=512`), pass double-run bit-exact verification via official `adapterexec`, and serve deterministically behind Cloudflare Named Tunnel `https://t2.sidecoo.com` with 32-slot concurrency and HTTP 200 chunked keepalive.
 
-### Active On-Chain Champion
+### Active On-Chain Champions (`2`)
+- **`#1955 FACT_CHECK`** — `active / CHAMPION` (**`29/30 = 96.67%`**, won tie-break round 1 `28/30 vs 27/30` over incumbent `#1807`; trained on open-licensed VitaminC `CC BY-SA 3.0`, live endpoint `https://t2.sidecoo.com/run/wave5_FACT_CHECK`).
 - **`#1825 IMAGE_CAPTIONING`** — `active / CHAMPION` (`22/27 = 81.48%` on live devnode head-to-head evaluation). Live permanent mirror of the identical bit-exact artifact: `https://t2.sidecoo.com/run/IMAGE_CAPTIONING` (reinforced by `#2266 v6_IMAGE_CAPTIONING` at `99.64%` untouched OOD no-ref).
 
 ### Flagship `v6_natural` Dual-Regime Series (`28` Shipped Adapters · `#2229, #2235, #2258–#2283`)
@@ -195,9 +196,9 @@ Full Keccak-256 and Sepolia receipts: [`adapters/registered-adapters.json`](adap
 
 ---
 
-## Track 03 — Evaluation Pool (`4,707+` Live Eligible/Admitted · Only `142/142` 100% Catalog Coverage)
+## Track 03 — Evaluation Pool (`4,802+` Live Eligible/Admitted · Only `142/142` 100% Catalog Coverage)
 
-- **Only Full-Catalog Coverage on Devnode**: **`4,707+` active (`eligible` + `admitted`) rows across all `142/142` canonical intents (100% coverage)** — **`+51` more covered intents than the #1 volume pool (`91` intents)** and **`+110` more than the #3 pool (`32` intents)**, with **`4,706` submitted on Anjoman** (`7,473` total submitted on devnode; `5.82%` lifetime reject rate), including 35 keyless `truth_source` YAMLs and 4 unlocked `<3`-submitter pools.
+- **Only Full-Catalog Coverage on Devnode**: **`4,802+` active (`eligible` + `admitted`) rows across all `142/142` canonical intents (100% coverage)** — **`#1` in catalog breadth and `#3` in active volume network-wide** (`+48` intents ahead of #1 volume pool and `+125` intents ahead of #2), with **`4,802` submitted on Anjoman** (`7,473` total submitted on devnode; `5.82%` lifetime reject rate), including 35 keyless `truth_source` YAMLs and 4 unlocked `<3`-submitter pools.
 - **Wave 11 Goldilocks v5 Edition (`2026-12-28`)**: Strict `25/25` class-balanced, `material_check`-complete hard reasoning pairs (verbatim quoted contract clauses, ISO timestamps, Invoice `#INV-*` / `GL-2100-AP` ledgers, exact EU261 >3,500 km 4h+ thresholds, and live smart-contract exploit verification), with `25/25` canary directly `admitted` and the full batch graduating on devnode.
 - **Curated Primary Set ([`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md))**: **`4,205` active eligible/admitted rows** from length-balanced and anti-shortcut batches (Waves 4–11), including **`2,106` strict anti-shortcut core rows** (Waves 7–11, `0.00%` `chosen == truth`).
 - **Zero Raw-Text Leakage**: Only non-raw `row_hash` inventories, aggregate provenance domains, and per-wave lexical statistics are published in [`track3/curated_claim.json`](track3/curated_claim.json), [`track3/inventory.json`](track3/inventory.json), [`track3/PROVENANCE.md`](track3/PROVENANCE.md), and [`track3/shortcut_audit.json`](track3/shortcut_audit.json).
