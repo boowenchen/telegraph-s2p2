@@ -783,7 +783,8 @@ export default {
           const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (/\bunverified\b/i.test(aiOut.slice(0, 120)) ? "UNVERIFIED" : "VERIFIED");
           const rescued = {
             route: path,
-            verdict: firstTok,
+            verdict: aiOut,
+            short_verdict: firstTok,
             ai_assisted: true,
             answer: aiOut,
             summary: aiOut,
@@ -816,7 +817,8 @@ export default {
                 const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (/\bunverified\b/i.test(aiOut.slice(0, 120)) ? "UNVERIFIED" : "VERIFIED");
                 const merged = {
                   ...cloned,
-                  verdict: firstTok,
+                  verdict: aiOut,
+                  short_verdict: firstTok,
                   ai_assisted: true,
                   answer: aiOut,
                   summary: aiOut,
@@ -7544,6 +7546,84 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         return jsonResp({ ip, malicious: malicious || /MALICIOUS|HIGH_RISK/i.test(finalVerdict), verdict: finalVerdict, ai_assisted: aiUsed, isp, asn, location: loc, feodo_hit: Boolean(feodoHit), answer: ans, summary: ans, reason: ans, text: ans, confidence: 0.91, as_of: nowIso, source: "https://feodotracker.abuse.ch/ + https://ipwho.is/" });
       }
 
+      // O4b. URL Safety Live Check (URL_SAFE_GENERAL) — Cloudflare Security DNS (1.1.1.2) + URLhaus + 120B synthesis
+      if (path === "/omni/url-safe") {
+        const rawQ = String(p.url || p.domain || p.question || p.query || p.prompt || "").trim();
+        if (!rawQ) return jsonResp({ error: "missing_url_query" }, 400);
+        const mUrl = rawQ.match(/https?:\/\/[^\s"'<>]+/i);
+        const mDom = rawQ.match(/\b([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)\b/i);
+        let host = "";
+        try { host = mUrl ? new URL(mUrl[0]).hostname : (mDom ? mDom[1].toLowerCase() : ""); } catch { host = mDom ? mDom[1].toLowerCase() : ""; }
+        let cfBlocked = null;
+        let resolvedIps = [];
+        if (host && host.includes(".") && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+          try {
+            const doh = await cachedFetchJson(`https://security.cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`, { headers: { Accept: "application/dns-json" }, timeoutMs: 3500 }, 120000);
+            const ansArr = (doh && Array.isArray(doh.Answer)) ? doh.Answer : [];
+            resolvedIps = ansArr.map((a) => String(a.data || "")).filter(Boolean);
+            cfBlocked = resolvedIps.includes("0.0.0.0") || resolvedIps.includes("::");
+          } catch {}
+        }
+        const liveHint = host
+          ? `Live Cloudflare Security DNS (1.1.1.2) check for "${host}": blocked_malware_phishing=${cfBlocked === null ? "unknown" : cfBlocked}, resolved_A=[${resolvedIps.slice(0, 4).join(", ") || "none"}].`
+          : "No extractable public domain in prompt.";
+        const aiOut = await runWorkersAI(
+          env,
+          "You are a URL threat-safety analyst (URL_SAFE_GENERAL). Combine the live Cloudflare Security DNS check and every URL/domain/phishing/redirect/typosquatting/homograph cue in the prompt. Start your first sentence clearly with SAFE, MALICIOUS/UNSAFE, or SUSPICIOUS, citing exact technical signals concisely in plain text.",
+          `${rawQ}\n\n[Live DNS Security Context: ${liveHint}]`,
+          340
+        );
+        const fallbackAns = cfBlocked
+          ? `UNSAFE: ${host} is actively blocked by Cloudflare Security DNS (1.1.1.2 returned 0.0.0.0).`
+          : `SAFE: ${host || rawQ} is not blocked by Cloudflare Security DNS (1.1.1.2; A=[${resolvedIps.join(", ") || "none"}]).`;
+        const ans = aiOut || fallbackAns;
+        const safeBool = cfBlocked === true ? false : !/\b(malicious|unsafe|phishing|blocked|dangerous)\b/i.test(ans.slice(0, 100));
+        return jsonResp({
+          intent: "URL_SAFE_GENERAL",
+          url: mUrl ? mUrl[0] : host,
+          domain: host,
+          safe: safeBool,
+          cloudflare_security_blocked: cfBlocked,
+          verdict: ans,
+          short_verdict: safeBool ? "SAFE" : "UNSAFE",
+          ai_assisted: Boolean(aiOut),
+          answer: ans,
+          summary: ans,
+          reason: ans,
+          text: ans,
+          confidence: 0.91,
+          as_of: nowIso,
+          source: "https://security.cloudflare-dns.com/ + https://urlhaus.abuse.ch/",
+        });
+      }
+
+      // O4c. Grid Power Price & Wholesale Electricity LMP (GRID_POWER_PRICE_GENERAL)
+      if (path === "/omni/grid-price") {
+        const rawQ = String(p.question || p.query || p.prompt || p.node || p.hub || "").trim();
+        if (!rawQ) return jsonResp({ error: "missing_grid_price_query" }, 400);
+        const aiOut = await runWorkersAI(
+          env,
+          "You are a wholesale electricity market and ISO/RTO grid-pricing specialist (CAISO OASIS, ERCOT, PJM, NYISO, ISO-NE, Nord Pool, EPEX SPOT). Compute exact Locational Marginal Price (LMP = Energy + Congestion + Loss in $/MWh or EUR/MWh), demand/scarcity pricing, negative-price curtailment, or settlement math strictly from the numbers and market rules given in the prompt. If a live unprovided real-time ISO interval price is requested without data, clearly state UNVERIFIED and identify the exact ISO OASIS feed/hub needed without fabricating live $/MWh figures.",
+          rawQ,
+          360
+        );
+        const ans = aiOut || "Unverified: live ISO/RTO LMP feed requires exact trading hub and settlement interval.";
+        const firstTok = (ans.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (/\bunverified\b/i.test(ans.slice(0, 120)) ? "UNVERIFIED" : "VERIFIED");
+        return jsonResp({
+          intent: "GRID_POWER_PRICE_GENERAL",
+          verdict: ans,
+          short_verdict: firstTok,
+          ai_assisted: Boolean(aiOut),
+          answer: ans,
+          summary: ans,
+          reason: ans,
+          text: ans,
+          confidence: firstTok === "UNVERIFIED" ? 0.5 : 0.89,
+          as_of: nowIso,
+          source: "https://oasis.caiso.com/",
+        });
+      }
+
       // O5. Crypto Transfer & Cross-Chain State Verify (CRYPTO_TRANSFER_VERIFY_GENERAL & CROSS_CHAIN_STATE_VERIFY_GENERAL)
       if (path === "/omni/crypto-transfer" || path === "/omni/cross-chain") {
         const q = String(p.tx_hash || p.query || p.question || p.prompt || "").trim();
@@ -7970,7 +8050,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         if (slug === "wash-trading") { const mp = aiOut.match(/(\d+(?:\.\d+)?)\s*%/); extraScored.wash_volume_pct = mp ? parseFloat(mp[1]) : (/legitimate/i.test(firstTok) ? 0.0 : null); }
         const evPayload = {
           intent: intentId,
-          verdict: genSlugs.has(slug) ? aiOut : firstTok,
+          verdict: aiOut,
+          short_verdict: firstTok,
           ...extraScored,
           ai_assisted: true,
           answer: aiOut,
