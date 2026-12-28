@@ -1458,12 +1458,14 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             source: "https://api.honeypot.is",
           });
         }
-        // General non-EVM fraud/scam/phishing risk assessment
+        // General non-EVM fraud/scam/phishing risk assessment: AI-first so novel scam/BEC/lottery/payment fraud never false-negatives as LEGITIMATE
+        const aiFraud = await aiDomainFallback(env, "fraud, scam, phishing, social-engineering, and payment-abuse detection", subj, nowIso, { subject: subj.slice(0, 120) });
+        if (aiFraud) return aiFraud;
         const low = subj.toLowerCase();
         const highRiskPatterns = [
           [/honeypot|cannot sell|sell.?tax|99%|tradinglocked|rug.?pull|drainer|seed phrase|private key/, "malicious_contract_or_wallet_drainer"],
           [/phish|typosquat|paypa1|urgent|suspend|verify immediately|click here|2 hours|free airdrop|claim free|account locked|reset password/, "phishing_or_social_engineering"],
-          [/guaranteed|daily return|upfront.*fee|unlock fee|tax.*withdraw|pig.?butcher|advance.?fee|ponzi|double your/, "investment_or_advance_fee_scam"],
+          [/guaranteed|daily return|upfront.*fee|processing.*fee|wire.*fee|lottery|won \$|unlock fee|tax.*withdraw|pig.?butcher|advance.?fee|ponzi|double your/, "investment_or_advance_fee_scam"],
           [/wire.*change|reroute.*invoice|offshore|personal.*gmail|ceo.*urgent|gift card|bec\b|itunes card|western union|new bank account/, "business_email_compromise"],
           [/failed cvv|tor exit|multiple bin|card testing|2fa disabled|datacenter ip|dissolved|spoof|fake|forg|chargeback|velocity spike|stolen card|impossible travel|mismatched billing/, "account_takeover_or_payment_abuse"],
           [/poisoning|0-value|lookalike|unlimited.*permit|approve.*max/, "address_poisoning_or_permit_exploit"],
@@ -2784,7 +2786,16 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
 
       // 26. Corporate Registry — GLEIF LEI (with legalName/LEI/SEC/Wikipedia fallback)
       if (path === "/m/corp-gleif") {
-        const company = String(p.company || "Apple Inc").trim();
+        const rawQ = String(p.query || p.question || p.prompt || "").trim();
+        let company = String(p.company || p.entity || "").trim();
+        if (!company && rawQ) {
+          const mLei = rawQ.match(/\b([A-Z0-9]{20})\b/);
+          const quoted = rawQ.match(/['"`]([A-Za-z0-9][A-Za-z0-9&.,' -]{1,48})['"`]/);
+          const orgM = rawQ.match(/\b([A-Z][A-Za-z0-9&.,-]+(?:\s+[A-Z][A-Za-z0-9&.,-]+){0,3},?\s+(?:Inc\.?|Corp(?:oration)?\.?|LLC|Ltd\.?|PLC|AG|GmbH|Holdings|Group|Foundation|Bank|Labs))\b/);
+          const forM = rawQ.match(/\b(?:for|of|whether|check|verify)\s+([A-Z][A-Za-z0-9&.,' -]{2,42}?)(?:\s+(?:is\s+an?|lei|registration|jurisdiction|status|corporate|in\s+[A-Z])|[?!.,;]|$)/);
+          company = (mLei && mLei[1]) || (quoted && quoted[1]) || (orgM && orgM[1]) || (forM && forM[1]) || rawQ.replace(/^(?:look\s*up|find|check|verify|what\s+is)\s+/i, "").replace(/[?!.]+$/, "").split(/\s+/).slice(0, 5).join(" ");
+        }
+        if (!company) company = "Apple Inc";
         const jur = String(p.jurisdiction || "").trim();
         const gleifUrls = [
           `https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=${encodeURIComponent(company)}&page%5Bsize%5D=5`,
@@ -2796,7 +2807,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         let rec = null, gleifSucceeded = false;
         for (const u of gleifUrls) {
           try {
-            const d = await fetchJson(u);
+            const d = await fetchJson(u, { timeoutMs: 4500 });
             if (!d || (!Array.isArray(d.data) && !(d.data && typeof d.data === "object" && d.data.attributes))) {
               continue;
             }
@@ -2833,6 +2844,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             summary: ans,
             source: `https://search.gleif.org/#/record/${rec.id}`,
           });
+        }
+        if (rawQ) {
+          const aiCorp = await aiDomainFallback(env, "corporate registry lookup, LEI verification, and legal entity status", rawQ, nowIso, { legal_name: company });
+          if (aiCorp) return aiCorp;
         }
         if (!gleifSucceeded) {
           throw new Error(`GLEIF LEI API unavailable for "${company}"`);
@@ -3608,8 +3623,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           }
         }
         if ((!inv || !led) && combinedText) {
+          // Complex prose invoice/PO/3-way-match prompts (freight, partial credits, multi-line prose) -> AI forensic reconciliation first
+          const aiInv = await aiDomainFallback(env, "forensic invoice, purchase-order, and general-ledger reconciliation (compute exact totals, taxes, discounts, freight, and exact dollar discrepancies)", combinedText, nowIso, {});
+          if (aiInv) return aiInv;
           const cleanComb = stripRefs(combinedText);
-          // Extract labeled invoice vs ledger/PO/receipt amounts from cleaned text (invoice IDs already stripped!)
           const invM = cleanComb.match(/invoice[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)([\d,]+(?:\.\d+)?)/i) || cleanComb.match(/invoice[^$\u20ac\u00a3\d]{0,25}([\d,]+(?:\.\d+)?)/i);
           const ledM = cleanComb.match(/(?:ledger|purchase\s*order|po\b|receipt|settlement|payment|paid|booked|billed|erp|gl\b|bank)[^$\u20ac\u00a3\d]{0,45}(?:[$€£]|USD\s*|EUR\s*)?([\d,]+(?:\.\d+)?)/i);
           if (!inv && invM) inv = invM[1];
@@ -3829,14 +3846,15 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         let vendor = String(p.vendor || p.company || "").trim();
         let vatRaw = String(p.vat_number || p.vat || "").trim().toUpperCase().replace(/[\s.\-]/g, "");
         if (!vatRaw && rawQ) {
-          const vm = rawQ.toUpperCase().match(/\b(AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)[A-Z0-9]{7,13}\b/);
+          // Require at least 3 digits so normal English words like BENEFICIARY or DELIVERABLE never match as EU VAT IDs
+          const vm = rawQ.toUpperCase().match(/\b(AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)(?=[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d)[A-Z0-9]{7,13}\b/);
           if (vm) vatRaw = vm[0];
         }
         if (!vendor && rawQ) {
-          const cm = rawQ.match(/\b(?:vendor|company|supplier|entity|verify|check)\s+['"`]?([A-Z][A-Za-z0-9&.,' -]{2,42}?)(?:\s+(?:vat|lei|registration|status|active|in\s+[A-Z])|[?!.,;]|$)/i);
-          if (cm) vendor = cm[1].trim();
+          const orgM = rawQ.match(/\b([A-Z][A-Za-z0-9&.,-]+(?:\s+[A-Z][A-Za-z0-9&.,-]+){0,3}\s+(?:Inc\.?|Corp(?:oration)?\.?|LLC|Ltd\.?|PLC|AG|GmbH|Holdings|Group|Systems|Supply|Services))\b/);
+          if (orgM) vendor = orgM[1].trim();
         }
-        const m = vatRaw.match(/^([A-Z]{2})([A-Z0-9]{2,15})$/);
+        const m = vatRaw.match(/^([A-Z]{2})(?=[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d)([A-Z0-9]{4,15})$/);
         let valid = false, regName = "", regAddr = "", srcUrl = "https://ec.europa.eu/taxation_customs/vies/";
         if (m) {
           try {
@@ -3853,7 +3871,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             }
           } catch {}
         }
-        if (!regName && vendor) {
+        if (!regName && vendor && !/expired|mismatch|red\s*flag|bank|certificate|beneficiary|compliance|should\s+this/i.test(rawQ)) {
           try {
             const g = await fetchJson(`https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=${encodeURIComponent(vendor)}&page[size]=1`, { timeoutMs: 5000 });
             const rec = g && g.data && g.data[0];
@@ -3868,7 +3886,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           } catch {}
         }
         if (!m && !regName && rawQ) {
-          const aiFb = await aiDomainFallback(env, "vendor and VAT compliance", rawQ, nowIso, { vendor: vendor || null, vat_number: vatRaw || null });
+          const aiFb = await aiDomainFallback(env, "vendor due diligence, KYB onboarding, tax certificate, and VAT compliance verification", rawQ, nowIso, { vendor: vendor || null, vat_number: vatRaw || null });
           if (aiFb) return aiFb;
         }
         const ans = (m || regName)
@@ -4418,6 +4436,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           else if (/usd\s*coin|circle/i.test(fullQ)) assetRaw = "USDC";
           else if (/pax\s*gold/i.test(fullQ)) assetRaw = "PAXG";
           else if (/paypal/i.test(fullQ)) assetRaw = "PYUSD";
+        }
+        if (!assetRaw && fullQ) {
+          const aiRes = await aiDomainFallback(env, "asset reserve attestation, proof-of-reserves ratio, liability backing, and solvency audit", fullQ, nowIso, {});
+          if (aiRes) return aiRes;
         }
         if (!assetRaw) assetRaw = "WBTC";
         const sym = assetRaw.toUpperCase().split(/[\s/,()]+/)[0];
@@ -5110,7 +5132,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             riskScore = 0.5;
           }
         } else {
-          // Non-EVM subject: check domain/IP reputation if present + structured payment/fraud heuristic signals
+          // Non-EVM subject: check domain reputation if present, then use AI-first fraud risk analysis so chargebacks/velocity/scams never false-negative as LOW_RISK
           const domMatch = subject.match(/\b([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+)\b/);
           if (domMatch && !/^\d+\.\d+$/.test(domMatch[1])) {
             const host = domMatch[1].toLowerCase();
@@ -5125,11 +5147,14 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
               }
             } catch {}
           }
+          const aiCtx = signals.length ? `${subject}\n[Live DNS Threat Context: ${signals.join("; ")}]` : subject;
+          const aiRisk = await aiDomainFallback(env, "fraud risk scoring, payment/chargeback abuse, account takeover, and financial crime assessment", aiCtx, nowIso, { subject: subject.slice(0, 80) });
+          if (aiRisk) return aiRisk;
           const lower = subject.toLowerCase();
           const rules = [
             [/\b(gift\s*card|itunes\s*card|western\s*union|wire\s*urgently|seed\s*phrase|private\s*key|send\s*btc\s*to\s*unlock)\b/i, "High-risk irreversible payment / credential solicitation pattern", 0.88],
             [/\b(impersonat|spoof|typosquat|lookalike\s*domain|fake\s*invoice|bec\b|business\s*email\s*compromise)\b/i, "Impersonation / spoofed identity signal", 0.82],
-            [/\b(sanction|ofac|darknet|ransomware|mixer|tornado|chargeback\s*spike|stolen\s*card|bin\s*attack)\b/i, "Sanctions / financial crime / card-testing indicator", 0.85],
+            [/\b(sanction|ofac|darknet|ransomware|mixer|tornado|chargeback|disposable\s*email|stolen\s*card|bin\s*attack)\b/i, "Sanctions / financial crime / chargeback / card-testing indicator", 0.85],
             [/\b(new\s*account|vpn\s*mismatch|high\s*velocity|unverified\s*bank|beneficiary\s*change|offshore\s*shell)\b/i, "Elevated velocity or unverified account change signal", 0.55],
           ];
           for (const [re, desc, w] of rules) {
@@ -6008,10 +6033,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const ans = "Cloudflare Workers CPU limits measure active JavaScript execution time only; time spent waiting on upstream network fetch/I/O does not count against the CPU time quota.";
           return jsonResp({ category: "workers_limits", verdict: "COMPLIANT", answer: ans, summary: ans, reason: ans, confidence: 0.94, as_of: nowIso, source: "https://developers.cloudflare.com/workers/platform/limits/" });
         }
-        // 6) General Cloud Quota / Utilization / Budget Audit (CPU/RAM/Storage/Budget %)
-        const pctMatches = [...q.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map((m) => parseFloat(m[1]));
+        // 6) General Cloud Quota / Utilization / Capacity / Budget Audit -> AI-first (avoid fragile regex grabbing idle% or unrelated node/pod counts)
+        const aiCloud = await aiDomainFallback(env, "cloud resource usage, Kubernetes cluster capacity, utilization, rightsizing, and FinOps cost/quota auditing", q, nowIso, { category: "general_cloud_audit" });
+        if (aiCloud) return aiCloud;
         const usdMatches = [...q.matchAll(/\$\s*([\d,]+(?:\.\d+)?)/g)].map((m) => parseFloat(m[1].replace(/,/g, "")));
-        const unitMatches = [...q.matchAll(/(\d+(?:\.\d+)?)\s*(vcpus?|cores?|gb|gib|tb|tib|mb|pods?|nodes?|instances?)\b/gi)];
         if (usdMatches.length >= 2) {
           const actual = usdMatches[0], budget = usdMatches[1];
           const over = actual > budget;
@@ -6020,26 +6045,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const ans = `Cloud spend audit: observed spend $${actual.toLocaleString("en-US")} vs budget $${budget.toLocaleString("en-US")} (${pct.toFixed(1)}% of budget) — ${over ? `OVER_BUDGET by $${delta.toFixed(2)}` : `WITHIN_BUDGET with $${Math.abs(delta).toFixed(2)} remaining`}.`;
           return jsonResp({ category: "budget_audit", actual_usd: actual, budget_usd: budget, utilization_pct: Number(pct.toFixed(2)), verdict: over ? "EXCEEDED" : "WITHIN_LIMIT", answer: ans, summary: ans, reason: ans, confidence: 0.93, as_of: nowIso, source: "deterministic-cloud-finops" });
         }
-        if (pctMatches.length >= 1) {
-          const obs = pctMatches[0];
-          const thresh = pctMatches.length >= 2 ? pctMatches[1] : (/idle|underutil|right.?siz|waste/.test(ql) ? 15 : 80);
-          const isIdle = obs < 15 && /idle|underutil|right.?siz|waste|cpu|util/.test(ql);
-          const isOver = pctMatches.length >= 2 ? obs > thresh : obs >= 85;
-          const verdict = isOver ? "EXCEEDED" : isIdle ? "UNDERUTILIZED" : "WITHIN_LIMIT";
-          const ans = `Cloud utilization audit: observed utilization is ${obs.toFixed(1)}% against ${thresh.toFixed(1)}% threshold — status ${verdict}${isOver ? ` (exceeds threshold by ${(obs - thresh).toFixed(1)} percentage points)` : isIdle ? " (candidate for rightsizing / downscaling)" : " (healthy operating headroom)"}.`;
-          return jsonResp({ category: "utilization_audit", observed_pct: obs, threshold_pct: thresh, verdict, answer: ans, summary: ans, reason: ans, confidence: 0.91, as_of: nowIso, source: "deterministic-cloud-finops" });
-        }
-        if (unitMatches.length >= 2) {
-          const used = parseFloat(unitMatches[0][1]), cap = parseFloat(unitMatches[1][1]);
-          const u = unitMatches[0][2];
-          const ratio = cap > 0 ? (used / cap) * 100 : 0;
-          const over = used > cap;
-          const ans = `Cloud capacity audit: ${used} ${u} consumed out of ${cap} ${unitMatches[1][2]} allocated (${ratio.toFixed(1)}% utilization) — ${over ? "QUOTA_EXCEEDED" : "WITHIN_QUOTA"}.`;
-          return jsonResp({ category: "quota_audit", used, capacity: cap, utilization_pct: Number(ratio.toFixed(2)), verdict: over ? "EXCEEDED" : "WITHIN_LIMIT", answer: ans, summary: ans, reason: ans, confidence: 0.9, as_of: nowIso, source: "deterministic-cloud-finops" });
-        }
-        const aiCloud = await aiDomainFallback(env, "cloud resource usage, Kubernetes scaling, and FinOps cost/quota", q, nowIso, { category: "general_cloud_audit" });
-        if (aiCloud) return aiCloud;
-        const genAns = `Cloud resource usage assessment for "${q.slice(0, 120)}": verify actual vCPU, memory, storage, and egress metrics against allocated quota and budget thresholds; no overage threshold breach was explicitly triggered by the supplied figures.`;
+        const genAns = `Cloud resource usage assessment for "${q.slice(0, 120)}": verify actual vCPU, memory, storage, and egress metrics against allocated quota and budget thresholds.`;
         return jsonResp({ category: "general_cloud_audit", verdict: "UNVERIFIED", answer: genAns, summary: genAns, reason: genAns, confidence: 0.7, as_of: nowIso, source: "deterministic-cloud-finops" });
       }
 
@@ -6914,6 +6920,11 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           if (swc === "SWC-107" && hasNonReentrant) continue;
           if (re.test(q)) findings.push(`[${sev} ${swc}] ${desc}`);
         }
+        if (findings.length === 0) {
+          // Never blindly stamp SAFE when regexes miss (e.g. missing access control on transferOwnership/init/upgradeTo, logic bugs, unchecked ERC20, flash loans)
+          const aiSc = await aiDomainFallback(env, "smart contract security auditing (Solidity/Vyper/EVM vulnerabilities, missing access control, reentrancy, oracle manipulation, signature replay, arithmetic and logic bugs)", q, nowIso, {});
+          if (aiSc) return aiSc;
+        }
         const vuln = findings.length > 0;
         const verdict = vuln ? "VULNERABLE" : "SAFE";
         const ans = vuln
@@ -7159,10 +7170,12 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const tr = parseFloat(mTransit[1]), due = parseFloat(mDue[1]);
           if (tr > due) { factors.push(`eta_${tr}d_exceeds_deadline_${due}d`); riskScore = Math.max(riskScore, 0.90); }
           else if (due - tr <= 1) { factors.push("tight_buffer_le_1d"); riskScore += 0.20; }
+        } else {
+          // Use AI-first nuanced supply-chain delay risk analysis (passing any matched heuristics as hints)
+          const aiShip = await aiDomainFallback(env, "supply-chain, maritime, customs, and freight shipment delay risk assessment (start with HIGH, MEDIUM, or LOW risk level and cite concrete drivers)", q, nowIso, { risk_factors: factors });
+          if (aiShip) return aiShip;
         }
         if (factors.length === 0 && !(mTransit && mDue)) {
-          const aiFb = await aiDomainFallback(env, "supply-chain shipment delay risk", q, nowIso, { risk_factors: [] });
-          if (aiFb) return aiFb;
           const ans = `Unverified: live maritime/port congestion and carrier schedule telemetry are not connected. Supply active disruption events or explicit transit ETA and delivery deadline days for deterministic delay-risk scoring.`;
           return jsonResp({ risk_level: "UNVERIFIED", risk_score: null, verdict: "UNVERIFIED", risk_factors: [], answer: ans, summary: ans, reason: ans, confidence: 0.2, as_of: nowIso, source: "deterministic-supplychain-risk" });
         }
@@ -7252,9 +7265,11 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const ans = `Server uptime SLA audit (${days} days = ${totalMin.toLocaleString("en-US")} min): realized uptime ${actual.toFixed(4)}% with ${downMin} min outage vs ${budgetMin.toFixed(2)} min error budget for ${target}% target — ${verdict}.`;
           return jsonResp({ mode: "sla_math", period_days: days, target_sla_pct: target, realized_uptime_pct: Number(actual.toFixed(4)), error_budget_minutes: Number(budgetMin.toFixed(2)), downtime_minutes: downMin, verdict, answer: ans, summary: ans, reason: ans, confidence: 0.98, as_of: nowIso, source: "https://sre.google/sre-book/service-level-objectives/" });
         }
-        // 2) Live HTTP reachability probe when a URL or domain is given
-        const mUrl = q.match(/https?:\/\/[^\s,;)"]+/i) || q.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i);
-        if (mUrl && !/^\d+\.\d+$/.test(mUrl[0])) {
+        // 2) Live HTTP reachability probe ONLY when prompt explicitly targets a real public URL/host and is NOT an SLA compliance/downtime audit scenario
+        const isSlaScenario = /\b(sla|slo|error\s*budget|downtime|outage|credit|tier|breach|compliant|compliance|availability|uptime\s*target|99\.\d|maintenance\s*window|minutes?|hours?|seconds?)\b/i.test(ql);
+        const mUrl = q.match(/https?:\/\/[^\s,;)"]+/i) || (!isSlaScenario ? q.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i) : null);
+        const isPlaceholderHost = mUrl && /(example\.(com|org|net)|localhost|\.local\b|\.internal\b|\.corp\b|\.invalid\b|^v?\d+\.\d+)/i.test(mUrl[0]);
+        if (mUrl && !isSlaScenario && !isPlaceholderHost && !/^\d+\.\d+$/.test(mUrl[0])) {
           const probeUrl = mUrl[0].startsWith("http") ? mUrl[0] : `https://${mUrl[0]}`;
           const t0 = Date.now();
           try {
@@ -7270,7 +7285,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             return jsonResp({ mode: "live_probe", target: probeUrl, http_status: 0, latency_ms: ms, up: false, verdict: "DOWN", answer: ans, summary: ans, reason: ans, confidence: 0.92, as_of: nowIso, source: probeUrl });
           }
         }
-        const aiUp = await aiDomainFallback(env, "server uptime and SLA error-budget monitoring", q, nowIso, {});
+        const aiUp = await aiDomainFallback(env, "SRE SLA compliance, uptime percentage, error-budget math (e.g. 99.9% over 30 days = 43.2 min; 99.95% = 21.6 min; 99.99% = 4.32 min), and service-credit auditing", q, nowIso, {});
         if (aiUp) return aiUp;
         const ans = `Server uptime assessment: verify HTTP 2xx/3xx reachability, TLS validity, and realized availability ((total_min - downtime_min)/total_min) against the SLA error budget.`;
         return jsonResp({ verdict: "UNVERIFIED", answer: ans, summary: ans, reason: ans, confidence: 0.75, as_of: nowIso, source: "https://sre.google/sre-book/service-level-objectives/" });
@@ -7479,28 +7494,51 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           [/champions\s*league|\bucl\b/, "soccer/uefa.champions", "UCL"],
         ];
         let picked = leagues.find(([re]) => re.test(ql));
+        // Parse explicit date in query (YYYY-MM-DD or Month DD[, YYYY]) so ESPN fetches that exact game day instead of today's unplayed 0-0 games
+        let espnDate = "";
+        const mIsoDate = q.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+        const mMonDate = q.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(20\d{2}))?\b/i);
+        const monMap = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12" };
+        if (mIsoDate) {
+          espnDate = `${mIsoDate[1]}${mIsoDate[2]}${mIsoDate[3]}`;
+        } else if (mMonDate) {
+          const mm = monMap[mMonDate[1].slice(0, 3).toLowerCase()];
+          const dd = String(parseInt(mMonDate[2], 10)).padStart(2, "0");
+          const yy = mMonDate[3] || nowIso.slice(0, 4);
+          espnDate = `${yy}${mm}${dd}`;
+        }
         const scoreboards = [];
         const targets = picked ? [picked] : [leagues[0], leagues[1], leagues[4]];
+        const dateParam = espnDate ? `?dates=${espnDate}` : "";
         await Promise.all(targets.map(async ([, ep, label]) => {
           try {
-            const d = await cachedFetchJson(`https://site.api.espn.com/apis/site/v2/sports/${ep}/scoreboard`, { timeoutMs: 4500 }, 60000);
-            for (const ev of (d.events || []).slice(0, 12)) {
+            const d = await cachedFetchJson(`https://site.api.espn.com/apis/site/v2/sports/${ep}/scoreboard${dateParam}`, { timeoutMs: 4500 }, 60000);
+            for (const ev of (d.events || []).slice(0, 16)) {
               const comp = (ev.competitions && ev.competitions[0]) || {};
               const cs = comp.competitors || [];
               const home = cs.find((c) => c.homeAway === "home") || cs[0];
               const away = cs.find((c) => c.homeAway === "away") || cs[1];
               if (!home || !away) continue;
+              const completed = Boolean(ev.status?.type?.completed);
+              const hs = Number(home.score ?? 0), as_ = Number(away.score ?? 0);
               const line = `[${label}] ${away.team?.displayName || ""} ${away.score ?? "?"} @ ${home.team?.displayName || ""} ${home.score ?? "?"} (${ev.status?.type?.shortDetail || ev.status?.type?.description || ""})`;
-              scoreboards.push({ label, line, text: line.toLowerCase(), date: ev.date || "" });
+              scoreboards.push({ label, line, text: line.toLowerCase(), date: ev.date || "", completed, started: completed || hs > 0 || as_ > 0, homeName: (home.team?.displayName || "").toLowerCase(), awayName: (away.team?.displayName || "").toLowerCase() });
             }
           } catch {}
         }));
-        const qWords = ql.split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !["what","score","game","match","result","winner","final","between","today","latest","check","verify","live"].includes(w));
-        const matched = scoreboards.filter((s) => qWords.some((w) => s.text.includes(w)));
-        if (matched.length > 0) {
-          const topLines = matched.slice(0, 4).map((m) => m.line);
-          const ans = `ESPN live scoreboard match: ${topLines.join(" | ")} (checked ${nowIso.slice(0, 16)} UTC).`;
-          const scoreNums = matched[0].line.match(/\b(\d+)\s*@\s*.*?\b(\d+)\b/);
+        const qWords = ql.split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !["what","who","when","where","score","game","match","result","winner","final","between","today","latest","check","verify","live","december","november","october","january","february","march","april","june","july","august","september","beat","played","against"].includes(w));
+        const asksResult = /\b(won|winner|final|score|defeat|beat|result|overtime|spread|cover)\b/i.test(ql);
+        const scoredMatches = scoreboards.map((s) => {
+          const hitHome = qWords.some((w) => s.homeName.includes(w));
+          const hitAway = qWords.some((w) => s.awayName.includes(w));
+          const hits = (hitHome ? 1 : 0) + (hitAway ? 1 : 0);
+          return { ...s, hits };
+        }).filter((s) => s.hits >= 2 || (s.hits === 1 && (!asksResult || s.started)));
+        scoredMatches.sort((a, b) => b.hits - a.hits || (b.completed ? 1 : 0) - (a.completed ? 1 : 0));
+        if (scoredMatches.length > 0) {
+          const topLines = scoredMatches.slice(0, 3).map((m) => m.line);
+          const ans = `ESPN scoreboard verified: ${topLines.join(" | ")} (checked ${nowIso.slice(0, 16)} UTC).`;
+          const scoreNums = scoredMatches[0].line.match(/\b(\d+)\s*@\s*.*?\b(\d+)\b/);
           return jsonResp({ matches: topLines, home_score: scoreNums ? Number(scoreNums[2]) : 0, away_score: scoreNums ? Number(scoreNums[1]) : 0, verdict: "VERIFIED", answer: ans, summary: ans, reason: ans, as_of: nowIso, source: "https://site.api.espn.com/" });
         }
         const aiSports = await runWorkersAI(
@@ -7718,8 +7756,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const ans = `Transaction ${txHash} was not found on ${chainsToTry.slice(0, 4).join(", ")} public RPC nodes.`;
           return jsonResp({ tx_hash: txHash, confirmed: false, verdict: "NOT_FOUND", answer: ans, summary: ans, reason: ans, as_of: nowIso, source: primaryRpc(chainHint) });
         }
-        // Live cross-chain block height check if asked about chain state/finality
-        if (/block\s*(?:height|number)|latest\s*block|chain\s*state|bridge/i.test(q)) {
+        // Live block height check ONLY when explicitly asking for current/latest block height (not bridge/mint/burn/state verification scenarios)
+        if (/^(?:what\s+is\s+)?(?:the\s+)?(?:current|latest)\s+block\s*(?:height|number)\b/i.test(q) && !/bridge|mint|burn|merkle|finality|receipt|cctp|discrepanc/i.test(q)) {
           const bn = await rpcCall(chainHint, "eth_blockNumber", []).catch(() => null);
           if (bn) {
             const h = parseInt(bn, 16);
