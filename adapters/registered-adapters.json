@@ -1255,5 +1255,39 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": 1
+  },
+  "v6_MEDIA_FORENSIC_VERIFY": {
+    "intent": "MEDIA_FORENSIC_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_MEDIA_FORENSIC_VERIFY.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0xa313d9709b4dfb629fb2b6e5bf8efc7ca90a6c7d5e4b35ea957a5415b967ef18",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8b3ed8e681b89bc3476dc4335b98fc718f9c41d1/adapters/v6_natural/v6_MEDIA_FORENSIC_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_MEDIA_FORENSIC_VERIFY",
+    "registrationId": 2319,
+    "txHash": "0x2a4b28c924c82ca5f3c07eb888bc621796bec25dcc3241bf3f67707acb9f7f96",
+    "status": "0x1",
+    "net_gain_pct": 16.24,
+    "tuned_ext_acc": 83.12,
+    "wise_w": 0.5,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
+  },
+  "v6_ONCHAIN_TX_LOOKUP": {
+    "intent": "ONCHAIN_TX_LOOKUP",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_ONCHAIN_TX_LOOKUP.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x7d4de5cee92c36a09e21cfa5808bbefb70bf2071b672dcf32de6612f2d692c80",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/db0a5c9f0f677a6af0f74be50e6889a23609cdbd/adapters/v6_natural/v6_ONCHAIN_TX_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_ONCHAIN_TX_LOOKUP",
+    "registrationId": 2320,
+    "txHash": "0x35aebc54c459887176b58d6de838d782c4ca2c12daad02021fc26731eab5c996",
+    "status": "0x1",
+    "net_gain_pct": 31.25,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr6e5",
+    "guard_drop_pairs": 0
   }
 }
