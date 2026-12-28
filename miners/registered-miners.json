@@ -1415,11 +1415,15 @@
       "TEXT_SUMMARIZATION_GENERAL",
       "TEXT_GENERATION_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-01.yaml",
-    "yamlHash": "0xcd2037a61f86274fd17fcba453a3ad982d497dbc7ab066a978b578103adf9642",
-    "txHash": "0xfc4aa6335d47068bc233aa83f2a15d42473366bc41700131047e886f559d89af",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-01.yaml",
+    "yamlHash": "0xd0d55906ccb8f5f17ffed3590b8c8383b8a1e77c42c4d232b998eaf0478d4a6b",
+    "txHash": "0xd36a17c6996d0cdc023566956c6acd7140cdd97182b71918edd49044eef67349",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7408
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-02": {
     "slug": "bc-s2p2-micro-02",
@@ -1428,11 +1432,15 @@
       "CHAT_COMPLETION_GENERAL",
       "LANGUAGE_GENERATION_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-02.yaml",
-    "yamlHash": "0x1fc5da90f501f8884ec8de24acaabd5db3eb9079a9f91336fc5c39ee6da1a259",
-    "txHash": "0x74980b46dada3838daba848d5ef5c921886a54f8ec2cb2708290840600f360cf",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-02.yaml",
+    "yamlHash": "0x118e26fc2003f34c88917751302b1fabb12d077ce2d26c24e8d24a5d15b41a95",
+    "txHash": "0xe5eb3ac65178035fc1fe1edad3d58d96d18ac7f17c8c544f3d0b0908aabb3169",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7409
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-03": {
     "slug": "bc-s2p2-micro-03",
@@ -1441,11 +1449,15 @@
       "LANGUAGE_TRANSLATION_GENERAL",
       "QUESTION_ANSWERING_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-03.yaml",
-    "yamlHash": "0xdfb53e0ce0309f13130ab299b8628e0fab457b112ac176c70f4fdcf2e7ce6e1e",
-    "txHash": "0x76b10a778e2f4d30ecafcf8da20b63a9cc46adceba64b93dab220c7721adfa04",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-03.yaml",
+    "yamlHash": "0x06b11fd1ef2873af37716c2f1734ed738cc0272a3d0181198cb94e90bb996cb0",
+    "txHash": "0x475452bdfe429a5b154e94a3014b81a912fbc3ac40a6829d497bc6c33dc686df",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7410
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-04": {
     "slug": "bc-s2p2-micro-04",
@@ -1454,11 +1466,15 @@
       "CONTENT_EXTRACTION_GENERAL",
       "KEYWORD_EXTRACTION_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-04.yaml",
-    "yamlHash": "0x6339f2096594025321d0c130981f63cabfe0892fb5675f886439fecef4e473f0",
-    "txHash": "0x4807e8968d80d16c04e5eac388f83df043d7b7937f3f49044433443607530d9f",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-04.yaml",
+    "yamlHash": "0xe3a88cac13ff5311e1b89c014ce7759b1a5efbe6de7ec2641700ffe16a683a9c",
+    "txHash": "0xb00035d3c26cb3acd7a01d8f95f9946e676709aa8e48062e236f24fa939bb44e",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7411
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-05": {
     "slug": "bc-s2p2-micro-05",
@@ -1467,11 +1483,15 @@
       "ENTITY_EXTRACTION_GENERAL",
       "PORT_SCAN_AUDIT_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-05.yaml",
-    "yamlHash": "0x63314a40b0d0acc795e57ad0ea9c532c3b118f8da03665a70869886b11c7cef4",
-    "txHash": "0x718652f3acdc8671859fa08d0bb9f883b7eb308a77c75602a159a9a5f493053b",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-05.yaml",
+    "yamlHash": "0xbf420456e1153d9c6524b15f6b6aa33f5be78971af4f3db483b1062ca9ac787c",
+    "txHash": "0xdcd2b18354512fe9872fe106b5b4fcd81700b166ec6dde33062e99c494f8633f",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7412
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-06": {
     "slug": "bc-s2p2-micro-06",
@@ -1493,11 +1513,15 @@
       "SOCIAL_BOT_DETECTION_GENERAL",
       "CREDIT_SCORE_VERIFY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-07.yaml",
-    "yamlHash": "0xe4add7979b3fe0821b88db0340c8eba087156427af80ec2aadccc5f835362035",
-    "txHash": "0x5439eff6e113eeacb5aa480f41c2addfa688eefe42216082be6551a6bd8e10de",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-07.yaml",
+    "yamlHash": "0xdb86b28a53fb43feed16f373424a93788e0b629fc6cf479564b46d961c69a83a",
+    "txHash": "0x418a6c68a5babb9ae36cda703159d06ce1659a3f62f5bb6d65a67e65eece9c67",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7414
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-08": {
     "slug": "bc-s2p2-micro-08",
@@ -1532,11 +1556,15 @@
       "THREAT_IP_REPUTATION_GENERAL",
       "B2B_IDENTITY_ENRICHMENT_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-10.yaml",
-    "yamlHash": "0xe9bf4c253c3d5d19471bc9bb0e7aa19a47fb8aedcf29fa31113290088e3cf492",
-    "txHash": "0x30c45cc8e5d7f774f360c1db60826dcd0f4af283b1710c0eaf745f26e1cbae92",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-10.yaml",
+    "yamlHash": "0x833b08ae9aa3f0bdf2442ab0b188160a94d79c429b0e9968ff4dfe0fde9aacea",
+    "txHash": "0x74672f7c05d95d7b937246ee2d0c6c6c0a5a8d725596f2192fa80f7b699101f9",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7417
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-11": {
     "slug": "bc-s2p2-micro-11",
@@ -1571,11 +1599,15 @@
       "EMBEDDING_GENERATION_GENERAL",
       "IMAGE_CAPTIONING_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-13.yaml",
-    "yamlHash": "0x27fdad4f32e9ec2463e62907728c5127bc9156f46dd7f56adadcd38c5ed7f98d",
-    "txHash": "0xc2ae32d008258dbf6f107d00ad1019af3aff69e10d2c5af0a7d469bd79b66955",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-13.yaml",
+    "yamlHash": "0x19207aa02d4a483fa71a9b7e965eceadce2a6b93363064871afce52775943976",
+    "txHash": "0x9346babdbadcdae06f4c6967a921e56ec3a06630860e6a3a538aa09c5b480a1a",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7420
+    ],
+    "status": "0x1"
   },
   "bc-s2p2-micro-14": {
     "slug": "bc-s2p2-micro-14",
@@ -1584,10 +1616,14 @@
       "TRAVEL_DISRUPTION_GENERAL",
       "DATACENTER_TELEMETRY_VERIFY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/c3a5720e371eab075a17827defdf7a41eaaaca3b/miners/bc-s2p2-micro-14.yaml",
-    "yamlHash": "0x17c10cb2fc15d4b02371870a06da419eefac8dc2aad3b49460994eabfafb98d4",
-    "txHash": "0x42375ed9269c0ed5cc956ea0de493cf26033a92c817081f6711fefe2f88a7483",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/31cfbb4b27cd841d257fff8610fca4199e455823/miners/bc-s2p2-micro-14.yaml",
+    "yamlHash": "0x72cc58c3b7a236e09dcb2701b82871b7ec611eed89b3edcca9cbe332257d4865",
+    "txHash": "0x0c8738ecf4c71de62fc4d8b28b510aaabee75a48801545ae27545586feb30f2a",
     "minPriceUusdc": 10000,
-    "route": "/omni/*"
+    "route": "/omni/*",
+    "previousIds": [
+      7421
+    ],
+    "status": "0x1"
   }
 }
