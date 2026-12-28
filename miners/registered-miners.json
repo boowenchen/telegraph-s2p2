@@ -2110,5 +2110,233 @@
     "txHash": "0xa38000375b9da5d865d1f06083c3f018f0d23622f86a09851e41ee8dbfcc11a8",
     "minPriceUusdc": 10000,
     "route": "/omni/eval/video-verification"
+  },
+  "bc-s2p2-r01": {
+    "slug": "bc-s2p2-r01",
+    "registrationId": 7541,
+    "intents": [
+      "AI_TEXT_DETECTION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r01.yaml",
+    "yamlHash": "0xdc621fea5d163a9cbca9f86149543694d231cc30e87c6061e176ef449c3561da",
+    "txHash": "0x16c136a967c2dbe27c90fd37bdff3433562dc0179bb9887739e56c7d2d0970c5",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/ai-text-detection"
+  },
+  "bc-s2p2-r02": {
+    "slug": "bc-s2p2-r02",
+    "registrationId": 7542,
+    "intents": [
+      "CREDIT_SCORE_VERIFY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r02.yaml",
+    "yamlHash": "0x2700d8e2ef65ca6caca2ee1b40a298a69dd9eff245e989c5630d461903409688",
+    "txHash": "0x1f3387e45fd4d40113612ff4d5611fde91ed7ea9a7271e0675424439b276926e",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/credit-score-verify"
+  },
+  "bc-s2p2-r03": {
+    "slug": "bc-s2p2-r03",
+    "registrationId": 7543,
+    "intents": [
+      "DEEPFAKE_DETECTION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r03.yaml",
+    "yamlHash": "0xd601201ba8977f403c7c8ed1179ed1418f53ac00fa511526f0b9d1bebb18cef2",
+    "txHash": "0xa1da00b8cfeefeae0225a74a567f3266e9c830b7eb74588475125da2587d1303",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/deepfake-detect"
+  },
+  "bc-s2p2-r04": {
+    "slug": "bc-s2p2-r04",
+    "registrationId": 7544,
+    "intents": [
+      "ENTITY_EXTRACTION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r04.yaml",
+    "yamlHash": "0x8637163940a32502001a4f1bd8b38520ad7e47e490fff99ed15691c98a65e688",
+    "txHash": "0xdd5a7fda9489e69a681d68bcc1dd517717972e71c5d24137022f2f977cfd2cf7",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/entity-extraction"
+  },
+  "bc-s2p2-r05": {
+    "slug": "bc-s2p2-r05",
+    "registrationId": 7545,
+    "intents": [
+      "EVENT_OUTCOME_RESOLUTION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r05.yaml",
+    "yamlHash": "0xb7bb82080cb415ab65bb05313c27d42a9d9af491ce4e46a675df6365614d8efb",
+    "txHash": "0x6d6f6517d51d4071486380615e11751bd097482e98adc6f61d3103ea345c7bf7",
+    "minPriceUusdc": 10000,
+    "route": "/omni/event-outcome"
+  },
+  "bc-s2p2-r06": {
+    "slug": "bc-s2p2-r06",
+    "registrationId": 7546,
+    "intents": [
+      "FLIGHT_AVAILABILITY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r06.yaml",
+    "yamlHash": "0x3a117b297d11969c4307e061658a503abe0144d216d37a67ad78d14724cbfecf",
+    "txHash": "0x0dc93481d2194f7735654bf952754751e05b1f5ed553d6dd56b9fffdb52963d5",
+    "minPriceUusdc": 10000,
+    "route": "/omni/flight-status"
+  },
+  "bc-s2p2-r07": {
+    "slug": "bc-s2p2-r07",
+    "registrationId": 7547,
+    "intents": [
+      "HOTEL_AVAILABILITY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r07.yaml",
+    "yamlHash": "0x1161fccf8a2c6a07f8879c1dcbcb6c4067930822a97cf194795570a53f779c72",
+    "txHash": "0x757c44765895119a50bb6a65f6c5f42b4d3c5667c3fb3b0e3fbe539c25809032",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/hotel-availability"
+  },
+  "bc-s2p2-r08": {
+    "slug": "bc-s2p2-r08",
+    "registrationId": 7548,
+    "intents": [
+      "IMAGE_VERIFICATION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r08.yaml",
+    "yamlHash": "0xc378b06a88afb106aae03d5f32ac52fe31c6006de62ce312041fd0f7b52a9c21",
+    "txHash": "0xfca8910013ea280ff47c54fe494bccf90aa1f3551da60f46beab9cc0fbb0c60f",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/image-verification"
+  },
+  "bc-s2p2-r09": {
+    "slug": "bc-s2p2-r09",
+    "registrationId": 7549,
+    "intents": [
+      "PACKAGE_STATUS_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r09.yaml",
+    "yamlHash": "0xbd74bbb7bfc49725cd6660535da90234eb047ef30025592fb06ae9a7e5d9ff09",
+    "txHash": "0x2b741025d887bb2cf5ebe3edd35715bd7ac24d1af6487f461c1eb1efe21fc2c6",
+    "minPriceUusdc": 10000,
+    "route": "/m/package-status"
+  },
+  "bc-s2p2-r10": {
+    "slug": "bc-s2p2-r10",
+    "registrationId": 7550,
+    "intents": [
+      "SEMANTIC_SIMILARITY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r10.yaml",
+    "yamlHash": "0xf59937a7ae1f2724af634183b597e72bc4509e061a0e02bd646e38bede197d22",
+    "txHash": "0x628a9f55114860984b93f92c2444074e4f2c82fa7646a02be246fce3bdc8bdbb",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/semantic-similarity"
+  },
+  "bc-s2p2-r11": {
+    "slug": "bc-s2p2-r11",
+    "registrationId": 7551,
+    "intents": [
+      "SHIP_RATE_ETA_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r11.yaml",
+    "yamlHash": "0x3688dc252f1629909739fee200cb48cca8286e02d02008f8fd66b05d7ce99954",
+    "txHash": "0x8a16541a092773d39bbf7ebb898e6691c504adfdc22ce7fb33cb9e12f71c5c17",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/ship-rate-eta"
+  },
+  "bc-s2p2-r12": {
+    "slug": "bc-s2p2-r12",
+    "registrationId": 7552,
+    "intents": [
+      "SPEECH_TO_TEXT_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r12.yaml",
+    "yamlHash": "0xe8c68cc320f7042688d0bad0da61cc45be187e67f0dd4ac3dc108fe6ce563d73",
+    "txHash": "0x716000a46d2bba331f4cfd4b873ed921b89541f83d5c1d68f05ecf5e68ea328e",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/speech-to-text"
+  },
+  "bc-s2p2-r13": {
+    "slug": "bc-s2p2-r13",
+    "registrationId": 7553,
+    "intents": [
+      "SPORTS_SCORE_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r13.yaml",
+    "yamlHash": "0xc19fd075c72f3cb51f02a390d1cb1badcec91a4bf04567657e7c8e0d2595553a",
+    "txHash": "0xc06545f1d41bc9501f723b34df90ffa289f51811b0fa4f0cca683cc2668e4a2b",
+    "minPriceUusdc": 10000,
+    "route": "/omni/sports-score"
+  },
+  "bc-s2p2-r14": {
+    "slug": "bc-s2p2-r14",
+    "registrationId": 7554,
+    "intents": [
+      "STORM_ALERT_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r14.yaml",
+    "yamlHash": "0x8f776a152fb70768ea75e7edfec64868d18e548721792b15495fd682be2d2ba8",
+    "txHash": "0xa7bbb8f972fd5b4a99dfd670b94bc04842e75f212096649cd2915f9a881fcf75",
+    "minPriceUusdc": 10000,
+    "route": "/m/storm-alert"
+  },
+  "bc-s2p2-r15": {
+    "slug": "bc-s2p2-r15",
+    "registrationId": 7555,
+    "intents": [
+      "TEXT_AUTHENTICITY_CHECK_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r15.yaml",
+    "yamlHash": "0x86fbae11c34ea0de2947f7cd8b3c46ef30572670f22206a5f52a594485531001",
+    "txHash": "0x65be8d8972998dd37a31f22371379f7bcc6f221938b43e488a655544f0b83133",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/text-authenticity"
+  },
+  "bc-s2p2-r16": {
+    "slug": "bc-s2p2-r16",
+    "registrationId": 7556,
+    "intents": [
+      "TEXT_GENERATION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r16.yaml",
+    "yamlHash": "0x65dd0cd64bdec6289dfb3336639cb888419390f8b06ffab12a98aae66c4d1ecc",
+    "txHash": "0xd9cc3c805d0b7631ce4d50fb85f1147eda00572a19b4f0547c5c83a37a01fe36",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/text-generation"
+  },
+  "bc-s2p2-r17": {
+    "slug": "bc-s2p2-r17",
+    "registrationId": 7557,
+    "intents": [
+      "TEXT_SUMMARIZATION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r17.yaml",
+    "yamlHash": "0xb9806bf0238ba9670921d5814e7c4888995e9ac825e6ab9311bd0ac22a3f05b0",
+    "txHash": "0x8629d1d492f75497af68d938f4b1a84f71791e80c6c1ea3f9c72d64ffd4a5d93",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/text-summarization"
+  },
+  "bc-s2p2-r18": {
+    "slug": "bc-s2p2-r18",
+    "registrationId": 7558,
+    "intents": [
+      "TEXT_TO_SPEECH_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r18.yaml",
+    "yamlHash": "0x0812bb21f4da3e955fd17712b02c1b7dba632eb075c1d97225910768e98f3df9",
+    "txHash": "0x3ff022c7ea7fba74a1055708301bf8ae9580a3295846c37298e5ddbb93411325",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/text-to-speech"
+  },
+  "bc-s2p2-r19": {
+    "slug": "bc-s2p2-r19",
+    "registrationId": 7559,
+    "intents": [
+      "TRAVEL_TRANSIT_LOCK_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9193944b4e6f676b8468d44155b59eec7828566e/miners/bc-s2p2-r19.yaml",
+    "yamlHash": "0x90f6c4d799d645b2349b73c529117848d7bfa1f712e0a662ef499182d782e52e",
+    "txHash": "0x37639d22e0a9ca85ad85afcabc6b11cc2f5e1beb45ff3817601f3a62354b2588",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/travel-transit-lock"
   }
 }
