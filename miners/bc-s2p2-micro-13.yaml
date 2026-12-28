@@ -1,0 +1,198 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026122863,
+  "slug": "bc-s2p2-micro-13",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Embedding & Image Captioning Micro-Router",
+  "description": "Focused 2-intent micro-router covering EMBEDDING_GENERATION_GENERAL, IMAGE_CAPTIONING_GENERAL.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/omni/embedding",
+      "external_path": "/omni/embedding",
+      "method": "GET",
+      "description": "Real 384-dimensional dense vector embedding via @cf/baai/bge-small-en-v1.5.",
+      "intents": [
+        "EMBEDDING_GENERATION_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/omni/eval/image-captioning",
+      "external_path": "/omni/eval/image-captioning",
+      "method": "GET",
+      "description": "Factual visual description and caption verification.",
+      "intents": [
+        "IMAGE_CAPTIONING_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "EMBEDDING_GENERATION_GENERAL",
+      "IMAGE_CAPTIONING_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "EMBEDDING_GENERATION_GENERAL": {
+      "endpoint": "/omni/embedding",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "embedding": {
+          "path": "embedding"
+        },
+        "dimensions": {
+          "path": "dimensions"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    },
+    "IMAGE_CAPTIONING_GENERAL": {
+      "endpoint": "/omni/eval/image-captioning",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "verdict": {
+          "path": "verdict"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  }
+}

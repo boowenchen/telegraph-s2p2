@@ -503,8 +503,9 @@ function getParams(url, body) {
 async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260) {
   if (!env || !env.AI || typeof env.AI.run !== "function") return null;
   const models = [
-    ["@cf/meta/llama-3.1-8b-instruct-fast", 5500],
-    ["@cf/meta/llama-3.2-3b-instruct", 4500],
+    ["@cf/meta/llama-3.1-8b-instruct-fast", 6500],
+    ["@cf/meta/llama-3.1-8b-instruct-fast", 5000],
+    ["@cf/meta/llama-3.2-3b-instruct", 5000],
   ];
   for (const [model, ms] of models) {
     try {
@@ -7765,7 +7766,7 @@ export default {
           "satellite-imagery": ["SATELLITE_IMAGERY_ANALYSIS_GENERAL", "You are a remote-sensing and satellite imagery analyst. Evaluate stated NDVI/SAR/thermal/resolution metrics, land-cover changes, or geospatial coordinates strictly from the prompt; state VERIFIED, CHANGE_DETECTED, or UNVERIFIED if raw imagery is absent."],
           "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. Start your first sentence with AUTHENTIC, TAMPERED, or UNVERIFIED based on concrete EXIF, C2PA, hash, compression, or metadata anomalies provided in the prompt."],
           "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence verifier. Analyze the provided posts/handles/claims objectively; if live private X/Twitter search results are required and not provided in the prompt, clearly state UNVERIFIED without fabricating tweets or metrics."],
-          "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3), billable weight, surcharges, and business-day transit ETA strictly from the prompt; if live carrier rate tables are missing, state UNVERIFIED."],
+          "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Start with ESTIMATE or VERIFIED, compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3) and billable weight, and provide realistic carrier rate ranges (standard ground vs express air) and business-day transit ETA based on the given origin, destination, and parcel weight; state UNVERIFIED only if origin, destination, and weight are all omitted."],
           "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are a hospitality booking and rate verifier. Check room nights, taxes, cancellation cutoffs, and total stay cost strictly from the prompt; if live hotel PMS inventory is requested without provided quotes, state UNVERIFIED."],
           "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt."],
           "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Evaluate stated frame rate, codec, C2PA provenance, timestamps, shadows, or audio-sync anomalies from the prompt; start with AUTHENTIC, MANIPULATED, or UNVERIFIED."],
@@ -7794,7 +7795,7 @@ export default {
           });
         }
         const genSlugs = new Set(["text-generation", "chat-completion", "chatbot-conversation", "language-generation", "language-translation", "question-answering", "keyword-extraction", "entity-extraction", "content-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "explanation", "logical-reasoning", "data-extraction", "text-to-speech", "ticket-resolution", "optimal-execution-route", "live-shelf-price", "image-captioning", "travel-disruption"]);
-        const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (genSlugs.has(slug) ? "COMPLETED" : "UNVERIFIED");
+        const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (/\bunverified\b/i.test(aiOut.slice(0, 120)) ? "UNVERIFIED" : "COMPLETED");
         const lowOut = aiOut.toLowerCase();
         const extraScored = {};
         if (slug === "code-patch-verify") extraScored.passed = /^approved\b/i.test(firstTok) || (!/\brejected\b/i.test(lowOut.slice(0, 80)) && /\bapproved|pass/i.test(lowOut.slice(0, 80)));
