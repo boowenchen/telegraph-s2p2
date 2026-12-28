@@ -1221,5 +1221,22 @@
     "registrationId": 2297,
     "txHash": "0xc5c1829afb9c234f1af1ea65d0b45dc34d9aae813d0f0c3aa4393e6851b6a4de",
     "status": "0x1"
+  },
+  "v6_AIR_QUALITY_INDEX": {
+    "intent": "AIR_QUALITY_INDEX",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_AIR_QUALITY_INDEX.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0xbbeeb4073b03ed1b3af33c10ff20c5b6ed8bc352fdee681461235a45aa8b261c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a62ba63dc856569c33d4279a94abacb98b61dc76/adapters/v6_natural/v6_AIR_QUALITY_INDEX.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_AIR_QUALITY_INDEX",
+    "registrationId": 2317,
+    "txHash": "0xdd3bc923d552aa0d44f02fb65c380cc3e45a9fbcf3cbfa448a12ef632dd72b5d",
+    "status": "0x1",
+    "net_gain_pct": 40.62,
+    "tuned_ext_acc": 95.0,
+    "wise_w": 0.75,
+    "best_cand": null,
+    "guard_drop_pairs": 0
   }
 }
