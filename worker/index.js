@@ -528,6 +528,14 @@ function cleanLlmOutput(raw) {
   return String(raw)
     .replace(/<think>[\s\S]*?<\/think>/gi, "")
     .replace(/^\s*<think>[\s\S]*$/i, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/__([^_\n]+)__/g, "$1")
+    .replace(/`([^`\n]+)`/g, "$1")
+    .replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\r?\n{2,}/g, " ")
+    .replace(/\r?\n/g, " ")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 
@@ -573,19 +581,20 @@ async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, ex
 }
 
 async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260) {
+  const sysClean = `${systemPrompt} Reply in concise plain text (2-4 sentences, no Markdown headings, no bold asterisks, no bullet lists). Start immediately with the direct verdict and key facts.`;
   const msgs = [
-    { role: "system", content: systemPrompt },
+    { role: "system", content: sysClean },
     { role: "user", content: userPrompt },
   ];
   // Tier 1-2: Google Gemini 3.1 / 3.5 Flash-Lite via Worker Secret (sub-1.5s, high RPD, frontier accuracy)
   if (env && env.GEMINI_API_KEY) {
     const geminiTiers = [
-      { model: "gemini-3.1-flash-lite", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 4800 },
-      { model: "gemini-3.5-flash-lite", extra: {}, ms: 5500 },
+      { model: "gemini-3.1-flash-lite", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 3600 },
+      { model: "gemini-3.5-flash-lite", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 3800 },
     ];
     for (const g of geminiTiers) {
       try {
-        const out = await callGemini(env.GEMINI_API_KEY, g.model, systemPrompt, userPrompt, maxTokens, g.extra, g.ms);
+        const out = await callGemini(env.GEMINI_API_KEY, g.model, sysClean, userPrompt, maxTokens, g.extra, g.ms);
         if (out.length > 0) return out;
       } catch {}
     }
@@ -1966,6 +1975,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           }
         }
         if (!addr) {
+          if (rawQuery.length >= 10) {
+            const aiFb = await aiDomainFallback(env, "on-chain blockchain metric verification", rawQuery, nowIso, { chain });
+            if (aiFb) return aiFb;
+          }
           return jsonResp({ error: "Missing required parameter: provide a 0x EVM address, ENS .eth name, or on-chain metric query." }, 400);
         }
         if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
@@ -5866,7 +5879,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const mDiscFlat = text.match(/\$\s*([\d,]+(?:\.\d+)?)\s*(?:discount|off|coupon|credit)/i);
         const mTaxPct = text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:sales\s*)?(?:tax|vat|gst)/i) || text.match(/(?:sales\s*)?(?:tax|vat|gst)\s*(?:of\s*|at\s*)?(\d+(?:\.\d+)?)\s*%/i);
         const mShip = text.match(/(?:shipping|freight|delivery)\s*(?:fee\s*)?(?:of\s*|is\s*)?\$\s*([\d,]+(?:\.\d+)?)/i) || text.match(/\$\s*([\d,]+(?:\.\d+)?)\s*(?:shipping|freight|delivery)/i);
-        const mCharged = text.match(/(?:charged|billed|total\s*(?:is|of|due|paid)|receipt\s*total|invoice\s*total)\s*(?:is\s*|of\s*)?\$\s*([\d,]+(?:\.\d+)?)/i);
+        const mCharged = text.match(/(?:(?:charged|billed)(?:\s+(?:total|amount))?|total\s*(?:is|of|due|paid|charged|billed)|receipt\s*total|invoice\s*total)\s*(?:is\s*|of\s*)?\$\s*([\d,]+(?:\.\d+)?)/i);
         const discPct = p.discount_pct !== undefined ? Number(p.discount_pct) : (mDiscPct ? parseFloat(mDiscPct[1]) : 0);
         const discFlatCents = p.discount_usd !== undefined ? toCents(p.discount_usd) : (mDiscFlat ? toCents(mDiscFlat[1].replace(/,/g, "")) : 0);
         const taxPct = p.tax_pct !== undefined ? Number(p.tax_pct) : (mTaxPct ? parseFloat(mTaxPct[1]) : 0);
@@ -6024,6 +6037,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const ans = `Cloud capacity audit: ${used} ${u} consumed out of ${cap} ${unitMatches[1][2]} allocated (${ratio.toFixed(1)}% utilization) — ${over ? "QUOTA_EXCEEDED" : "WITHIN_QUOTA"}.`;
           return jsonResp({ category: "quota_audit", used, capacity: cap, utilization_pct: Number(ratio.toFixed(2)), verdict: over ? "EXCEEDED" : "WITHIN_LIMIT", answer: ans, summary: ans, reason: ans, confidence: 0.9, as_of: nowIso, source: "deterministic-cloud-finops" });
         }
+        const aiCloud = await aiDomainFallback(env, "cloud resource usage, Kubernetes scaling, and FinOps cost/quota", q, nowIso, { category: "general_cloud_audit" });
+        if (aiCloud) return aiCloud;
         const genAns = `Cloud resource usage assessment for "${q.slice(0, 120)}": verify actual vCPU, memory, storage, and egress metrics against allocated quota and budget thresholds; no overage threshold breach was explicitly triggered by the supplied figures.`;
         return jsonResp({ category: "general_cloud_audit", verdict: "UNVERIFIED", answer: genAns, summary: genAns, reason: genAns, confidence: 0.7, as_of: nowIso, source: "deterministic-cloud-finops" });
       }
@@ -6997,6 +7012,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const aiFb = await aiDomainFallback(env, "KYC biometric liveness (ISO/IEC 30107-3 PAD)", q, nowIso, { spoof_indicators: [], live_indicators: [] });
           if (aiFb) return aiFb;
         }
+        if (!hasEvidence && q.length >= 16) {
+          const aiKyc = await aiDomainFallback(env, "ISO/IEC 30107-3 KYC biometric liveness and presentation-attack detection", q, nowIso, { spoof_indicators: spoofCues, live_indicators: liveCues });
+          if (aiKyc) return aiKyc;
+        }
         const verdict = spoofCues.length > 0 ? "SPOOF_REJECT" : retry ? "RETRY_REQUIRED" : liveCues.length > 0 ? "PASS_LIVE" : "UNVERIFIED";
         const ans = hasEvidence
           ? `ISO/IEC 30107-3 KYC biometric liveness verdict: ${verdict}. ${spoofCues.length ? `Presentation-attack indicators detected: [${spoofCues.join(", ")}].` : liveCues.length && !retry ? `Verified live human telemetry: [${liveCues.join(", ")}].` : "Capture quality or framing is insufficient; prompt user for a clear single-face retry."}`
@@ -7855,15 +7874,26 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const isNews = path === "/omni/news-search";
         const sStop = new Set(["what","who","when","where","why","how","did","does","do","is","are","was","were","the","and","for","with","from","about","find","recent","latest","current","news","stories","articles","check","tell","explain","founded","year","launch","launched"]);
         const kw = q.replace(/[^a-zA-Z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !sStop.has(w.toLowerCase())).slice(0, 4).join(" ") || q.slice(0, 80);
-        const [wiki, hn, ddg] = await Promise.all([
+        const [wiki, hn, ddg, gnewsXml] = await Promise.all([
           isNews ? Promise.resolve({ answer: "", sources: [], titles: [] }) : wikiResearchFallback(kw).catch(() => ({ answer: "", sources: [], titles: [] })),
-          cachedFetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(kw)}&hitsPerPage=5`, { timeoutMs: 4000 }, 120000).catch(() => ({ hits: [] })),
-          isNews ? Promise.resolve(null) : cachedFetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(kw)}&format=json&no_html=1`, { timeoutMs: 4000 }, 120000).catch(() => null),
+          cachedFetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(kw)}&hitsPerPage=5`, { timeoutMs: 3500 }, 120000).catch(() => ({ hits: [] })),
+          isNews ? Promise.resolve(null) : cachedFetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(kw)}&format=json&no_html=1`, { timeoutMs: 3500 }, 120000).catch(() => null),
+          isNews ? fetchText(`https://news.google.com/rss/search?q=${encodeURIComponent(kw)}&hl=en-US&gl=US&ceid=US:en`, { timeoutMs: 3500 }).catch(() => "") : Promise.resolve(""),
         ]);
+        const gnewsItems = [];
+        if (gnewsXml) {
+          const itemRe = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
+          let gm;
+          while ((gm = itemRe.exec(gnewsXml)) !== null && gnewsItems.length < 5) {
+            const title = gm[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+            const pub = (gm[3] || "").trim().slice(0, 16);
+            if (title) gnewsItems.push(`[${pub}] ${title}`);
+          }
+        }
         const ddgAbs = (ddg && (ddg.AbstractText || (ddg.RelatedTopics && ddg.RelatedTopics[0] && ddg.RelatedTopics[0].Text))) || "";
         const hnItems = ((hn && hn.hits) || []).filter((h) => h.title).slice(0, 4).map((h) => `[${(h.created_at || "").slice(0, 10)}] ${h.title} (${h.url || `https://news.ycombinator.com/item?id=${h.objectID}`})`);
-        const sources = [...(wiki.sources || []), ...(ddg && ddg.AbstractURL ? [ddg.AbstractURL] : []), ...((hn && hn.hits) || []).slice(0, 3).map((h) => h.url).filter(Boolean)];
-        const evidence = [wiki.answer ? `Wikipedia: ${wiki.answer.slice(0, 500)}` : "", ddgAbs ? `DuckDuckGo: ${ddgAbs.slice(0, 300)}` : "", hnItems.length ? `Recent HN stories: ${hnItems.join(" | ")}` : ""].filter(Boolean).join("\n");
+        const sources = [...(wiki.sources || []), ...(ddg && ddg.AbstractURL ? [ddg.AbstractURL] : []), ...(gnewsItems.length ? [`https://news.google.com/search?q=${encodeURIComponent(kw)}`] : []), ...((hn && hn.hits) || []).slice(0, 3).map((h) => h.url).filter(Boolean)];
+        const evidence = [gnewsItems.length ? `Live Google News headlines: ${gnewsItems.join(" | ")}` : "", wiki.answer ? `Wikipedia: ${wiki.answer.slice(0, 500)}` : "", ddgAbs ? `DuckDuckGo: ${ddgAbs.slice(0, 300)}` : "", hnItems.length ? `Recent HN stories: ${hnItems.join(" | ")}` : ""].filter(Boolean).join("\n");
         const aiWeb = await runWorkersAI(
           env,
           "You are a concise factual search synthesizer. Answer the user's question in 2-4 sentences starting with the direct factual answer. Use retrieved Wikipedia/DuckDuckGo/news evidence when relevant, ignore unrelated HN snippets, and cite authoritative URLs when present.",
