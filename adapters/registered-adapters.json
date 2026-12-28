@@ -1442,5 +1442,22 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": -1
+  },
+  "v6_CORPORATE_REGISTRY_LOOKUP": {
+    "intent": "CORPORATE_REGISTRY_LOOKUP",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_CORPORATE_REGISTRY_LOOKUP.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0xad32aaf8dd9170f083a75d9342527d422b7be779e84d0aa7f2705539839e32f7",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/17663fa023b184076505cc1f8fa4d962d1b78ac3/adapters/v6_natural/v6_CORPORATE_REGISTRY_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_CORPORATE_REGISTRY_LOOKUP",
+    "registrationId": 2332,
+    "txHash": "0x42599b87cbbd30f146876d91699fb5c512a198eafe9ce27567b10609e53750cc",
+    "status": "0x1",
+    "net_gain_pct": 50.0,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
   }
 }
