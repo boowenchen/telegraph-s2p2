@@ -2394,5 +2394,22 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": -1
+  },
+  "v6_ROUTE_ETA": {
+    "intent": "ROUTE_ETA",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_ROUTE_ETA.safetensors",
+    "size_bytes": 6308776,
+    "keccak256": "0xa48789b657758e0b57377a7400bed258fc42bb2fdc4370b1012aa9312a22fa31",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/faf36d9205b7031b9afec63c8b353a6c983499a9/adapters/v6_natural/v6_ROUTE_ETA.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_ROUTE_ETA",
+    "registrationId": 2566,
+    "txHash": "0x5a1353e56c83cf9d9359464d259ee008e4882e27b1b2b514e58f6aea0d42d04c",
+    "status": "0x1",
+    "net_gain_pct": 46.88,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": null,
+    "guard_drop_pairs": -1
   }
 }
