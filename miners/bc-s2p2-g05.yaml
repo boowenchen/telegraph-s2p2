@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-g05",
   "protocol": "generic",
   "name": "Telegraph S2P2 Package Status Miner",
-  "description": "Dedicated single-intent miner for PACKAGE_STATUS_GENERAL: Carrier tracking number checksum and milestone status check.",
+  "description": "Dedicated single-intent miner for PACKAGE_STATUS_GENERAL: Carrier tracking number checksum and milestone status check (v2 natural-prose).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,

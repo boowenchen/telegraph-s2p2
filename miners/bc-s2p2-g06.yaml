@@ -6,7 +6,7 @@
   "slug": "bc-s2p2-g06",
   "protocol": "generic",
   "name": "Telegraph S2P2 Semantic Similarity Miner",
-  "description": "Dedicated single-intent miner for SEMANTIC_SIMILARITY_GENERAL: Semantic equivalence and similarity scoring.",
+  "description": "Dedicated single-intent miner for SEMANTIC_SIMILARITY_GENERAL: Semantic equivalence and similarity scoring (v2 natural-prose).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
   "cache_ttl_sec": 30,
   "rate_limit_per_sec": 10,
