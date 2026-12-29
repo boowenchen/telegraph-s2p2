@@ -864,7 +864,7 @@ export default {
           if (ct.includes("application/json")) {
             const cloned = await resp.clone().json();
             const isLowUnv = cloned && cloned.verdict === "UNVERIFIED" && !cloned.ai_assisted && (cloned.confidence == null || Number(cloned.confidence) <= 0.35);
-            if (isLowUnv) {
+            if (isLowUnv && !isBarePrivateLookup(rawQ)) {
               const rescueKey = `unv200:${path}:${rawQ.slice(0, 220)}`;
               const hit = cacheGet(rescueKey);
               if (hit) return jsonResp(hit);
