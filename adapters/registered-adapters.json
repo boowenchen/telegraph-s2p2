@@ -1952,5 +1952,39 @@
     "wise_w": 1.0,
     "best_cand": "svd_soup",
     "guard_drop_pairs": 0
+  },
+  "v6_DELIVERY_WINDOW_VERIFY": {
+    "intent": "DELIVERY_WINDOW_VERIFY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_DELIVERY_WINDOW_VERIFY.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0x27ecd7997a663ce06ecc6a302290c50122dc510bf7982c49546903f54a13b384",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/644fbe4d1d88f9707fa88880d7bc17836387b495/adapters/v6_natural/v6_DELIVERY_WINDOW_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_DELIVERY_WINDOW_VERIFY",
+    "registrationId": 2389,
+    "txHash": "0xf5870b972d64d62dd676ddfd0fdc590e31bd3ed4bfa7f88c9df2df8e8bb98dac",
+    "status": "0x1",
+    "net_gain_pct": 48.12,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": -1
+  },
+  "v6_WASH_TRADING_DETECTION": {
+    "intent": "WASH_TRADING_DETECTION",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_WASH_TRADING_DETECTION.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0x2ffab35519396b2b5f48a526c7634816866fdc4440a3778497e2a09a2e609367",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/644fbe4d1d88f9707fa88880d7bc17836387b495/adapters/v6_natural/v6_WASH_TRADING_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_WASH_TRADING_DETECTION",
+    "registrationId": 2390,
+    "txHash": "0xd016255b173441dbff457fde431b024cca4695c37b1e16a4cb334a7cd0850c3b",
+    "status": "0x1",
+    "net_gain_pct": 26.88,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
   }
 }
