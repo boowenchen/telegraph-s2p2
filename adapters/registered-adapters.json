@@ -1986,5 +1986,22 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": 0
+  },
+  "v11_EVENT_OUTCOME_RESOLUTION": {
+    "intent": "EVENT_OUTCOME_RESOLUTION",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v11_EVENT_OUTCOME_RESOLUTION.safetensors",
+    "size_bytes": 6308792,
+    "keccak256": "0xd1471004b62dc409ddee7f7adde40cc76af3ce69ba2c91016ed719d27c1dbaaf",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/4e88c8ef2fa631cba81101f5487c62f12a65d583/adapters/v6_natural/v11_EVENT_OUTCOME_RESOLUTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v11_EVENT_OUTCOME_RESOLUTION",
+    "registrationId": 2391,
+    "txHash": "0x16f6113a7cea62ad71f4715af69886762ae3e5aed24031d76a565bb04cba3c0a",
+    "status": "0x1",
+    "net_gain_pct": 38.75,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 0.5,
+    "best_cand": null,
+    "guard_drop_pairs": -1
   }
 }
