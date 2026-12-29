@@ -2088,5 +2088,22 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": 0
+  },
+  "v6_CRYPTO_YIELD_RATE": {
+    "intent": "CRYPTO_YIELD_RATE",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_CRYPTO_YIELD_RATE.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x5b985baccdfb9906229b1af01d29ed0f0dc27c7f13f059bdc353a3bedd6fd896",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9b51efa93630db9d6aad2ad191ce44ad6a6144b2/adapters/v6_natural/v6_CRYPTO_YIELD_RATE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_CRYPTO_YIELD_RATE",
+    "registrationId": 2470,
+    "txHash": "0x976bd8ab2e5251b7eb50b9cbcd07cbb5a96d8a551194b4be9276f83e554196f0",
+    "status": "0x1",
+    "net_gain_pct": 24.38,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": null,
+    "guard_drop_pairs": 0
   }
 }
