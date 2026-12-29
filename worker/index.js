@@ -301,6 +301,14 @@ function jsonResp(data, status = 200) {
       else if (typeof out.valid === "boolean") out.verdict = out.valid ? "VALID" : "INVALID";
       else out.verdict = "VERIFIED";
     }
+    if (typeof out.verdict === "string") {
+      const vTrim = out.verdict.trim();
+      const isStubVerdict = vTrim.length <= 24 && /^[A-Za-z0-9_/\-\s]+$/.test(vTrim) && vTrim.split(/\s+/).length <= 3;
+      if (isStubVerdict && baseText && baseText.length >= 28) {
+        if (out.short_verdict === undefined) out.short_verdict = vTrim;
+        out.verdict = baseText;
+      }
+    }
     if (out.confidence === undefined) out.confidence = 0.95;
     payload = out;
   }
@@ -2878,8 +2886,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const aiSci = await aiDomainFallback(env, "scientific fact-checking and chemistry/physics reference verification", q, nowIso, { claim: q });
           if (aiSci) return aiSci;
         }
-        const chemStop = new Set(["what","whats","does","have","formula","weight","molecular","molar","mass","compound","chemical","substance","check","verify","about","miles","iupac","name","structure","properties","pubchem","boiling","melting","point","density","solubility","exact","find","give","tell","explain","determine","calculate","between","which","their","there","with","from","that","this","into","true","false","standard","atmospheric","pressure","degrees","celsius","fahrenheit","kelvin","temperature","room","normal","level","state","earth","human","body","fact","claim","under","above","below"]);
-        const rawWords = q.replace(/'s\b/gi, "").replace(/[^a-zA-Z0-9-]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !chemStop.has(w.toLowerCase()));
+        const chemStop = new Set(["and","the","for","are","was","were","has","had","can","not","its","but","all","one","two","per","atm","how","why","who","when","where","only","very","more","most","than","also","over","such","each","both","same","other","used","uses","made","make","form","high","low","pure","gas","solid","liquid","what","whats","does","have","formula","weight","molecular","molar","mass","compound","chemical","substance","check","verify","about","miles","iupac","name","structure","properties","pubchem","boiling","melting","point","density","solubility","exact","find","give","tell","explain","determine","calculate","between","which","their","there","with","from","that","this","into","true","false","standard","atmospheric","pressure","degrees","celsius","fahrenheit","kelvin","temperature","room","normal","level","state","earth","human","body","fact","claim","under","above","below"]);
+        const rawWords = q.replace(/'s\b/gi, "").replace(/[^a-zA-Z0-9-]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !chemStop.has(w.toLowerCase()));
         // Try explicit compound param first, then candidate words from end to start (usually "of aspirin" -> "aspirin")
         const candidates = [];
         if (p.compound) candidates.push(String(p.compound).trim());
@@ -8236,7 +8244,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const hits = kwLower.reduce((acc, tk) => acc + (tl.includes(tk) ? 1 : 0), 0);
           return { ...it, hits };
         }).sort((a, b) => b.hits - a.hits);
-        const topWire = scoredWire.slice(0, 6);
+        const matchedWire = scoredWire.filter((it) => it.hits > 0 || it.outlet === "Google News");
+        const topWire = matchedWire.slice(0, 6);
         const wireLines = topWire.map((it) => `[${it.outlet}${it.pub ? `, ${it.pub}` : ""}] ${it.title} (${it.link})`);
         const ddgAbs = (ddg && (ddg.AbstractText || (ddg.RelatedTopics && ddg.RelatedTopics[0] && ddg.RelatedTopics[0].Text))) || "";
         const hnItems = ((hn && hn.hits) || []).filter((h) => h.title).slice(0, 4).map((h) => `[${(h.created_at || "").slice(0, 10)}] ${h.title} (${h.url || `https://news.ycombinator.com/item?id=${h.objectID}`})`);
@@ -8245,7 +8254,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const aiWeb = await runWorkersAI(
           env,
           isNews
-            ? "You are a real-time news editor. Summarize the exact matching live wire headlines retrieved below with outlet names, dates, and concrete facts in 2-4 crisp plain-text sentences. Cite actual titles from the live RSS feed; never fabricate headlines."
+            ? "You are a real-time news editor. If relevant live wire headlines are retrieved below, summarize the exact matching headlines with outlet names, dates, and concrete facts in 2-4 crisp plain-text sentences. If no relevant live headlines matched the query, answer directly from authoritative public context or state clearly what cannot be verified from live feeds—never cite unrelated stories."
             : "You are a concise factual search synthesizer. Answer the user's question in 2-4 crisp plain-text sentences starting with the direct factual answer. Use retrieved Wikipedia/DuckDuckGo/news evidence when relevant, ignore unrelated HN snippets, and cite authoritative URLs when present.",
           `Query: ${q}\n\nRetrieved Live Evidence:\n${evidence || "(no direct web snippets returned)"}`,
           300,
