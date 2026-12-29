@@ -2343,5 +2343,22 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": 0
+  },
+  "v6_WALLET_BALANCE_CHECK": {
+    "intent": "WALLET_BALANCE_CHECK",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_WALLET_BALANCE_CHECK.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x67a6182025b829f1f0cd5c77fd0f48ad010cb02cd97de0d14280d5d5abce33bf",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/32c1c60106590d4294fbf0c990cdf1c68198b319/adapters/v6_natural/v6_WALLET_BALANCE_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_WALLET_BALANCE_CHECK",
+    "registrationId": 2563,
+    "txHash": "0xf8f78e813926b17d2495b99b6d6b173845930569dd31b13e3d3fa31d50f0dd3e",
+    "status": "0x1",
+    "net_gain_pct": 29.38,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": null,
+    "guard_drop_pairs": -1
   }
 }
