@@ -2020,5 +2020,22 @@
     "wise_w": 0.85,
     "best_cand": "lr1e4",
     "guard_drop_pairs": 0
+  },
+  "v6_LIVE_PORT_CONGESTION": {
+    "intent": "LIVE_PORT_CONGESTION",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_LIVE_PORT_CONGESTION.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x948cdf604ea69d12bb48520431f54d8411c0346997236927a5620e302a058c78",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b6248d23455c4bb3d20e23769f9c4380e25cea45/adapters/v6_natural/v6_LIVE_PORT_CONGESTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_LIVE_PORT_CONGESTION",
+    "registrationId": 2423,
+    "txHash": "0x54913560e3a4c838170bdf61bdd433cef51455d96344524804516e46eaa18fa1",
+    "status": "0x1",
+    "net_gain_pct": 48.75,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": -1
   }
 }
