@@ -2326,5 +2326,22 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": -1
+  },
+  "v11_VULNERABILITY_TRIAGE": {
+    "intent": "VULNERABILITY_TRIAGE",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v11_VULNERABILITY_TRIAGE.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0xf399cd590271ec79ecffff19c6ae690beff875914dcca4637845a5d2abb765c5",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/9c071e9f51c976617b90a1ceb2c69854c112fbd6/adapters/v6_natural/v11_VULNERABILITY_TRIAGE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v11_VULNERABILITY_TRIAGE",
+    "registrationId": 2562,
+    "txHash": "0x1f678da93b1471689ad4b61d2f6ca5d66aafac1afaef7f21fbe2182a368f7760",
+    "status": "0x1",
+    "net_gain_pct": 20.62,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
   }
 }
