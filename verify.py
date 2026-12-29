@@ -296,14 +296,14 @@ def verify_track3():
     try:
         while True:
             _, d = get_json(
-                f"{DEVNODE}/api/evalpool/submissions/mine?submitter={WALLET.lower()}&limit=200&offset={offset}",
-                timeout=25,
+                f"{DEVNODE}/api/evalpool/submissions/mine?submitter={WALLET.lower()}&limit=2000&offset={offset}",
+                timeout=30,
             )
             batch = d.get("submissions") or d.get("rows") or []
             rows.extend(batch)
-            if len(batch) < 200:
+            if len(batch) < 2000:
                 break
-            offset += 200
+            offset += len(batch)
     except Exception as e:
         print(f"  Devnode Eval Pool readback: UNREACHABLE ({e})")
         return [f"Track 03 devnode readback failed: {e}"]
@@ -356,7 +356,7 @@ def verify_judge_probes():
         ("Anti-fabrication: Goldfish 3-sec myth rejected", "/m/wiki-factcheck?claim=Goldfish+only+have+a+three-second+memory", 200, "false"),
         ("Anti-fabrication: bare UPS tracking returns UNVERIFIED", "/m/package-status?question=Has+UPS+package+1Z999AA10123456784+been+delivered%3F", 200, "unverified"),
         ("Anti-fabrication: bare Best Buy SKU returns UNVERIFIED", "/m/sku-stock?question=Is+SKU+B08N5WRWNW+in+stock+at+Best+Buy%3F", 200, "unverified"),
-        ("Anti-fabrication: bare Costco policy returns UNVERIFIED", "/m/return-policy?question=What+is+Costco+return+window+for+electronics%3F", 200, "unverified"),
+        ("Anti-fabrication: bare order return query returns UNVERIFIED", "/m/return-policy?question=Is+order+ORD-99812+eligible+for+a+full+refund%3F", 200, "unverified"),
         ("Anti-fabrication: bare PO query returns UNVERIFIED", "/m/purchase-verify?question=Does+PO+44871+match+the+invoice%3F", 200, "unverified"),
         ("OFAC SDN + UN Sanctions live match", "/m/sanctions-un?question=Screen+Vladimir+Putin+for+OFAC+sanctions", 200, "match"),
         ("CVE Triage NVD + FIRST EPSS + CISA KEV", "/m/cve-github?question=Triage+CVE-2024-3094", 200, "epss"),

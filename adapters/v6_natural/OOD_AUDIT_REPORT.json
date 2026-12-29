@@ -1,0 +1,949 @@
+{
+  "results": {
+    "TWITTER_SEARCH": {
+      "file": "v6_TWITTER_SEARCH.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 2.587
+      },
+      "tuned_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 7.929
+      },
+      "base_ood_ref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 4.984
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 11.459
+      },
+      "base_ood_total_acc": 83.33,
+      "tuned_ood_total_acc": 91.67,
+      "base_ood_margin": 3.785,
+      "tuned_ood_margin": 9.694,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:01:29Z"
+    },
+    "DNS_RECORD_LOOKUP": {
+      "file": "v6_DNS_RECORD_LOOKUP.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 6,
+        "acc": 66.67,
+        "margin": 0.438
+      },
+      "tuned_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 3.412
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 2.484
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 10.501
+      },
+      "base_ood_total_acc": 83.33,
+      "tuned_ood_total_acc": 91.67,
+      "base_ood_margin": 1.461,
+      "tuned_ood_margin": 6.957,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:03:00Z"
+    },
+    "AIR_QUALITY_INDEX": {
+      "file": "v6_AIR_QUALITY_INDEX.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 1.764
+      },
+      "tuned_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 1.987
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 6.716
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 8.339
+      },
+      "base_ood_total_acc": 91.67,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 4.24,
+      "tuned_ood_margin": 5.163,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:03:49Z"
+    },
+    "ONCHAIN_TX_LOOKUP": {
+      "file": "v6_ONCHAIN_TX_LOOKUP.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 3,
+        "n": 4,
+        "acc": 75.0,
+        "margin": 0.64
+      },
+      "tuned_ood_noref": {
+        "w": 3,
+        "n": 4,
+        "acc": 75.0,
+        "margin": 2.946
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.902
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 10.806
+      },
+      "base_ood_total_acc": 87.5,
+      "tuned_ood_total_acc": 87.5,
+      "base_ood_margin": 2.271,
+      "tuned_ood_margin": 6.876,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:04:23Z"
+    },
+    "CLOUD_RESOURCE_USAGE": {
+      "file": "v6_CLOUD_RESOURCE_USAGE.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 1.809
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 4.068
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 4.787
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.206
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 3.298,
+      "tuned_ood_margin": 7.637,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:05:15Z"
+    },
+    "SHIP_RATE_ETA": {
+      "file": "v6_SHIP_RATE_ETA.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 1.07
+      },
+      "tuned_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 4.602
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 2.106
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 9.319
+      },
+      "base_ood_total_acc": 91.67,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 1.588,
+      "tuned_ood_margin": 6.961,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:10:07Z"
+    },
+    "STORM_ALERT": {
+      "file": "v6_STORM_ALERT.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 1.773
+      },
+      "tuned_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 6.559
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 6.615
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 11.275
+      },
+      "base_ood_total_acc": 91.67,
+      "tuned_ood_total_acc": 91.67,
+      "base_ood_margin": 4.194,
+      "tuned_ood_margin": 8.917,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:18:59Z"
+    },
+    "VALIDATOR_PERFORMANCE_VERIFY": {
+      "file": "v6_VALIDATOR_PERFORMANCE_VERIFY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 4.165
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 6.857
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 7.915
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.477
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 6.04,
+      "tuned_ood_margin": 9.167,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:37:01Z"
+    },
+    "RESEARCH_QUERY": {
+      "file": "v6_RESEARCH_QUERY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 3.542
+      },
+      "tuned_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 8.199
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 7.235
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 11.927
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 5.389,
+      "tuned_ood_margin": 10.063,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T18:49:20Z"
+    },
+    "COMMERCE_PURCHASE_VERIFY": {
+      "file": "v6_COMMERCE_PURCHASE_VERIFY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 2,
+        "n": 4,
+        "acc": 50.0,
+        "margin": 0.314
+      },
+      "tuned_ood_noref": {
+        "w": 2,
+        "n": 4,
+        "acc": 50.0,
+        "margin": 0.599
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 0.929
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 10.819
+      },
+      "base_ood_total_acc": 75.0,
+      "tuned_ood_total_acc": 75.0,
+      "base_ood_margin": 0.622,
+      "tuned_ood_margin": 5.709,
+      "guard_drop": 0,
+      "verdict": "HOLD_OOD_FAIL",
+      "audited_at": "2026-12-28T18:50:01Z"
+    },
+    "DOCUMENT_AUTHENTICITY": {
+      "file": "v6_DOCUMENT_AUTHENTICITY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 1.276
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.639
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 6.563
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.641
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 3.919,
+      "tuned_ood_margin": 7.64,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T23:10:00Z"
+    },
+    "WEB_SEARCH": {
+      "file": "v6_WEB_SEARCH.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 4.352
+      },
+      "tuned_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 7.512
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 5.87
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 10.876
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 5.111,
+      "tuned_ood_margin": 9.194,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T19:12:00Z"
+    },
+    "CORPORATE_REGISTRY_LOOKUP": {
+      "file": "v6_CORPORATE_REGISTRY_LOOKUP.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 0.835
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 9.372
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 7.09
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 12.064
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 3.962,
+      "tuned_ood_margin": 10.718,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T19:40:51Z"
+    },
+    "SLA_COMPLIANCE": {
+      "file": "v6_SLA_COMPLIANCE.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 6,
+        "acc": 66.67,
+        "margin": -0.068
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 6,
+        "acc": 66.67,
+        "margin": 3.532
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 1.379
+      },
+      "tuned_ood_ref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 7.8
+      },
+      "base_ood_total_acc": 83.33,
+      "tuned_ood_total_acc": 75.0,
+      "base_ood_margin": 0.655,
+      "tuned_ood_margin": 5.666,
+      "guard_drop": 0,
+      "verdict": "HOLD_OOD_FAIL",
+      "audited_at": "2026-12-28T20:10:22Z"
+    },
+    "CONTRACT_OBLIGATION_AUDIT": {
+      "file": "v6_CONTRACT_OBLIGATION_AUDIT.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 1.326
+      },
+      "tuned_ood_noref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 6.772
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 4.283
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 10.955
+      },
+      "base_ood_total_acc": 91.67,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 2.804,
+      "tuned_ood_margin": 8.864,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T20:29:12Z"
+    },
+    "ASSET_RESERVE_ATTESTATION": {
+      "file": "v6_ASSET_RESERVE_ATTESTATION.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 6,
+        "acc": 66.67,
+        "margin": 0.861
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 6,
+        "acc": 66.67,
+        "margin": 2.445
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 3.933
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 6.547
+      },
+      "base_ood_total_acc": 83.33,
+      "tuned_ood_total_acc": 83.33,
+      "base_ood_margin": 2.397,
+      "tuned_ood_margin": 4.496,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T20:56:38Z"
+    },
+    "SENSOR_TELEMETRY_VERIFY": {
+      "file": "v6_SENSOR_TELEMETRY_VERIFY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 3.545
+      },
+      "tuned_ood_noref": {
+        "w": 5,
+        "n": 6,
+        "acc": 83.33,
+        "margin": 3.078
+      },
+      "base_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 5.491
+      },
+      "tuned_ood_ref": {
+        "w": 6,
+        "n": 6,
+        "acc": 100.0,
+        "margin": 8.883
+      },
+      "base_ood_total_acc": 91.67,
+      "tuned_ood_total_acc": 91.67,
+      "base_ood_margin": 4.518,
+      "tuned_ood_margin": 5.98,
+      "guard_drop": -1,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T21:21:10Z"
+    },
+    "CODE_PATCH_VERIFY": {
+      "file": "v6_CODE_PATCH_VERIFY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 3,
+        "n": 4,
+        "acc": 75.0,
+        "margin": 1.754
+      },
+      "tuned_ood_noref": {
+        "w": 3,
+        "n": 4,
+        "acc": 75.0,
+        "margin": 6.059
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.88
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.928
+      },
+      "base_ood_total_acc": 87.5,
+      "tuned_ood_total_acc": 87.5,
+      "base_ood_margin": 2.817,
+      "tuned_ood_margin": 8.994,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T22:10:15Z"
+    },
+    "DATACENTER_TELEMETRY_VERIFY": {
+      "file": "v6_DATACENTER_TELEMETRY_VERIFY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 1.431
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 6.414
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 8.537
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.259
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 4.984,
+      "tuned_ood_margin": 8.837,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T22:10:52Z"
+    },
+    "URL_SAFE": {
+      "file": "v6_URL_SAFE.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 2.584
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 6.823
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 7.118
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 10.734
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 4.851,
+      "tuned_ood_margin": 8.779,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T22:36:49Z"
+    },
+    "SECURITY_REVIEW": {
+      "file": "v6_SECURITY_REVIEW.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 1.776
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 5.388
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 5.417
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 10.226
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 3.596,
+      "tuned_ood_margin": 7.807,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T23:09:26Z"
+    },
+    "EMAIL_SECURITY": {
+      "file": "v6_EMAIL_SECURITY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.679
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 2.412
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 9.304
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.155
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 6.492,
+      "tuned_ood_margin": 6.784,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T23:39:31Z"
+    },
+    "PORT_SCAN_AUDIT": {
+      "file": "v6_PORT_SCAN_AUDIT.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.296
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 7.428
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 2.561
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.217
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 2.928,
+      "tuned_ood_margin": 9.322,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-28T23:40:05Z"
+    },
+    "CODE_GENERATION": {
+      "file": "v6_CODE_GENERATION.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 3,
+        "n": 4,
+        "acc": 75.0,
+        "margin": 0.673
+      },
+      "tuned_ood_noref": {
+        "w": 3,
+        "n": 4,
+        "acc": 75.0,
+        "margin": 5.391
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.604
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 12.459
+      },
+      "base_ood_total_acc": 87.5,
+      "tuned_ood_total_acc": 87.5,
+      "base_ood_margin": 2.139,
+      "tuned_ood_margin": 8.925,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-29T00:11:08Z"
+    },
+    "CRYPTO_YIELD_RATE": {
+      "file": "v6_CRYPTO_YIELD_RATE.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 5.34
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 5.565
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 8.912
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 8.746
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 7.126,
+      "tuned_ood_margin": 7.155,
+      "guard_drop": 0,
+      "verdict": "HOLD_OOD_FAIL",
+      "audited_at": "2026-12-29T00:39:32Z"
+    },
+    "CARRIER_SERVICEABILITY": {
+      "file": "v6_CARRIER_SERVICEABILITY.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 1.395
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 5.596
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 7.564
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 11.479
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 4.479,
+      "tuned_ood_margin": 8.537,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-29T00:39:59Z"
+    },
+    "TEXT_AUTHENTICITY_CHECK": {
+      "file": "v6_TEXT_AUTHENTICITY_CHECK.safetensors",
+      "class": "judgment",
+      "base_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 3.289
+      },
+      "tuned_ood_noref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 4.648
+      },
+      "base_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 5.94
+      },
+      "tuned_ood_ref": {
+        "w": 4,
+        "n": 4,
+        "acc": 100.0,
+        "margin": 12.407
+      },
+      "base_ood_total_acc": 100.0,
+      "tuned_ood_total_acc": 100.0,
+      "base_ood_margin": 4.615,
+      "tuned_ood_margin": 8.527,
+      "guard_drop": 0,
+      "verdict": "APPROVE_SHIP",
+      "audited_at": "2026-12-29T01:06:33Z"
+    }
+  }
+}

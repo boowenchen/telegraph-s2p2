@@ -1,13 +1,13 @@
 {
-  "updated_utc": "2026-12-28T04:43:30Z",
-  "transparency_note": "Per-wave lexical statistics are reported alongside the pooled average (~45%): Waves 1-6 use direct factual overlap (80.5-98.3%), Waves 7-8 use anti-shortcut paraphrase inversion (4.4-17.4%), and Waves 9-10 use balanced length and overlap parity.",
+  "updated_utc": "2026-12-29T01:15:19Z",
+  "transparency_note": "Per-wave lexical statistics are reported alongside the pooled average: Waves 1-6 use direct factual overlap (80.5-98.3%), Waves 7-8 use anti-shortcut paraphrase inversion (4.4-17.4%), Waves 9-11 use balanced length and overlap parity, and Waves 12-14b scale multi-source public-API grounded pairs across all 142 canonical intents.",
   "overall": {
-    "total_rows": 7856,
-    "preference_pairs": 7821,
+    "total_rows": 29783,
+    "preference_pairs": 29748,
     "truth_source_rows": 35,
-    "chosen_eq_truth_pct": 0.45,
-    "len_chosen_gt_rejected_pct": 38.5,
-    "ref_overlap_acc_pct": 48.4
+    "chosen_eq_truth_pct": 0.12,
+    "len_chosen_gt_rejected_pct": 46.97,
+    "ref_overlap_acc_pct": 86.35
   },
   "by_wave": {
     "wave1": {
@@ -33,6 +33,38 @@
       "chosen_eq_truth_pct": 0.0,
       "len_chosen_gt_rejected_pct": 50.0,
       "ref_overlap_acc_pct": 76.55
+    },
+    "wave12_scale": {
+      "total_rows": 2125,
+      "preference_pairs": 2125,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 49.65,
+      "ref_overlap_acc_pct": 99.65
+    },
+    "wave13_scale": {
+      "total_rows": 10330,
+      "preference_pairs": 10330,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 50.0,
+      "ref_overlap_acc_pct": 99.94
+    },
+    "wave14_multisource": {
+      "total_rows": 5418,
+      "preference_pairs": 5418,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 50.11,
+      "ref_overlap_acc_pct": 99.83
+    },
+    "wave14b_zero_rej_multisource": {
+      "total_rows": 4054,
+      "preference_pairs": 4054,
+      "truth_source_rows": 0,
+      "chosen_eq_truth_pct": 0.0,
+      "len_chosen_gt_rejected_pct": 50.0,
+      "ref_overlap_acc_pct": 99.98
     },
     "wave3": {
       "total_rows": 176,
