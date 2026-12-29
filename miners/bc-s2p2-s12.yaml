@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Grid Power Price Miner",
   "description": "Dedicated single-intent miner for GRID_POWER_PRICE_GENERAL: Wholesale electricity ISO/RTO LMP and grid pricing.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,23 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "node_or_zone",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Grid pricing node, hub, or zone"
+            },
+            {
+              "name": "interval_start",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Settlement interval timestamp"
             }
           ]
         }
@@ -60,8 +74,9 @@
       "GRID_POWER_PRICE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +85,23 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "node_or_zone": {
+        "type": "string",
+        "description": "Grid pricing node, hub, or zone"
+      },
+      "interval_start": {
+        "type": "string",
+        "description": "Settlement interval timestamp"
       }
     }
   },
@@ -92,16 +115,28 @@
     "GRID_POWER_PRICE_GENERAL": {
       "endpoint": "/omni/grid-price",
       "input": {
-        "question": {
-          "from": "question"
+        "node_or_zone": {
+          "from": "node_or_zone"
+        },
+        "interval_start": {
+          "from": "interval_start"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "lmp_usd_per_mwh": {
+          "path": "lmp_usd_per_mwh"
         },
-        "summary": {
-          "path": "summary"
+        "node_or_zone": {
+          "path": "node_or_zone"
+        },
+        "market": {
+          "path": "market"
+        },
+        "interval_start": {
+          "path": "interval_start"
+        },
+        "currency": {
+          "path": "currency"
         }
       }
     }
@@ -110,13 +145,31 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "interval_start": {
+        "type": "string"
+      },
+      "lmp_usd_per_mwh": {
+        "type": "number"
+      },
+      "market": {
+        "type": "string"
+      },
+      "node_or_zone": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "source": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +178,7 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }

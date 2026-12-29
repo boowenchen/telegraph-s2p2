@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Travel Disruption Miner",
   "description": "Dedicated single-intent miner for TRAVEL_DISRUPTION_GENERAL: EU261/DOT flight delay compensation and disruption check.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "route_or_flight",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Flight number or travel route"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "TRAVEL_DISRUPTION_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "route_or_flight": {
+        "type": "string",
+        "description": "Flight number or travel route"
       }
     }
   },
@@ -92,16 +103,25 @@
     "TRAVEL_DISRUPTION_GENERAL": {
       "endpoint": "/omni/eval/travel-disruption",
       "input": {
-        "question": {
-          "from": "question"
+        "route_or_flight": {
+          "from": "route_or_flight"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "route_or_flight": {
+          "path": "route_or_flight"
         },
-        "summary": {
-          "path": "summary"
+        "disrupted": {
+          "path": "disrupted"
+        },
+        "status": {
+          "path": "status"
+        },
+        "delay_minutes": {
+          "path": "delay_minutes"
+        },
+        "reason": {
+          "path": "reason"
         }
       }
     }
@@ -110,13 +130,28 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
         "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "delay_minutes": {
+        "type": "number"
+      },
+      "disrupted": {
+        "type": "boolean"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "route_or_flight": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "status": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +160,7 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }

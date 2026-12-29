@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Sports Score Miner",
   "description": "Dedicated single-intent miner for SPORTS_SCORE_GENERAL: Live and historical sports scoreboard verification.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "game",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Matchup, team names, or date"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "SPORTS_SCORE_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "game": {
+        "type": "string",
+        "description": "Matchup, team names, or date"
       }
     }
   },
@@ -92,16 +103,28 @@
     "SPORTS_SCORE_GENERAL": {
       "endpoint": "/omni/sports-score-general",
       "input": {
-        "question": {
-          "from": "question"
+        "game": {
+          "from": "game"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "home_team": {
+          "path": "home_team"
         },
-        "summary": {
-          "path": "summary"
+        "away_team": {
+          "path": "away_team"
+        },
+        "home_score": {
+          "path": "home_score"
+        },
+        "away_score": {
+          "path": "away_score"
+        },
+        "status": {
+          "path": "status"
+        },
+        "date": {
+          "path": "date"
         }
       }
     }
@@ -110,13 +133,34 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
+        "type": "string"
+      },
+      "away_score": {
+        "type": "number"
+      },
+      "away_team": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "date": {
+        "type": "string"
+      },
+      "home_score": {
+        "type": "number"
+      },
+      "home_team": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "source": {
+        "type": "string"
+      },
+      "status": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +169,7 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }

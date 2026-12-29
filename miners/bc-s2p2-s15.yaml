@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Live Port Congestion Miner",
   "description": "Dedicated single-intent miner for LIVE_PORT_CONGESTION_GENERAL: Maritime port congestion, anchorage, and dwell audit.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "port",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Port name or UN/LOCODE"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "LIVE_PORT_CONGESTION_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "port": {
+        "type": "string",
+        "description": "Port name or UN/LOCODE"
       }
     }
   },
@@ -92,16 +103,25 @@
     "LIVE_PORT_CONGESTION_GENERAL": {
       "endpoint": "/omni/eval/port-congestion",
       "input": {
-        "question": {
-          "from": "question"
+        "port": {
+          "from": "port"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "port": {
+          "path": "port"
         },
-        "summary": {
-          "path": "summary"
+        "vessels_waiting": {
+          "path": "vessels_waiting"
+        },
+        "wait_hours": {
+          "path": "wait_hours"
+        },
+        "congestion_level": {
+          "path": "congestion_level"
+        },
+        "as_of": {
+          "path": "as_of"
         }
       }
     }
@@ -110,13 +130,25 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
+        "type": "string"
+      },
+      "as_of": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "congestion_level": {
+        "type": "string"
+      },
+      "port": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "source": {
         "type": "string"
       },
       "summary": {
@@ -125,11 +157,14 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
+      "verdict": {
+        "type": "string"
+      },
+      "vessels_waiting": {
         "type": "number"
       },
-      "source": {
-        "type": "string"
+      "wait_hours": {
+        "type": "number"
       }
     }
   }

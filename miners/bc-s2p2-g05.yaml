@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Package Status Miner",
   "description": "Dedicated single-intent miner for PACKAGE_STATUS_GENERAL: Carrier tracking number checksum and milestone status check (v2 natural-prose).",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,23 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "tracking_number",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Parcel tracking number"
+            },
+            {
+              "name": "carrier",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Carrier name"
             }
           ]
         }
@@ -60,8 +74,9 @@
       "PACKAGE_STATUS_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +85,23 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "tracking_number": {
+        "type": "string",
+        "description": "Parcel tracking number"
+      },
+      "carrier": {
+        "type": "string",
+        "description": "Carrier name"
       }
     }
   },
@@ -92,16 +115,31 @@
     "PACKAGE_STATUS_GENERAL": {
       "endpoint": "/m/package-status",
       "input": {
-        "question": {
-          "from": "question"
+        "tracking_number": {
+          "from": "tracking_number"
+        },
+        "carrier": {
+          "from": "carrier"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "tracking_number": {
+          "path": "tracking_number"
         },
-        "summary": {
-          "path": "summary"
+        "carrier": {
+          "path": "carrier"
+        },
+        "status": {
+          "path": "status"
+        },
+        "delivered": {
+          "path": "delivered"
+        },
+        "last_location": {
+          "path": "last_location"
+        },
+        "last_update": {
+          "path": "last_update"
         }
       }
     }
@@ -110,13 +148,31 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
+        "type": "string"
+      },
+      "carrier": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "delivered": {
+        "type": "boolean"
+      },
+      "last_location": {
+        "type": "string"
+      },
+      "last_update": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "source": {
+        "type": "string"
+      },
+      "status": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +181,10 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
+      "tracking_number": {
+        "type": "string"
       },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }

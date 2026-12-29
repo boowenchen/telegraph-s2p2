@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Delivery SLA & Optimal DEX Route Micro-Router",
   "description": "Focused 2-intent micro-router covering DELIVERY_WINDOW_VERIFY_GENERAL, OPTIMAL_EXECUTION_ROUTE_GENERAL.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,23 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "carrier",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Carrier name"
+            },
+            {
+              "name": "route",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Origin-destination route"
             }
           ]
         }
@@ -64,24 +78,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -89,7 +101,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "pair",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Trading pair or swap venues to compare"
             }
           ]
         }
@@ -113,15 +133,27 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "carrier": {
+        "type": "string",
+        "description": "Carrier name"
+      },
+      "route": {
+        "type": "string",
+        "description": "Origin-destination route"
+      },
+      "pair": {
+        "type": "string",
+        "description": "Trading pair or swap venues to compare"
       }
     }
   },
@@ -135,32 +167,41 @@
     "DELIVERY_WINDOW_VERIFY_GENERAL": {
       "endpoint": "/omni/eval/delivery-window",
       "input": {
-        "question": {
-          "from": "question"
+        "carrier": {
+          "from": "carrier"
+        },
+        "route": {
+          "from": "route"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "carrier": {
+          "path": "carrier"
         },
-        "summary": {
-          "path": "summary"
+        "transit_days_max": {
+          "path": "transit_days_max"
+        },
+        "transit_days_min": {
+          "path": "transit_days_min"
+        },
+        "route": {
+          "path": "route"
+        },
+        "is_estimate": {
+          "path": "is_estimate"
         }
       }
     },
     "OPTIMAL_EXECUTION_ROUTE_GENERAL": {
       "endpoint": "/omni/eval/optimal-execution-route",
       "input": {
-        "question": {
-          "from": "question"
+        "pair": {
+          "from": "pair"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
-        },
-        "summary": {
-          "path": "summary"
+        "amount_out": {
+          "path": "amount_out"
         }
       }
     }
@@ -169,13 +210,28 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "amount_out": {
+        "type": "number"
+      },
+      "answer": {
         "type": "string"
+      },
+      "carrier": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "is_estimate": {
+        "type": "boolean"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "route": {
+        "type": "string"
+      },
+      "source": {
         "type": "string"
       },
       "summary": {
@@ -184,10 +240,13 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
+      "transit_days_max": {
         "type": "number"
       },
-      "source": {
+      "transit_days_min": {
+        "type": "number"
+      },
+      "verdict": {
         "type": "string"
       }
     }

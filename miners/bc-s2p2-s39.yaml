@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Vessel Telemetry Verify Miner",
   "description": "Dedicated single-intent miner for VESSEL_TELEMETRY_VERIFY_GENERAL: Maritime AIS vessel speed, draft, and ETA audit.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "vessel",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Vessel name, MMSI, or IMO"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "VESSEL_TELEMETRY_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "vessel": {
+        "type": "string",
+        "description": "Vessel name, MMSI, or IMO"
       }
     }
   },
@@ -92,16 +103,28 @@
     "VESSEL_TELEMETRY_VERIFY_GENERAL": {
       "endpoint": "/omni/eval/vessel-telemetry",
       "input": {
-        "question": {
-          "from": "question"
+        "vessel": {
+          "from": "vessel"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "vessel": {
+          "path": "vessel"
         },
-        "summary": {
-          "path": "summary"
+        "speed_knots": {
+          "path": "speed_knots"
+        },
+        "latitude": {
+          "path": "latitude"
+        },
+        "longitude": {
+          "path": "longitude"
+        },
+        "course_deg": {
+          "path": "course_deg"
+        },
+        "observed_at": {
+          "path": "observed_at"
         }
       }
     }
@@ -110,14 +133,32 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "course_deg": {
+        "type": "number"
+      },
+      "latitude": {
+        "type": "number"
+      },
+      "longitude": {
+        "type": "number"
+      },
+      "observed_at": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "source": {
         "type": "string"
+      },
+      "speed_knots": {
+        "type": "number"
       },
       "summary": {
         "type": "string"
@@ -125,10 +166,10 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
+      "verdict": {
+        "type": "string"
       },
-      "source": {
+      "vessel": {
         "type": "string"
       }
     }

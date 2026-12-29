@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Fare Rule & Return Policy Micro-Router",
   "description": "Focused 2-intent micro-router covering FARE_RULE_VERIFY_GENERAL, RETURN_POLICY_VERIFY_GENERAL.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "fare",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Airline ticket fare class, route, and rules"
             }
           ]
         }
@@ -64,24 +70,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -89,7 +93,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "retailer",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Retailer and item return policy details"
             }
           ]
         }
@@ -113,15 +125,23 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "fare": {
+        "type": "string",
+        "description": "Airline ticket fare class, route, and rules"
+      },
+      "retailer": {
+        "type": "string",
+        "description": "Retailer and item return policy details"
       }
     }
   },
@@ -135,32 +155,47 @@
     "FARE_RULE_VERIFY_GENERAL": {
       "endpoint": "/omni/eval/fare-rules",
       "input": {
-        "question": {
-          "from": "question"
+        "fare": {
+          "from": "fare"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "fare": {
+          "path": "fare"
         },
-        "summary": {
-          "path": "summary"
+        "refundable": {
+          "path": "refundable"
+        },
+        "change_fee": {
+          "path": "change_fee"
+        },
+        "rules": {
+          "path": "rules"
         }
       }
     },
     "RETURN_POLICY_VERIFY_GENERAL": {
       "endpoint": "/omni/eval/return-policy",
       "input": {
-        "question": {
-          "from": "question"
+        "retailer": {
+          "from": "retailer"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "retailer": {
+          "path": "retailer"
         },
-        "summary": {
-          "path": "summary"
+        "return_window_days": {
+          "path": "return_window_days"
+        },
+        "conditions": {
+          "path": "conditions"
+        },
+        "verified": {
+          "path": "verified"
+        },
+        "sources": {
+          "path": "sources"
         }
       }
     }
@@ -169,14 +204,41 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
+        "type": "string"
+      },
+      "change_fee": {
+        "type": "string"
+      },
+      "conditions": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "fare": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "refundable": {
+        "type": "boolean"
+      },
+      "retailer": {
         "type": "string"
+      },
+      "return_window_days": {
+        "type": "number"
+      },
+      "rules": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "sources": {
+        "type": "array"
       },
       "summary": {
         "type": "string"
@@ -184,11 +246,11 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
+      },
+      "verified": {
+        "type": "boolean"
       }
     }
   }

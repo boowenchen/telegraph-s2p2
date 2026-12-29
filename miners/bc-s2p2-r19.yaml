@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Travel Transit Lock Miner",
   "description": "Dedicated single-intent miner for TRAVEL_TRANSIT_LOCK_GENERAL: Layover MCT feasibility and transit-connection check.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "booking",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Transit itinerary or connection details"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "TRAVEL_TRANSIT_LOCK_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "booking": {
+        "type": "string",
+        "description": "Transit itinerary or connection details"
       }
     }
   },
@@ -92,16 +103,25 @@
     "TRAVEL_TRANSIT_LOCK_GENERAL": {
       "endpoint": "/omni/eval/travel-transit-lock",
       "input": {
-        "question": {
-          "from": "question"
+        "booking": {
+          "from": "booking"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "route": {
+          "path": "route"
         },
-        "summary": {
-          "path": "summary"
+        "locked": {
+          "path": "locked"
+        },
+        "price": {
+          "path": "price"
+        },
+        "currency": {
+          "path": "currency"
+        },
+        "expires_at": {
+          "path": "expires_at"
         }
       }
     }
@@ -110,13 +130,31 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
         "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "expires_at": {
+        "type": "string"
+      },
+      "locked": {
+        "type": "boolean"
+      },
+      "price": {
+        "type": "number"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "route": {
+        "type": "string"
+      },
+      "source": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +163,7 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }

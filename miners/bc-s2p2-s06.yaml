@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Datacenter Telemetry Verify Miner",
   "description": "Dedicated single-intent miner for DATACENTER_TELEMETRY_VERIFY_GENERAL: Datacenter PUE, ASHRAE thermal, and NFPA 110 audit.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "facility",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Datacenter facility name or telemetry readings"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "DATACENTER_TELEMETRY_VERIFY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "facility": {
+        "type": "string",
+        "description": "Datacenter facility name or telemetry readings"
       }
     }
   },
@@ -92,16 +103,25 @@
     "DATACENTER_TELEMETRY_VERIFY_GENERAL": {
       "endpoint": "/omni/eval/datacenter-telemetry",
       "input": {
-        "question": {
-          "from": "question"
+        "facility": {
+          "from": "facility"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "facility": {
+          "path": "facility"
         },
-        "summary": {
-          "path": "summary"
+        "power_kw": {
+          "path": "power_kw"
+        },
+        "temperature_c": {
+          "path": "temperature_c"
+        },
+        "pue": {
+          "path": "pue"
+        },
+        "observed_at": {
+          "path": "observed_at"
         }
       }
     }
@@ -110,25 +130,40 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
-        "type": "string"
-      },
-      "reason": {
-        "type": "string"
-      },
       "answer": {
-        "type": "string"
-      },
-      "summary": {
-        "type": "string"
-      },
-      "text": {
         "type": "string"
       },
       "confidence": {
         "type": "number"
       },
+      "facility": {
+        "type": "string"
+      },
+      "observed_at": {
+        "type": "string"
+      },
+      "power_kw": {
+        "type": "number"
+      },
+      "pue": {
+        "type": "number"
+      },
+      "reason": {
+        "type": "string"
+      },
       "source": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "temperature_c": {
+        "type": "number"
+      },
+      "text": {
+        "type": "string"
+      },
+      "verdict": {
         "type": "string"
       }
     }

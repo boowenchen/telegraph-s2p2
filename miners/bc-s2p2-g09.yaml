@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Storm Alert Miner",
   "description": "Dedicated single-intent miner for STORM_ALERT_GENERAL: Severe weather storm alert and NWS advisory check.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,15 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "location",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "City, state, or coordinates"
             }
           ]
         }
@@ -60,8 +66,9 @@
       "STORM_ALERT_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +77,19 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "location": {
+        "type": "string",
+        "description": "City, state, or coordinates"
       }
     }
   },
@@ -92,16 +103,22 @@
     "STORM_ALERT_GENERAL": {
       "endpoint": "/m/storm-alert",
       "input": {
-        "question": {
-          "from": "question"
+        "location": {
+          "from": "location"
         }
       },
       "output": {
+        "location": {
+          "path": "location"
+        },
+        "risk_score": {
+          "path": "risk_score"
+        },
         "verdict": {
           "path": "verdict"
         },
-        "summary": {
-          "path": "summary"
+        "alerts": {
+          "path": "alerts"
         }
       }
     }
@@ -110,13 +127,25 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "alerts": {
+        "type": "array"
+      },
+      "answer": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "location": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "risk_score": {
+        "type": "number"
+      },
+      "source": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +154,7 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }

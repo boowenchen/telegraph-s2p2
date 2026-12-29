@@ -8,7 +8,7 @@
   "name": "Telegraph S2P2 Flight Availability Miner",
   "description": "Dedicated single-intent miner for FLIGHT_AVAILABILITY_GENERAL: Flight route, status, and schedule verification.",
   "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
-  "cache_ttl_sec": 30,
+  "cache_ttl_sec": 0,
   "rate_limit_per_sec": 10,
   "circuit_threshold": 3,
   "circuit_cooldown_seconds": 60,
@@ -23,24 +23,22 @@
       ],
       "params": {
         "query": {
-          "required": [
+          "optional": [
             {
               "name": "question",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "The complete question or request in plain language, copied verbatim."
-            }
-          ],
-          "optional": [
+              "description": "Complete natural-language verification request, copied verbatim."
+            },
             {
               "name": "query",
               "type": "string",
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
             },
             {
               "name": "prompt",
@@ -48,7 +46,23 @@
               "intents": [
                 "*"
               ],
-              "description": "Alias of question verbatim."
+              "description": "Alias of question: complete request verbatim."
+            },
+            {
+              "name": "flight",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Flight number or route"
+            },
+            {
+              "name": "date",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "YYYY-MM-DD flight date"
             }
           ]
         }
@@ -60,8 +74,9 @@
       "FLIGHT_AVAILABILITY_GENERAL"
     ],
     "signal_mapping": {
-      "label_field": "answer",
-      "reason_field": "answer"
+      "label_field": "verdict",
+      "reason_field": "reason",
+      "confidence_field": "confidence"
     }
   },
   "input_schema": {
@@ -70,15 +85,23 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The complete question or request in plain language, copied verbatim."
+        "description": "Complete natural-language verification request, copied verbatim."
       },
       "query": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
       },
       "prompt": {
         "type": "string",
-        "description": "Alias of question verbatim."
+        "description": "Alias of question: complete request verbatim."
+      },
+      "flight": {
+        "type": "string",
+        "description": "Flight number or route"
+      },
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD flight date"
       }
     }
   },
@@ -92,16 +115,28 @@
     "FLIGHT_AVAILABILITY_GENERAL": {
       "endpoint": "/omni/flight-status",
       "input": {
-        "question": {
-          "from": "question"
+        "flight": {
+          "from": "flight"
+        },
+        "date": {
+          "from": "date"
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "flight": {
+          "path": "flight"
         },
-        "summary": {
-          "path": "summary"
+        "date": {
+          "path": "date"
+        },
+        "available": {
+          "path": "available"
+        },
+        "price": {
+          "path": "price"
+        },
+        "currency": {
+          "path": "currency"
         }
       }
     }
@@ -110,13 +145,31 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "verdict": {
+      "answer": {
         "type": "string"
+      },
+      "available": {
+        "type": "boolean"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string"
+      },
+      "flight": {
+        "type": "string"
+      },
+      "price": {
+        "type": "number"
       },
       "reason": {
         "type": "string"
       },
-      "answer": {
+      "source": {
         "type": "string"
       },
       "summary": {
@@ -125,10 +178,7 @@
       "text": {
         "type": "string"
       },
-      "confidence": {
-        "type": "number"
-      },
-      "source": {
+      "verdict": {
         "type": "string"
       }
     }
