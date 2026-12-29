@@ -2054,5 +2054,22 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": 0
+  },
+  "v11_HOTEL_AVAILABILITY": {
+    "intent": "HOTEL_AVAILABILITY",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v11_HOTEL_AVAILABILITY.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x5b98c940b6bdebf48af92720042d5418b91911111eb47f89689b0c896c85582a",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/25a4ae9aba8b3e5abb2834e39ebae5a7939dc8cf/adapters/v6_natural/v11_HOTEL_AVAILABILITY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v11_HOTEL_AVAILABILITY",
+    "registrationId": 2468,
+    "txHash": "0x910f9d500e1326649c68dc67eaad119815f74ed8b84faacca4010767ff327393",
+    "status": "0x1",
+    "net_gain_pct": 31.88,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr1e4",
+    "guard_drop_pairs": 0
   }
 }
