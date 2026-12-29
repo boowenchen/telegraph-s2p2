@@ -1714,5 +1714,22 @@
     "wise_w": 1.0,
     "best_cand": null,
     "guard_drop_pairs": 0
+  },
+  "v6_GRID_POWER_PRICE": {
+    "intent": "GRID_POWER_PRICE",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_GRID_POWER_PRICE.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x9b0d7da3b73f59f360478d647d4607e439bcf02616b606520a331a001ecf5add",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/f6c81c150d9eb6791f014ac68839c8e6a3e89f2a/adapters/v6_natural/v6_GRID_POWER_PRICE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_GRID_POWER_PRICE",
+    "registrationId": 2372,
+    "txHash": "0xfafa7f2375fa09aa1ac43cccf06bb52c2703cb7564268a8c7a7e4c1cb8d45ef2",
+    "status": "0x1",
+    "net_gain_pct": 40.62,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr6e5",
+    "guard_drop_pairs": -1
   }
 }
