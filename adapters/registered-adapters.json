@@ -2156,5 +2156,22 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": -1
+  },
+  "v6_SLA_COMPLIANCE": {
+    "intent": "SLA_COMPLIANCE",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_SLA_COMPLIANCE.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0x2bfefde77bce788bf635e0c2329ed2640ec43d57d680ed859e2753093900c126",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/41dee94a32e17c05da2a08561d28ffcc63c048e7/adapters/v6_natural/v6_SLA_COMPLIANCE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_SLA_COMPLIANCE",
+    "registrationId": 2480,
+    "txHash": "0xe5e6ba03d5b28f7ac729fb8fb43f390fa3b808c69ae7d153822d65567aeb9a9b",
+    "status": "0x1",
+    "net_gain_pct": 47.5,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": null,
+    "guard_drop_pairs": -1
   }
 }
