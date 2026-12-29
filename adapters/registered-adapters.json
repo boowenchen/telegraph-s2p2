@@ -1935,5 +1935,22 @@
     "wise_w": 1.0,
     "best_cand": "svd_soup",
     "guard_drop_pairs": -1
+  },
+  "v6_NEWS_SEARCH": {
+    "intent": "NEWS_SEARCH",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v6_NEWS_SEARCH.safetensors",
+    "size_bytes": 6308776,
+    "keccak256": "0xfa5134743a4101fc785898026cb3682a94911cf3b0c294c50a45b3c0f9b2658f",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/adc014cc14b91436696c829243d0440c369dbb06/adapters/v6_natural/v6_NEWS_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v6_NEWS_SEARCH",
+    "registrationId": 2387,
+    "txHash": "0xf3386eca2c9b529ab281f448b652a005d6ebd476d31824c128858872acda8092",
+    "status": "0x1",
+    "net_gain_pct": 27.5,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "svd_soup",
+    "guard_drop_pairs": 0
   }
 }
