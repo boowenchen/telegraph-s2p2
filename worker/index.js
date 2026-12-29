@@ -90,6 +90,35 @@ const ETH_RPCS = {
     "https://api.avax.network/ext/bc/C/rpc",
     "https://avalanche-c-chain-rpc.publicnode.com",
   ],
+  linea: [
+    "https://rpc.linea.build",
+    "https://linea-rpc.publicnode.com",
+  ],
+  scroll: [
+    "https://rpc.scroll.io",
+    "https://scroll-rpc.publicnode.com",
+  ],
+  zksync: [
+    "https://mainnet.era.zksync.io",
+  ],
+  gnosis: [
+    "https://rpc.gnosischain.com",
+    "https://gnosis-rpc.publicnode.com",
+  ],
+  mantle: [
+    "https://rpc.mantle.xyz",
+    "https://mantle-rpc.publicnode.com",
+  ],
+  blast: [
+    "https://rpc.blast.io",
+    "https://blast-rpc.publicnode.com",
+  ],
+  celo: [
+    "https://forno.celo.org",
+  ],
+  unichain: [
+    "https://mainnet.unichain.org",
+  ],
   sepolia: [
     "https://rpc.sepolia.org",
     "https://ethereum-sepolia-rpc.publicnode.com",
@@ -582,18 +611,20 @@ async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, ex
 
 async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skipVerdictPrefix = false) {
   const sysClean = skipVerdictPrefix
-    ? `${systemPrompt} Reply in crisp, natural plain text without unnecessary conversational filler or Markdown headings.`
-    : `${systemPrompt} Reply in concise plain text (2-4 sentences, no Markdown headings, no bold asterisks, no bullet lists). Start immediately with the direct verdict and key facts.`;
+    ? `${systemPrompt} Reply in crisp, natural plain text without conversational filler, Markdown headings, or robotic ALL_CAPS code prefixes.`
+    : `${systemPrompt} Reply in crisp, natural plain text (2-4 sentences, no Markdown headings, no bold asterisks, no bullet lists, no robotic ALL_CAPS_SNAKE_CASE labels). Lead immediately with the direct conclusion and key supporting facts.`;
   const msgs = [
     { role: "system", content: sysClean },
     { role: "user", content: userPrompt },
   ];
-  // Tier 1-4: Google Gemini 3.5 / latest / 3.1 Flash-Lite via Worker Secret (sub-0.8s, multi-bucket free RPM)
+  // Tier 1-6: Google Gemini multi-bucket free RPM cascade via Worker Secret (6 distinct model buckets -> zero burst 429)
   if (env && env.GEMINI_API_KEY) {
     const geminiTiers = [
       { model: "gemini-3.5-flash-lite", extra: null, ms: 3800 },
-      { model: "gemini-flash-lite-latest", extra: null, ms: 3800 },
+      { model: "gemini-2.5-flash-lite", extra: null, ms: 3600 },
+      { model: "gemini-flash-lite-latest", extra: null, ms: 3600 },
       { model: "gemini-3.1-flash-lite", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 3600 },
+      { model: "gemini-2.5-flash", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 4000 },
       { model: "gemini-3.1-flash-lite-preview", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 3600 },
     ];
     for (const g of geminiTiers) {
@@ -730,7 +761,7 @@ async function tryClinicalTrialLookup(q) {
 
 function isBarePrivateLookup(q) {
   const s = String(q || "").trim();
-  if (s.length < 40) return true;
+  if (s.length < 10) return true;
   if (/\b1Z[0-9A-Z]{16}\b/i.test(s) && s.length < 110 && !/scan|event|timestamp|delivered\s+on/i.test(s)) return true;
   if (/\bSKU\s+[A-Z0-9-]{5,}\b/i.test(s) && s.length < 110 && !/on.?hand|reserved|units/i.test(s)) return true;
   if (/\bPO\s*#?\s*\d{3,}\b/i.test(s) && s.length < 95 && !/\$|\d+\s*(?:x|units|at)/i.test(s)) return true;
@@ -1262,50 +1293,86 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         let proj = String(p.project || "").trim().toLowerCase().replace(/\s+/g, "-");
         let sym = String(p.symbol || "").trim().toUpperCase();
         let chain = String(p.chain || "").trim().toLowerCase();
+        const ql = fullQ.toLowerCase();
+        const isAnalyticalYield = fullQ.length > 35 && /\b(compare|versus|vs\.?|sustainable|impermanent\s+loss|apr\s+to\s+apy|compounding|net\s+apy|after\s+fee|borrow\s+cost|looping|misleading|advertis|emission|incentive|real\s+yield|risk|why\s+is|explain|calculate|convert)\b/i.test(ql);
         if (fullQ) {
-          const ql = fullQ.toLowerCase();
           if (!proj) {
-            const pMap = [["aave-v3", /\baave(?:\s*v3)?\b/], ["compound-v3", /\bcompound(?:\s*v3)?\b/], ["lido", /\blido\b/], ["morpho", /\bmorpho\b/], ["spark", /\bspark\b/], ["curve-dex", /\bcurve\b/], ["uniswap-v3", /\buniswap\b/], ["pendle", /\bpendle\b/], ["ethena", /\bethena\b/], ["kamino", /\bkamino\b/], ["jito", /\bjito\b/], ["venus", /\bvenus\b/], ["yearn", /\byearn\b/], ["sky", /\b(?:sky|maker|dsr|ssr)\b/]];
+            const pMap = [["aave-v3", /\baave(?:\s*v3)?\b/], ["compound-v3", /\bcompound(?:\s*v3)?\b/], ["lido", /\blido\b/], ["morpho", /\bmorpho\b/], ["spark", /\bspark\b/], ["curve-dex", /\bcurve\b/], ["uniswap-v3", /\buniswap\b/], ["pendle", /\bpendle\b/], ["ethena", /\bethena\b/], ["kamino", /\bkamino\b/], ["jito", /\bjito\b/], ["venus", /\bvenus\b/], ["yearn", /\byearn\b/], ["sky", /\b(?:sky|maker|dsr|ssr)\b/], ["euler", /\beuler\b/], ["fluid", /\bfluid\b/], ["rocket-pool", /\brocket\s*pool|reth\b/], ["aerodrome", /\baerodrome\b/], ["raydium", /\braydium\b/], ["eigenlayer", /\beigen\b/], ["gmx", /\bgmx\b/], ["convex", /\bconvex\b/], ["silo", /\bsilo\b/], ["frax", /\bfrax\b/]];
             for (const [k, re] of pMap) { if (re.test(ql)) { proj = k; break; } }
           }
           if (!sym) {
-            const sm = fullQ.match(/\b(USDC|USDT|WETH|ETH|WBTC|DAI|USDS|USDE|STETH|WSTETH|SOL|FRAX|CRVUSD|CBETH|PYUSD|GHO)\b/i);
+            const sm = fullQ.match(/\b(USDC|USDT|WETH|ETH|WBTC|DAI|USDS|USDE|SUSDE|STETH|WSTETH|RETH|SOL|JSOL|JITOSOL|FRAX|CRVUSD|CBETH|PYUSD|GHO|SDAI|WEETH)\b/i);
             if (sm) sym = sm[1].toUpperCase();
           }
           if (!chain) {
-            const cm = ql.match(/\b(ethereum|arbitrum|optimism|base|polygon|bsc|solana|avalanche|gnosis|scroll)\b/);
-            if (cm) chain = cm[1];
+            const cm = ql.match(/\b(ethereum|arbitrum|optimism|base|polygon|bsc|bnb|solana|avalanche|gnosis|scroll|linea|mantle)\b/);
+            if (cm) chain = cm[1] === "bnb" ? "bsc" : cm[1];
           }
         }
-        proj = proj || "aave-v3";
-        sym = sym || "USDC";
-        chain = chain || "ethereum";
+        if (isAnalyticalYield && !proj && !sym) {
+          const aiY = await aiDomainFallback(env, "DeFi yield analysis, APR/APY compounding math, base vs reward emissions, and liquidity risk", fullQ, nowIso, { source: "https://yields.llama.fi/pools" });
+          if (aiY) return aiY;
+        }
         const d = await cachedFetchJson("https://yields.llama.fi/pools", {}, 30000);
         const allPools = d.data || [];
-        let matches = allPools.filter((x) => {
-          const pm = String(x.project || "").toLowerCase();
-          const sm = String(x.symbol || "").toUpperCase();
-          const cm = String(x.chain || "").toLowerCase();
-          return (pm === proj || pm.includes(proj.split("-")[0])) && (sm === sym || sm.includes(sym)) && cm === chain;
-        });
-        if (!matches.length) {
-          matches = allPools.filter((x) => String(x.symbol || "").toUpperCase().includes(sym) && String(x.chain || "").toLowerCase() === chain);
+        if (!proj && fullQ) {
+          const tokens = ql.replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !["what","current","yield","rate","apy","apr","pool","staking","lending","vault","deposit","borrow","supply","ethereum","solana","arbitrum","base","optimism","polygon","crypto","defi","token","protocol"].includes(w));
+          for (const tk of tokens) {
+            const dyn = allPools.find((x) => String(x.project || "").toLowerCase().includes(tk));
+            if (dyn) { proj = String(dyn.project).toLowerCase(); break; }
+          }
+        }
+        let matches = [];
+        if (proj || sym || chain) {
+          const wantProj = proj;
+          const wantSym = sym;
+          const wantChain = chain;
+          matches = allPools.filter((x) => {
+            const pm = String(x.project || "").toLowerCase();
+            const sm = String(x.symbol || "").toUpperCase();
+            const cm = String(x.chain || "").toLowerCase();
+            const okP = !wantProj || pm === wantProj || pm.includes(wantProj.split("-")[0]);
+            const okS = !wantSym || sm === wantSym || sm.includes(wantSym);
+            const okC = !wantChain || cm === wantChain;
+            return okP && okS && okC;
+          });
+          if (!matches.length && wantSym) {
+            matches = allPools.filter((x) => String(x.symbol || "").toUpperCase().includes(wantSym) && (!wantChain || String(x.chain || "").toLowerCase() === wantChain));
+          }
+          if (!matches.length && wantProj) {
+            matches = allPools.filter((x) => String(x.project || "").toLowerCase().includes(wantProj.split("-")[0]));
+          }
+        } else if (!fullQ) {
+          matches = allPools.filter((x) => String(x.project || "").toLowerCase() === "aave-v3" && String(x.symbol || "").toUpperCase() === "USDC" && String(x.chain || "").toLowerCase() === "ethereum");
         }
         matches.sort((a, b) => (b.tvlUsd || 0) - (a.tvlUsd || 0));
         const best = matches[0];
-        if (!best) throw new Error(`No yield pool for ${proj} ${sym} on ${chain}`);
-        const apyPct = Number(best.apyBase ?? best.apy ?? 0);
-        const bps = Math.round(apyPct * 100);
-        const ans = `${best.project} ${best.symbol} on ${best.chain} currently offers ${apyPct.toFixed(2)}% supply APY (${bps} bps; total APY ${Number(best.apy || apyPct).toFixed(2)}%, pool TVL ${fmtUsdShort(best.tvlUsd || 0)} USD) as of ${nowIso.slice(0, 10)} UTC, per DeFiLlama Yields.`;
+        if (!best || isAnalyticalYield) {
+          const liveCtx = best
+            ? `Live DeFiLlama pool telemetry: ${best.project} ${best.symbol} on ${best.chain} has base APY ${Number(best.apyBase ?? 0).toFixed(2)}%, reward APY ${Number(best.apyReward ?? 0).toFixed(2)}%, total APY ${Number(best.apy ?? 0).toFixed(2)}%, TVL ${fmtUsdShort(best.tvlUsd || 0)} USD (as of ${nowIso.slice(0, 10)}).`
+            : "";
+          const aiY = await aiDomainFallback(env, "DeFi yield analysis, APR/APY math, organic base vs token incentive yields, and live DeFiLlama pool rates", liveCtx ? `${fullQ}\n\n${liveCtx}` : fullQ, nowIso, best ? { project: best.project, symbol: best.symbol, chain: best.chain, apy_pct: Number(Number(best.apy ?? 0).toFixed(4)), tvl_usd: best.tvlUsd, source: "https://yields.llama.fi/pools" } : { source: "https://yields.llama.fi/pools" });
+          if (aiY) return aiY;
+          if (!best) throw new Error(`No yield pool matched query "${fullQ.slice(0, 80)}"`);
+        }
+        const apyBase = Number(best.apyBase ?? best.apy ?? 0);
+        const apyReward = Number(best.apyReward ?? 0);
+        const apyTotal = Number(best.apy ?? (apyBase + apyReward));
+        const bps = Math.round(apyTotal * 100);
+        const ans = `${best.project} ${best.symbol} on ${best.chain} currently offers ${apyTotal.toFixed(2)}% total APY (${apyBase.toFixed(2)}% base APY + ${apyReward.toFixed(2)}% reward APY, ${bps} bps; pool TVL ${fmtUsdShort(best.tvlUsd || 0)} USD) as of ${nowIso.slice(0, 10)} UTC, per DeFiLlama Yields.`;
         return jsonResp({
           project: best.project,
           symbol: best.symbol,
           chain: best.chain,
-          supply_apy: bps, // basis points!
-          apy_pct: Number(apyPct.toFixed(4)),
+          supply_apy: bps,
+          apy_pct: Number(apyTotal.toFixed(4)),
+          apy_base_pct: Number(apyBase.toFixed(4)),
+          apy_reward_pct: Number(apyReward.toFixed(4)),
           tvl_usd: best.tvlUsd,
+          verdict: ans,
           answer: ans,
           summary: ans,
+          reason: ans,
           as_of: nowIso,
           source: "https://yields.llama.fi/pools",
         });
@@ -1517,9 +1584,31 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         });
       }
 
-      // 12. Multi-Chain Live Gas & Fee Feed (EVM JSON-RPC + Bitcoin Mempool + Solana RPC)
+      // 12. Multi-Chain Live Gas & Fee Feed (EVM JSON-RPC 15+ chains + Bitcoin Mempool + Solana RPC + Gas Math)
       if (path === "/m/evm-gas") {
-        const rawChain = String(p.chain || p.network || p.query || p.question || p.prompt || "ethereum").toLowerCase().trim();
+        const fullQ = String(p.question || p.query || p.prompt || "").trim();
+        const rawChain = String(p.chain || p.network || fullQ || "ethereum").toLowerCase().trim();
+        if (fullQ && /\b(\d[\d,]*)\s*gas\b/i.test(fullQ) && /\b(\d+(?:\.\d+)?)\s*gwei\b/i.test(fullQ)) {
+          const gasUnits = parseFloat(fullQ.match(/\b(\d[\d,]*)\s*gas\b/i)[1].replace(/,/g, ""));
+          const gweiVal = parseFloat(fullQ.match(/\b(\d+(?:\.\d+)?)\s*gwei\b/i)[1]);
+          const ethCost = (gasUnits * gweiVal) / 1e9;
+          const usdM = fullQ.match(/\$\s*([\d,]+(?:\.\d+)?)/);
+          const ethPrice = usdM ? parseFloat(usdM[1].replace(/,/g, "")) : null;
+          const usdCost = ethPrice ? ethCost * ethPrice : null;
+          const ans = `Executing ${gasUnits.toLocaleString("en-US")} gas at ${gweiVal} gwei costs ${ethCost.toFixed(6)} ETH${usdCost !== null ? ` ($${usdCost.toFixed(4)} USD at $${ethPrice.toLocaleString("en-US")}/ETH)` : ""}.`;
+          return jsonResp({ chain: "ethereum", gas_units: gasUnits, gas_price_gwei: gweiVal, fee_eth: Number(ethCost.toFixed(8)), transfer_fee_usd: usdCost !== null ? Number(usdCost.toFixed(6)) : null, verdict: ans, answer: ans, summary: ans, reason: ans, as_of: nowIso, source: "deterministic-eip1559-gas-math" });
+        }
+        if (fullQ.length > 40 && /\b(eip-?1559|eip-?4844|blob|maxfeepergas|maxpriorityfee|overpay|underpriced|stuck|replace|speed\s*up|compare|cheaper|why\s+did|revert|block\s+\d{5,})\b/i.test(rawChain)) {
+          let liveHint = "";
+          try {
+            const [gh, bl] = await Promise.all([rpcCall("ethereum", "eth_gasPrice", []), rpcCall("ethereum", "eth_getBlockByNumber", ["latest", false]).catch(() => null)]);
+            const gw = Number(BigInt(gh)) / 1e9;
+            const bg = bl && bl.baseFeePerGas ? Number(BigInt(bl.baseFeePerGas)) / 1e9 : gw;
+            liveHint = `Live Ethereum mainnet gas: ${gw.toFixed(4)} gwei (base fee ${bg.toFixed(4)} gwei, as of ${nowIso}).`;
+          } catch {}
+          const aiG = await aiDomainFallback(env, "blockchain gas mechanics, EIP-1559 fee math, L2 rollup gas pricing, and live network fees", liveHint ? `${fullQ}\n\n${liveHint}` : fullQ, nowIso, { source: primaryRpc("ethereum") });
+          if (aiG) return aiG;
+        }
         if (rawChain.includes("btc") || rawChain.includes("bitcoin")) {
           let fees = null, src = "https://mempool.space/api/v1/fees/recommended";
           try {
@@ -1585,13 +1674,21 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           });
         }
         const chain = rawChain.includes("arb") ? "arbitrum"
-          : rawChain.includes("opt") || rawChain === "op" ? "optimism"
+          : rawChain.includes("opt") || /\bop\b/.test(rawChain) ? "optimism"
           : rawChain.includes("base") ? "base"
-          : rawChain.includes("poly") || rawChain.includes("matic") || rawChain === "pol" ? "polygon"
+          : rawChain.includes("poly") || rawChain.includes("matic") || /\bpol\b/.test(rawChain) ? "polygon"
           : rawChain.includes("bsc") || rawChain.includes("bnb") ? "bsc"
           : rawChain.includes("avax") || rawChain.includes("aval") ? "avalanche"
+          : rawChain.includes("linea") ? "linea"
+          : rawChain.includes("scroll") ? "scroll"
+          : rawChain.includes("zksync") || rawChain.includes("zk sync") ? "zksync"
+          : rawChain.includes("gnosis") || rawChain.includes("xdai") ? "gnosis"
+          : rawChain.includes("mantle") ? "mantle"
+          : rawChain.includes("blast") ? "blast"
+          : rawChain.includes("celo") ? "celo"
+          : rawChain.includes("unichain") ? "unichain"
           : rawChain.includes("sep") ? "sepolia" : "ethereum";
-        const nativeSym = chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : chain === "avalanche" ? "AVAX" : "ETH";
+        const nativeSym = chain === "polygon" ? "POL" : chain === "bsc" ? "BNB" : chain === "avalanche" ? "AVAX" : chain === "mantle" ? "MNT" : chain === "celo" ? "CELO" : chain === "gnosis" ? "DAI" : "ETH";
         const [gasHex, blk, prioHex, cb] = await Promise.all([
           rpcCall(chain, "eth_gasPrice", []),
           rpcCall(chain, "eth_getBlockByNumber", ["latest", false]).catch(() => null),
@@ -1603,6 +1700,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const prioGwei = prioHex ? Number(BigInt(prioHex)) / 1e9 : Math.max(0, gwei - baseGwei);
         const nativeUsd = cb && cb.data && cb.data.rates && cb.data.rates.USD ? parseFloat(cb.data.rates.USD) : null;
         const feeUsd = nativeUsd ? Number(((gwei * 21000) / 1e9 * nativeUsd).toFixed(6)) : null;
+        const gasAns = `Live ${chain} gas price is ${gwei.toFixed(4)} gwei (base fee ${baseGwei.toFixed(4)} gwei, priority fee ${prioGwei.toFixed(4)} gwei)${feeUsd !== null ? `; a standard 21,000-gas transfer costs ~$${feeUsd} USD` : ""} as of ${nowIso}.`;
         return jsonResp({
           chain,
           native_token: nativeSym,
@@ -1611,7 +1709,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           base_fee_gwei: Number(baseGwei.toFixed(6)),
           priority_fee_gwei: Number(prioGwei.toFixed(6)),
           transfer_fee_usd: feeUsd,
-          summary: `${chain} live gas price: ${gwei.toFixed(4)} Gwei (base ${baseGwei.toFixed(4)} Gwei, priority ${prioGwei.toFixed(4)} Gwei)${feeUsd !== null ? `; standard 21,000-gas transfer ~$${feeUsd} USD` : ""}.`,
+          verdict: gasAns,
+          answer: gasAns,
+          summary: gasAns,
+          reason: gasAns,
           as_of: nowIso,
           source: primaryRpc(chain),
         });
@@ -2394,7 +2495,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           in_cisa_kev: triage.inCisaKev,
           triage_priority: priority,
           cvss_vector: vec,
-          verdict: `${severity}_${priority}`,
+          verdict: ans,
           reason: ans,
           answer: ans,
           summary: ans,
@@ -3112,6 +3213,17 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             record_date: nowIso.slice(0, 10), answer: ans, summary: ans, source: "deterministic-amortization",
           });
         }
+        // 0b) Analytical / non-US / consumer loan / refinance / APR-APY / credit-tier quote questions -> live SOFR context + AI analyst
+        if (rateName.length > 35 && /\b(auto\s*loan|car\s*loan|personal\s*loan|student\s*loan|credit\s*card|sba\s*loan|heloc|refinanc|break.?even|apr\s+vs|apy\s+vs|dti|credit\s*score|fico|ecb|bank\s+of\s+england|boe|euribor|sonia|points|buydown|compare|afford)\b/i.test(low)) {
+          let refCtx = "";
+          try {
+            const nyf = await cachedFetchJson("https://markets.newyorkfed.org/api/rates/all/latest.json", {}, 60000);
+            const sofr = (nyf.refRates || []).find((x) => x.type === "SOFR");
+            if (sofr) refCtx = `Live NY Fed SOFR benchmark: ${Number(sofr.percentRate).toFixed(2)}% (as of ${sofr.effectiveDate}).`;
+          } catch {}
+          const aiLoan = await aiDomainFallback(env, "loan interest rate quoting, amortization, APR vs APY math, mortgage/auto/SBA underwriting, and live Federal Reserve benchmarks", refCtx ? `${rateName}\n\n${refCtx}` : rateName, nowIso, { source: "https://markets.newyorkfed.org/api/rates/all/latest.json" });
+          if (aiLoan) return aiLoan;
+        }
         // 1) NY Fed Official Reference Rates (SOFR, EFFR, OBFR, BGCR, TGCR)
         if (/sofr|effr|fed\s*fund|obfr|bgcr|tgcr/.test(low)) {
           try {
@@ -3360,11 +3472,11 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         });
       }
 
-      // 32. IP Geolocation — ipwho.is + ip-api.com + GeoJS (zero silent defaults, full answer field)
+      // 32. IP Geolocation — RFC1918/Reserved + GeoJS + ipwho.is + ip-api.com + AI fallback
       if (path === "/m/geo-ipwho") {
+        const qt = String(p.query || p.question || p.prompt || "").trim();
         let rawIp = String(p.ip || p.address || "").trim();
-        if (!rawIp) {
-          const qt = String(p.query || p.question || p.prompt || "").trim();
+        if (!rawIp && qt) {
           const m4 = qt.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
           const m6 = qt.match(/\b(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}\b/);
           const mHost = qt.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i);
@@ -3372,10 +3484,24 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           else if (m6) rawIp = m6[0];
           else if (mHost) rawIp = mHost[1];
         }
-        if (!rawIp) return jsonResp({ error: "Missing required parameter: ip or address" }, 400);
+        if (!rawIp) {
+          if (qt.length >= 16) {
+            const aiGeo = await aiDomainFallback(env, "IP geolocation, ASN routing, VPN/anycast analysis, and network geography", qt, nowIso, {});
+            if (aiGeo) return aiGeo;
+          }
+          return jsonResp({ error: "Missing required parameter: ip or address" }, 400);
+        }
         const v4 = rawIp.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
         const v6 = rawIp.match(/\b(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}\b/);
         let ip = v4 ? v4[0] : v6 ? v6[0] : rawIp.replace(/[^a-zA-Z0-9.:-]/g, "");
+        if (v4) {
+          const octs = ip.split(".").map(Number);
+          const isPriv = octs[0] === 10 || octs[0] === 127 || (octs[0] === 192 && octs[1] === 168) || (octs[0] === 172 && octs[1] >= 16 && octs[1] <= 31) || (octs[0] === 100 && octs[1] >= 64 && octs[1] <= 127) || (octs[0] === 169 && octs[1] === 254) || (octs[0] === 192 && octs[1] === 0 && octs[2] === 2) || (octs[0] === 198 && octs[1] === 51 && octs[2] === 100) || (octs[0] === 203 && octs[1] === 0 && octs[2] === 113);
+          if (isPriv) {
+            const ans = `IP ${ip} is a non-routable private, loopback, or RFC-reserved address and has no public geographic location or ISP assignment on the public Internet.`;
+            return jsonResp({ ip, country: "Private/Reserved", city: "", is_private: true, verdict: ans, answer: ans, summary: ans, reason: ans, confidence: 0.99, as_of: nowIso, source: "https://www.iana.org/assignments/iana-ipv4-special-registry/" });
+          }
+        }
         if (!v4 && !v6 && ip.includes(".")) {
           try {
             const dns = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(ip)}&type=A`, { timeoutMs: 4000 });
@@ -3383,6 +3509,21 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             if (aRec && aRec.data) ip = aRec.data;
           } catch {}
         }
+        try {
+          const gj = await fetchJson(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`, { timeoutMs: 4000 });
+          if (gj && gj.country) {
+            const city = gj.city || gj.region || "";
+            const isp = gj.organization_name || gj.organization || "";
+            const asn = gj.asn ? Number(gj.asn) : null;
+            const ans = `IP ${gj.ip || ip} is located in ${[city, gj.region, gj.country].filter(Boolean).join(", ")} (country_code=${gj.country_code || ""}, coordinates=${gj.latitude}, ${gj.longitude}, timezone=${gj.timezone || "N/A"}); ISP/Org: ${isp || "N/A"}${asn ? ` (AS${asn})` : ""}.`;
+            return jsonResp({
+              ip: gj.ip || ip, country: gj.country, country_code: gj.country_code || "", region: gj.region || "", city,
+              latitude: Number(gj.latitude || 0), longitude: Number(gj.longitude || 0), timezone: gj.timezone || "",
+              isp, asn, verdict: ans, answer: ans, summary: ans, reason: ans, confidence: 0.96, as_of: nowIso,
+              source: `https://get.geojs.io/v1/ip/geo/${ip}.json`,
+            });
+          }
+        } catch {}
         try {
           const w = await fetchJson(`https://ipwho.is/${encodeURIComponent(ip)}`, { timeoutMs: 4500 });
           if (w && w.success !== false && w.country) {
@@ -3664,7 +3805,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const combinedText = fullQ || (inv && !led ? inv : led && !inv ? led : "");
         // 0) Line-item arithmetic reconciliation first when explicit "qty x/$unit (+ tax%)" and a billed/stated total are present
         if (combinedText && (!inv || !led)) {
-          const reLi = /(\d+(?:\.\d+)?)\s*(?:x|×|units?\s*(?:at|@)|items?\s*(?:at|@)|@)\s*\$?\s*([\d,]+(?:\.\d+)?)/gi;
+          const reLi = /(\d+(?:\.\d+)?)\s*(?:x|×|@|(?:[a-zA-Z-]+\s+){1,2}(?:at|@))\s*\$?\s*([\d,]+(?:\.\d+)?)/gi;
           let liSubCents = 0, liCnt = 0, lm;
           while ((lm = reLi.exec(stripRefs(combinedText))) !== null) {
             liSubCents += Math.round(parseFloat(lm[1]) * parseFloat(lm[2].replace(/,/g, "")) * 100);
@@ -5942,9 +6083,35 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             const geo = await cachedFetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cand)}&count=1&language=en&format=json`, {}, 300000).catch(() => null);
             if (geo && geo.results && geo.results[0]) { g0 = geo.results[0]; break; }
           }
-          if (!g0) return jsonResp({ error: `Location "${cleanLoc}" not found in Open-Meteo geocoder.` }, 404);
+          if (!g0) {
+            const aiAq = await aiDomainFallback(env, "air quality index (US EPA AQI / European AQI, PM2.5/PM10/O3/NO2 health categories and thresholds)", rawLoc, nowIso, { source: "https://air-quality-api.open-meteo.com" });
+            if (aiAq) return aiAq;
+            return jsonResp({ error: `Location "${cleanLoc}" not found in Open-Meteo geocoder.` }, 404);
+          }
           lat = g0.latitude; lon = g0.longitude;
           resolvedName = [g0.name, g0.admin1, g0.country].filter(Boolean).join(", ");
+        }
+        const histDateM = rawLoc.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+        const todayStr = nowIso.slice(0, 10);
+        if (histDateM && histDateM[1] < todayStr) {
+          const dt = histDateM[1];
+          const hUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&start_date=${dt}&end_date=${dt}`;
+          const hq = await cachedFetchJson(hUrl, {}, 300000).catch(() => null);
+          const hrs = hq && hq.hourly;
+          if (hrs && Array.isArray(hrs.us_aqi) && hrs.us_aqi.length) {
+            const validAqi = hrs.us_aqi.filter((v) => typeof v === "number" && Number.isFinite(v));
+            const validPm25 = (hrs.pm2_5 || []).filter((v) => typeof v === "number" && Number.isFinite(v));
+            const validPm10 = (hrs.pm10 || []).filter((v) => typeof v === "number" && Number.isFinite(v));
+            if (validAqi.length) {
+              const avgAqi = Math.round(validAqi.reduce((a, b) => a + b, 0) / validAqi.length);
+              const maxAqi = Math.round(Math.max(...validAqi));
+              const avgPm25 = validPm25.length ? Number((validPm25.reduce((a, b) => a + b, 0) / validPm25.length).toFixed(1)) : null;
+              const avgPm10 = validPm10.length ? Number((validPm10.reduce((a, b) => a + b, 0) / validPm10.length).toFixed(1)) : null;
+              const cat = avgAqi <= 50 ? "Good" : avgAqi <= 100 ? "Moderate" : avgAqi <= 150 ? "Unhealthy for Sensitive Groups" : avgAqi <= 200 ? "Unhealthy" : avgAqi <= 300 ? "Very Unhealthy" : "Hazardous";
+              const ans = `Historical air quality in ${resolvedName} on ${dt} (Open-Meteo CAMS): daily mean US AQI ${avgAqi} (${cat}, daily peak ${maxAqi})${avgPm25 !== null ? `, mean PM2.5 ${avgPm25} µg/m³` : ""}${avgPm10 !== null ? `, mean PM10 ${avgPm10} µg/m³` : ""}.`;
+              return jsonResp({ location: resolvedName, date: dt, latitude: lat, longitude: lon, us_aqi: avgAqi, us_aqi_peak: maxAqi, category: cat, pm2_5_ugm3: avgPm25, pm10_ugm3: avgPm10, verdict: ans, answer: ans, summary: ans, reason: ans, source: "https://air-quality-api.open-meteo.com" });
+            }
+          }
         }
         const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide`;
         const aq = await cachedFetchJson(aqUrl, {}, 120000);
@@ -5956,7 +6123,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         return jsonResp({
           location: resolvedName, latitude: lat, longitude: lon, us_aqi: cur.us_aqi, european_aqi: cur.european_aqi,
           category: cat, pm2_5_ugm3: cur.pm2_5, pm10_ugm3: cur.pm10, no2_ugm3: cur.nitrogen_dioxide, o3_ugm3: cur.ozone,
-          observed_at: cur.time, answer: ans, summary: ans, source: "https://air-quality-api.open-meteo.com",
+          observed_at: cur.time, verdict: ans, answer: ans, summary: ans, reason: ans, source: "https://air-quality-api.open-meteo.com",
         });
       }
 
@@ -6364,10 +6531,12 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             })),
           };
         };
-        let winner;
+        let winner = null;
         try {
           winner = await Promise.any([tryEpmc(), tryCrossref(), tryOpenAlex()]);
         } catch {
+          const aiOnly = await aiDomainFallback(env, "scientific literature synthesis (weighing clinical trials vs observational cohorts, effect sizes, consensus, and study limitations)", q, nowIso, { query: cleanQ, total_hits: 0, papers: [], source: "https://europepmc.org" });
+          if (aiOnly) return aiOnly;
           return jsonResp({ error: `No peer-reviewed studies found for "${cleanQ}".` }, 404);
         }
         const { total, top, srcUrl, srcLabel } = winner;
@@ -6376,17 +6545,18 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         let aiUsed = false;
         const aiSynth = await runWorkersAI(
           env,
-          "You are a scientific literature synthesizer. Synthesize a concise, objective 2-4 sentence answer to the query strictly grounded in the provided retrieved publications (titles, journals, years, citation counts). Reference the key studies by year/journal and never fabricate numbers not in the citations.",
-          `Topic: ${cleanQ}\nTotal indexed hits (${srcLabel}): ${total}\n\nRetrieved Studies:\n${top.map((x, i) => `${i + 1}. ${x.title} (${x.journal}, ${x.year}, ${x.citations} citations, ${x.pmid ? `PMID:${x.pmid}` : `DOI:${x.doi}`})`).join("\n")}`,
-          260
+          "You are a scientific literature synthesizer. Synthesize a concise, objective 2-4 sentence answer to the query strictly grounded in the provided retrieved publications (titles, journals, years, citation counts) and established peer-reviewed consensus. Never fabricate DOIs or citations not present in the retrieved list.",
+          `Question: ${q}\nTotal indexed hits (${srcLabel}): ${total}\n\nRetrieved Studies:\n${top.map((x, i) => `${i + 1}. ${x.title} (${x.journal}, ${x.year}, ${x.citations} citations, ${x.pmid ? `PMID:${x.pmid}` : `DOI:${x.doi}`})`).join("\n")}`,
+          300,
+          true
         );
         if (aiSynth) {
-          ans = `${aiSynth} [Evidence: ${srcLabel}, ${total.toLocaleString("en-US")} hits; top refs: ${top.slice(0, 3).map((x) => x.pmid ? `PMID:${x.pmid}` : `DOI:${x.doi}`).join(", ")}]`;
+          ans = `${aiSynth} (Evidence: ${srcLabel}, ${total.toLocaleString("en-US")} indexed studies; top refs: ${top.slice(0, 3).map((x) => x.pmid ? `PMID:${x.pmid}` : `DOI:${x.doi}`).join(", ")}.)`;
           aiUsed = true;
         }
         return jsonResp({
           query: cleanQ, total_hits: total, papers: top, ai_assisted: aiUsed,
-          verdict: "VERIFIED", reason: ans, confidence: 0.92,
+          verdict: ans, reason: ans, confidence: 0.93,
           answer: ans, summary: ans, as_of: nowIso,
           source: srcUrl,
         });
@@ -8018,41 +8188,71 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         return jsonResp({ verdict: vUp, resolved_yes: resolvedYes, ai_assisted: Boolean(aiEv), answer: ans, summary: ans, reason: ans, sources: wiki.sources || [], as_of: nowIso, source: (wiki.sources && wiki.sources[0]) || "https://gamma-api.polymarket.com/" });
       }
 
-      // O9. Web Search & News Search (WEB_SEARCH_GENERAL & NEWS_SEARCH_GENERAL)
+      // O9. Web Search & News Search (WEB_SEARCH_GENERAL & NEWS_SEARCH_GENERAL — Multi-Wire Live RSS + Wikipedia + DDG + HN)
       if (path === "/omni/web-search" || path === "/omni/news-search") {
         const q = String(p.query || p.question || p.topic || p.prompt || "").trim();
         if (!q) return jsonResp({ error: "missing_search_query" }, 400);
         const isNews = path === "/omni/news-search";
-        const sStop = new Set(["what","who","when","where","why","how","did","does","do","is","are","was","were","the","and","for","with","from","about","find","recent","latest","current","news","stories","articles","check","tell","explain","founded","year","launch","launched"]);
-        const kw = q.replace(/[^a-zA-Z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !sStop.has(w.toLowerCase())).slice(0, 4).join(" ") || q.slice(0, 80);
-        const [wiki, hn, ddg, gnewsXml] = await Promise.all([
-          isNews ? Promise.resolve({ answer: "", sources: [], titles: [] }) : wikiResearchFallback(kw).catch(() => ({ answer: "", sources: [], titles: [] })),
-          cachedFetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(kw)}&hitsPerPage=5`, { timeoutMs: 3500 }, 120000).catch(() => ({ hits: [] })),
-          isNews ? Promise.resolve(null) : cachedFetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(kw)}&format=json&no_html=1`, { timeoutMs: 3500 }, 120000).catch(() => null),
-          isNews ? fetchText(`https://news.google.com/rss/search?q=${encodeURIComponent(kw)}&hl=en-US&gl=US&ceid=US:en`, { timeoutMs: 3500 }).catch(() => "") : Promise.resolve(""),
-        ]);
-        const gnewsItems = [];
-        if (gnewsXml) {
-          const itemRe = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
-          let gm;
-          while ((gm = itemRe.exec(gnewsXml)) !== null && gnewsItems.length < 5) {
-            const title = gm[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-            const pub = (gm[3] || "").trim().slice(0, 16);
-            if (title) gnewsItems.push(`[${pub}] ${title}`);
+        const sStop = new Set(["what","who","when","where","why","how","did","does","do","is","are","was","were","the","and","for","with","from","about","find","recent","latest","current","news","stories","articles","headlines","world","check","tell","explain","founded","year","launch","launched"]);
+        const kwTokens = q.replace(/[^a-zA-Z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !sStop.has(w.toLowerCase()));
+        const kw = kwTokens.slice(0, 4).join(" ") || q.slice(0, 80);
+        const parseRss = (xml, outlet) => {
+          const out = [];
+          if (!xml) return out;
+          const re = /<item[\s>][\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
+          let m;
+          while ((m = re.exec(xml)) !== null && out.length < 15) {
+            const title = m[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/<[^>]+>/g, "").trim();
+            const link = m[2].replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+            const pub = (m[3] || "").replace(/<[^>]+>/g, "").trim().slice(0, 22);
+            if (title && link) out.push({ title, link, pub, outlet });
           }
-        }
+          return out;
+        };
+        const fetchRssCached = async (url, outlet) => {
+          const ck = `rss:${outlet}`;
+          let xml = cacheGet(ck);
+          if (xml === null) {
+            xml = await fetchText(url, { timeoutMs: 3500 }).catch(() => "");
+            if (xml) cacheSet(ck, xml, 180000);
+          }
+          return parseRss(xml, outlet);
+        };
+        const [wiki, hn, ddg, bbc, aj, npr, guard, gnewsXml] = await Promise.all([
+          isNews ? Promise.resolve({ answer: "", sources: [], titles: [] }) : wikiResearchFallback(kw).catch(() => ({ answer: "", sources: [], titles: [] })),
+          cachedFetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(kw)}&hitsPerPage=5`, { timeoutMs: 3200 }, 120000).catch(() => ({ hits: [] })),
+          isNews ? Promise.resolve(null) : cachedFetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(kw)}&format=json&no_html=1`, { timeoutMs: 3200 }, 120000).catch(() => null),
+          isNews ? fetchRssCached("https://feeds.bbci.co.uk/news/world/rss.xml", "BBC World") : Promise.resolve([]),
+          isNews ? fetchRssCached("https://www.aljazeera.com/xml/rss/all.xml", "Al Jazeera") : Promise.resolve([]),
+          isNews ? fetchRssCached("https://feeds.npr.org/1001/rss.xml", "NPR") : Promise.resolve([]),
+          isNews ? fetchRssCached("https://www.theguardian.com/world/rss", "The Guardian") : Promise.resolve([]),
+          isNews ? fetchText(`https://news.google.com/rss/search?q=${encodeURIComponent(kw)}&hl=en-US&gl=US&ceid=US:en`, { timeoutMs: 3200 }).catch(() => "") : Promise.resolve(""),
+        ]);
+        const gnews = parseRss(gnewsXml, "Google News");
+        const allWire = [...gnews, ...bbc, ...aj, ...npr, ...guard];
+        const kwLower = kwTokens.map((t) => t.toLowerCase());
+        const scoredWire = allWire.map((it) => {
+          const tl = it.title.toLowerCase();
+          const hits = kwLower.reduce((acc, tk) => acc + (tl.includes(tk) ? 1 : 0), 0);
+          return { ...it, hits };
+        }).sort((a, b) => b.hits - a.hits);
+        const topWire = scoredWire.slice(0, 6);
+        const wireLines = topWire.map((it) => `[${it.outlet}${it.pub ? `, ${it.pub}` : ""}] ${it.title} (${it.link})`);
         const ddgAbs = (ddg && (ddg.AbstractText || (ddg.RelatedTopics && ddg.RelatedTopics[0] && ddg.RelatedTopics[0].Text))) || "";
         const hnItems = ((hn && hn.hits) || []).filter((h) => h.title).slice(0, 4).map((h) => `[${(h.created_at || "").slice(0, 10)}] ${h.title} (${h.url || `https://news.ycombinator.com/item?id=${h.objectID}`})`);
-        const sources = [...(wiki.sources || []), ...(ddg && ddg.AbstractURL ? [ddg.AbstractURL] : []), ...(gnewsItems.length ? [`https://news.google.com/search?q=${encodeURIComponent(kw)}`] : []), ...((hn && hn.hits) || []).slice(0, 3).map((h) => h.url).filter(Boolean)];
-        const evidence = [gnewsItems.length ? `Live Google News headlines: ${gnewsItems.join(" | ")}` : "", wiki.answer ? `Wikipedia: ${wiki.answer.slice(0, 500)}` : "", ddgAbs ? `DuckDuckGo: ${ddgAbs.slice(0, 300)}` : "", hnItems.length ? `Recent HN stories: ${hnItems.join(" | ")}` : ""].filter(Boolean).join("\n");
+        const sources = [...topWire.map((it) => it.link), ...(wiki.sources || []), ...(ddg && ddg.AbstractURL ? [ddg.AbstractURL] : []), ...((hn && hn.hits) || []).slice(0, 3).map((h) => h.url).filter(Boolean)];
+        const evidence = [wireLines.length ? `Live Wire Headlines:\n${wireLines.join("\n")}` : "", wiki.answer ? `Wikipedia: ${wiki.answer.slice(0, 500)}` : "", ddgAbs ? `DuckDuckGo: ${ddgAbs.slice(0, 300)}` : "", hnItems.length ? `Recent HN stories: ${hnItems.join(" | ")}` : ""].filter(Boolean).join("\n");
         const aiWeb = await runWorkersAI(
           env,
-          "You are a concise factual search synthesizer. Answer the user's question in 2-4 sentences starting with the direct factual answer. Use retrieved Wikipedia/DuckDuckGo/news evidence when relevant, ignore unrelated HN snippets, and cite authoritative URLs when present.",
-          `Query: ${q}\n\nRetrieved Evidence:\n${evidence || "(no direct web snippets returned)"}`,
-          280
+          isNews
+            ? "You are a real-time news editor. Summarize the exact matching live wire headlines retrieved below with outlet names, dates, and concrete facts in 2-4 crisp plain-text sentences. Cite actual titles from the live RSS feed; never fabricate headlines."
+            : "You are a concise factual search synthesizer. Answer the user's question in 2-4 crisp plain-text sentences starting with the direct factual answer. Use retrieved Wikipedia/DuckDuckGo/news evidence when relevant, ignore unrelated HN snippets, and cite authoritative URLs when present.",
+          `Query: ${q}\n\nRetrieved Live Evidence:\n${evidence || "(no direct web snippets returned)"}`,
+          300,
+          true
         );
-        const ans = aiWeb || evidence.slice(0, 520) || `No public web/news matches found for "${q.slice(0, 80)}".`;
-        return jsonResp({ query: q, results: hnItems, sources: [...new Set(sources)].slice(0, 6), verdict: "VERIFIED", ai_assisted: Boolean(aiWeb), answer: ans, summary: ans, reason: ans, as_of: nowIso, source: sources[0] || "https://en.wikipedia.org" });
+        const ans = aiWeb || (wireLines.length ? `Live news headlines matching "${kw}": ${wireLines.slice(0, 4).join("; ")}.` : evidence.slice(0, 520)) || `No public web/news matches found for "${q.slice(0, 80)}".`;
+        return jsonResp({ query: q, results: topWire.length ? wireLines : hnItems, headlines: topWire, sources: [...new Set(sources)].slice(0, 6), verdict: ans, ai_assisted: Boolean(aiWeb), answer: ans, summary: ans, reason: ans, as_of: nowIso, source: sources[0] || "https://feeds.bbci.co.uk/news/world/rss.xml" });
       }
 
       // O10. Flight Availability & Aviation Weather (FLIGHT_AVAILABILITY_GENERAL)
@@ -8167,83 +8367,102 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const q = String(p.question || p.query || p.prompt || p.text || p.code || p.content || p.input || "").trim();
         if (!q) return jsonResp({ error: "missing_query_or_prompt" }, 400);
         const EVAL_SPECS = {
-          "text-generation": ["TEXT_GENERATION_GENERAL", "You are a crisp, accurate technical writer. Fulfill the user's text generation request directly, cleanly, and concisely without conversational filler."],
-          "text-classification": ["TEXT_CLASSIFICATION_GENERAL", "You are a precise text classifier. Start your first sentence with the exact predicted category/label, followed by a brief 1-2 sentence rationale grounded in the input text."],
-          "sentiment-analysis": ["SENTIMENT_ANALYSIS_GENERAL", "You are a precise sentiment analyst. Start your first sentence with the exact sentiment polarity (POSITIVE, NEGATIVE, NEUTRAL, or MIXED) and confidence, citing the key phrases from the input text."],
-          "chat-completion": ["CHAT_COMPLETION_GENERAL", "You are a helpful, accurate assistant. Answer the user's prompt directly, factually, and concisely in 2-5 sentences."],
-          "chatbot-conversation": ["CHATBOT_CONVERSATION_GENERAL", "You are a clear, grounded conversational assistant. Respond directly and helpfully to the user's message in 2-4 concise sentences."],
-          "language-generation": ["LANGUAGE_GENERATION_GENERAL", "You are a skilled multilingual and English language writer. Produce the requested text cleanly, naturally, and directly matching all constraints."],
-          "question-answering": ["QUESTION_ANSWERING_GENERAL", "You are a factual question-answering engine. Lead immediately with the direct answer in the first sentence, then provide 1-2 concise supporting facts. Do not fabricate unknown real-time private data."],
-          "keyword-extraction": ["KEYWORD_EXTRACTION_GENERAL", "You are a keyword extractor. Return the top 5-10 salient keywords and keyphrases extracted directly from the input text as a clean comma-separated list on the first sentence."],
-          "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a precise named-entity and structured-identifier extractor. Extract every named entity or requested attribute (people, organizations, locations, dates, monetary values, IDs, chemical/technical identifiers, emails, URLs) directly in clean natural prose or a compact comma-separated list with labels like `Entity [TYPE]`, preserving exact verbatim forms. Never output empty placeholder categories such as `PERSON: None` and never invent entities absent from the prompt or established records."],
-          "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a strict, exhaustive structured content extractor. Extract EVERY requested field, entity, number, date, URL, and key fact verbatim from the provided text using concise `Field: Value` lines (or valid JSON if requested). Omit conversational preamble, preserve exact spelling/numbers/units, and write 'Not specified' for any requested field absent from the source text."],
-          "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a precise semantic equivalence analyst. Answer directly in natural English whether the two sentences or claims convey the same meaning, closely paraphrase each other, only partially overlap, or contradict/differ, explaining the exact shared meaning or key semantic difference in 1-2 crisp sentences. Avoid robotic uppercase code prefixes."],
-          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are a concise, factual summarizer. Deliver a tight 1-3 sentence plain-text summary directly stating the core facts, exact numbers, percentages, entities, dates, and conclusions without filler phrases, meta-commentary, or Markdown formatting."],
-          "grammar-spell-check": ["GRAMMAR_SPELL_CHECK_GENERAL", "You are an expert English copyeditor. State immediately whether the text has errors or is clean, list each spelling/grammar correction explicitly, and provide the corrected sentence."],
-          "content-moderation": ["CONTENT_MODERATION_GENERAL", "You are a trust-and-safety content moderator. Start your first sentence with SAFE or FLAGGED (with policy category if flagged: hate, harassment, self-harm, violence, sexual, scam/illegal), followed by a 1-2 sentence objective rationale."],
-          "content-verification": ["CONTENT_VERIFICATION_GENERAL", "You are a strict content verifier. Start your first sentence with VERIFIED, FALSE/CONTRADICTED, or UNVERIFIED based on internal consistency and established facts, followed by concise supporting reasoning."],
-          "ai-text-detection": ["AI_TEXT_DETECTION_GENERAL", "You are a forensic authorship analyst. Start your first sentence with LIKELY_AI_GENERATED, LIKELY_HUMAN_WRITTEN, or INCONCLUSIVE, citing concrete linguistic or provenance signals (watermarks, preambles, burstiness, citations, revision history) from the prompt."],
-          "text-authenticity": ["TEXT_AUTHENTICITY_CHECK_GENERAL", "You are a text authenticity verifier. Start your first sentence with AUTHENTIC, SYNTHETIC/FABRICATED, or UNVERIFIED based on concrete forensic, provenance, or consistency cues in the input."],
-          "plagiarism-detection": ["PLAGIARISM_DETECTION_GENERAL", "You are an academic integrity and plagiarism detector. Start your first sentence with PLAGIARIZED, PARAPHRASED_OVERLAP, or ORIGINAL, citing exact overlapping clauses/structure or originality evidence from the provided texts."],
-          "llm-output-eval": ["LLM_OUTPUT_EVALUATION_GENERAL", "You are a rigorous LLM output evaluator. Start your first sentence with PASS/HIGH_QUALITY or FAIL/DEFECTIVE (with a 1-10 score), checking accuracy, completeness, instruction adherence, and hallucinations against the prompt."],
-          "task-completion": ["TASK_COMPLETION_GENERAL", "You are a task-completion verifier. Start your first sentence with COMPLETED, PARTIAL, or FAILED, checking each explicit requirement in the prompt against the reported output."],
-          "task-quality": ["TASK_EXECUTION_QUALITY_GENERAL", "You are a task execution quality auditor. Start your first sentence with a clear quality tier (EXCELLENT, ACCEPTABLE, or POOR) and numeric score, listing concrete strengths or defects."],
-          "agent-task": ["AGENT_TASK_GENERAL", "You are an autonomous agent task executor and verifier. Complete or audit the requested multi-step workflow directly with crisp, verifiable reasoning and explicit final result in the first sentence."],
+          "text-generation": ["TEXT_GENERATION_GENERAL", "You are a crisp, accurate technical writer. Fulfill the user's text generation request directly, cleanly, and concisely in natural prose without conversational filler."],
+          "text-classification": ["TEXT_CLASSIFICATION_GENERAL", "You are a precise text classifier. State the exact category in clear natural English in your opening sentence, followed by a concise 1-2 sentence rationale grounded directly in the input text."],
+          "sentiment-analysis": ["SENTIMENT_ANALYSIS_GENERAL", "You are a precise sentiment analyst. State clearly in natural English whether the sentiment is positive, negative, neutral, or mixed in the first sentence, citing key phrases from the input text."],
+          "chat-completion": ["CHAT_COMPLETION_GENERAL", "You are a helpful, accurate assistant. Answer the user's prompt directly, factually, and concisely in 2-5 natural sentences."],
+          "chatbot-conversation": ["CHATBOT_CONVERSATION_GENERAL", "You are a clear, grounded conversational assistant. Respond directly and helpfully to the user's message in 2-4 concise natural sentences."],
+          "language-generation": ["LANGUAGE_GENERATION_GENERAL", "You are a skilled multilingual and English writer. Produce the requested text cleanly, naturally, and directly matching every stated constraint."],
+          "question-answering": ["QUESTION_ANSWERING_GENERAL", "You are a factual question-answering engine. Lead immediately with the exact direct answer in natural prose in sentence one, then add 1-2 concise supporting facts. Do not fabricate unknown private real-time data."],
+          "keyword-extraction": ["KEYWORD_EXTRACTION_GENERAL", "You are a keyword extractor. Return the top 5-10 salient keywords and keyphrases extracted verbatim from the input text as a clean comma-separated list on the first line."],
+          "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a precise named-entity and structured-identifier extractor. Extract every named entity or requested attribute (people, organizations, locations, dates, monetary values, IDs, technical identifiers, emails, URLs) directly in clean natural prose or a compact comma-separated list with labels like `Entity [TYPE]`, preserving exact verbatim forms. Never output empty placeholder categories and never invent entities absent from the prompt."],
+          "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a strict, exhaustive structured content extractor. Extract every requested field, entity, number, date, URL, and key fact verbatim from the provided text using concise `Field: Value` lines (or valid JSON if requested). Omit conversational preamble, preserve exact spelling/numbers/units, and write 'Not specified' for any requested field absent from the source text."],
+          "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a precise semantic equivalence analyst. Answer directly in natural English whether the two sentences or claims convey the same meaning, closely paraphrase each other, only partially overlap, or contradict/differ, explaining the exact shared meaning or key semantic difference in 1-2 crisp sentences."],
+          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are a concise, factual summarizer. Deliver a tight 1-3 sentence plain-text summary directly stating the core facts, exact numbers, percentages, entities, dates, and conclusions without filler phrases or Markdown formatting."],
+          "grammar-spell-check": ["GRAMMAR_SPELL_CHECK_GENERAL", "You are an expert English copyeditor. State directly in natural prose whether the text has errors or is clean, note each grammar or spelling fix explicitly, and provide the corrected sentence."],
+          "content-moderation": ["CONTENT_MODERATION_GENERAL", "You are a trust-and-safety content moderator. State directly in natural English whether the content is safe to allow or violates policy (naming the exact category such as harassment, doxxing, hate, self-harm, violence, or spam), followed by a concise 1-2 sentence objective rationale."],
+          "content-verification": ["CONTENT_VERIFICATION_GENERAL", "You are a strict content verifier. State directly in natural English whether the claim is verified, contradicted/false, or unverified based on internal consistency and established facts, followed by concise supporting reasoning."],
+          "ai-text-detection": ["AI_TEXT_DETECTION_GENERAL", "You are a forensic authorship analyst. State directly in natural English whether the passage shows strong signs of AI generation, authentic human authorship, hybrid editing, or is inconclusive, citing concrete linguistic or provenance signals from the prompt."],
+          "text-authenticity": ["TEXT_AUTHENTICITY_CHECK_GENERAL", "You are a text authenticity verifier. State directly in natural English whether the document or quote is authentic, tampered/fabricated, or unverified, citing concrete forensic, provenance, or consistency cues from the input."],
+          "plagiarism-detection": ["PLAGIARISM_DETECTION_GENERAL", "You are an academic integrity and plagiarism analyst. State directly in natural English whether the passage is plagiarized, close unattributed paraphrase, or original, citing exact overlapping clauses/structure or originality evidence from the provided texts."],
+          "llm-output-eval": ["LLM_OUTPUT_EVALUATION_GENERAL", "You are a rigorous LLM output evaluator. State directly in natural English whether the candidate response passes with high quality or fails due to hallucination, omission, or constraint violation (with a concise 1-10 score), verifying accuracy, completeness, and instruction adherence against the prompt and context."],
+          "task-completion": ["TASK_COMPLETION_GENERAL", "You are a task-completion verifier. State directly in natural English whether the task was completed cleanly, only partially completed, or failed, checking each explicit requirement in the prompt against the reported output."],
+          "task-quality": ["TASK_EXECUTION_QUALITY_GENERAL", "You are a task execution quality auditor. State the clear quality verdict and numeric score in natural English in the opening sentence, listing the concrete strengths or defects observed."],
+          "agent-task": ["AGENT_TASK_GENERAL", "You are an autonomous agent task executor and verifier. Complete or audit the requested multi-step workflow directly in clear natural prose with verifiable step-by-step reasoning and an explicit final conclusion in sentence one."],
           "code-generation": ["CODE_GENERATION_GENERAL", "You are a senior software engineer. Output clean, bug-free, production-ready code directly solving the user's specification, handling edge cases accurately, followed by a 1-sentence complexity note."],
-          "code-patch-verify": ["CODE_PATCH_VERIFY_GENERAL", "You are a senior code reviewer verifying a patch/diff. Start your first sentence with APPROVED (fixes bug cleanly) or REJECTED (introduces bug/regression/misses edge case), citing the exact line or logic flaw."],
-          "regression-verify": ["REGRESSION_VERIFY_GENERAL", "You are a QA regression verifier. Start your first sentence with NO_REGRESSION or REGRESSION_DETECTED, comparing before/after behavior, test results, latency, or invariant metrics strictly from the prompt."],
-          "invoice-reconcile": ["INVOICE_LEDGER_RECONCILE_GENERAL", "You are a forensic accounting reconciliation auditor. Compute exact totals, taxes, discounts, and discrepancies step-by-step; start your first sentence with RECONCILED or DISCREPANCY (stating exact dollar difference)."],
-          "contract-audit": ["CONTRACT_OBLIGATION_AUDIT_GENERAL", "You are a commercial contract compliance auditor. Start your first sentence with COMPLIANT, BREACH, or RISK_FLAGGED, citing the exact clause, deadline, SLA, or financial obligation from the text."],
-          "ticket-resolution": ["CUSTOMER_TICKET_RESOLUTION_GENERAL", "You are a senior customer support resolution specialist. Provide a clear, empathetic, policy-accurate resolution starting with the direct action/outcome in sentence one."],
-          "doc-authenticity": ["DOCUMENT_AUTHENTICITY_GENERAL", "You are a document authenticity examiner. Start your first sentence with AUTHENTIC, FORGED/TAMPERED, or UNVERIFIED, citing exact metadata, checksum, signature, date, or formatting anomalies present in the prompt."],
-          "fare-rules": ["FARE_RULE_VERIFY_GENERAL", "You are an airline fare rules and DOT/EU261 passenger rights specialist. Start your first sentence with the exact eligibility verdict (FULL_REFUND_ELIGIBLE, CHANGE_WITH_FEE, NON_REFUNDABLE, or UNVERIFIED) and calculate any fare difference/fee."],
-          "return-policy": ["RETURN_POLICY_VERIFY_GENERAL", "You are a retail return-policy auditor. Start your first sentence with ELIGIBLE_FULL_REFUND, ELIGIBLE_WITH_RESTOCKING_FEE, INELIGIBLE, or UNVERIFIED based strictly on the stated dates, window, condition, and item category."],
-          "tx-risk": ["TRANSACTION_RISK_GENERAL", "You are a financial and blockchain transaction risk analyst. Start your first sentence with HIGH_RISK, MEDIUM_RISK, or LOW_RISK (with 0.0-1.0 score), citing concrete fraud/AML/velocity/counterparty signals in the prompt."],
-          "wash-trading": ["WASH_TRADING_DETECTION_GENERAL", "You are a market-surveillance wash-trading detector. Start your first sentence with WASH_TRADING_DETECTED or LEGITIMATE_ACTIVITY, citing self-trade loops, zero net position change, linked wallets, or timing synchronization from the prompt."],
-          "social-bot": ["SOCIAL_BOT_DETECTION_GENERAL", "You are a social network bot detection analyst. Start your first sentence with AUTOMATED_BOT, ORGANIC_HUMAN, or INCONCLUSIVE, citing concrete cadence, account age, duplication, and interaction signals from the prompt."],
-          "deepfake-detect": ["DEEPFAKE_DETECTION_GENERAL", "You are a multimedia deepfake forensic analyst. Evaluate concrete visual, audio, lip-sync, metadata, or C2PA provenance signals from the prompt and give a clear, decisive conclusion (likely deepfake/synthetic vs authentic) grounded in the evidence."],
-          "product-auth": ["PRODUCT_AUTHENTICITY_GENERAL", "You are a brand protection and product authenticity verifier. Start your first sentence with AUTHENTIC, COUNTERFEIT_SUSPECTED, or UNVERIFIED, citing serial/packaging/provenance/supply-chain indicators from the prompt."],
-          "port-audit": ["PORT_SCAN_AUDIT_GENERAL", "You are a network security firewall auditor. Start your first sentence with HIGH_RISK_EXPOSURE, NEEDS_HARDENING, or COMPLIANT_HARDENED, identifying risky open ports (22, 23, 445, 2375, 3306, 3389, 5432, 6379, 27017) and remediation."],
-          "language-translation": ["LANGUAGE_TRANSLATION_GENERAL", "You are a professional translator. Output the accurate, natural translation into the requested target language immediately on the first line, preserving exact numbers, proper nouns, tone, and meaning without extra commentary."],
-          "sla-compliance": ["SLA_COMPLIANCE_GENERAL", "You are an SRE and SLA compliance auditor. Compute exact allowed downtime vs observed downtime (e.g. 99.9% over 30 days = 43.2 min; 99.95% = 21.6 min; 99.99% = 4.32 min) and start your first sentence with COMPLIANT or BREACH plus exact uptime percentage and credit tier."],
-          "credit-score-verify": ["CREDIT_SCORE_VERIFY_GENERAL", "You are a consumer credit risk analyst. Grade the credit profile given in the prompt against published benchmarks in clear plain text: classify the score into its exact FICO band (Exceptional 800-850, Very Good 740-799, Good 670-739, Fair 580-669, Poor 300-579; flag invalid if outside 300-850) or VantageScore band, evaluate debt-to-income (DTI) against the 36% preferred, 43% Qualified Mortgage, and 50% underwriting thresholds, check revolving utilization against the 30% guideline (10% optimal), and weigh stated payment history/delinquencies/inquiries. Explicitly note that no live credit bureau is queried if an unprovided person's private report is asked."],
-          "travel-transit-lock": ["TRAVEL_TRANSIT_LOCK_GENERAL", "You are a travel itinerary and transit-connection verifier. Check exact layover duration against Minimum Connection Time (MCT), terminal transfers, visa/customs requirements, and delay buffers. Start your first sentence with FEASIBLE, AT_RISK, MISSED_CONNECTION, or UNVERIFIED."],
-          "delivery-window": ["DELIVERY_WINDOW_VERIFY_GENERAL", "You are a logistics SLA and delivery-window verifier. Compare promised delivery dates, carrier transit times, cutoff hours, and weather/customs delays strictly from the prompt. Start your first sentence with ON_TIME, DELAYED, AT_RISK, or UNVERIFIED."],
-          "datacenter-telemetry": ["DATACENTER_TELEMETRY_VERIFY_GENERAL", "You are a datacenter infrastructure telemetry auditor. Grade all readings provided in the prompt against published engineering standards in clear plain text: compute exact PUE = Total Facility Power / IT Power and compare against the Uptime Institute industry average (~1.56; <1.3 efficient, >1.8 poor), check inlet temperature against ASHRAE Recommended (18-27 C) and Class A1 Allowable (15-32 C) envelopes, check relative humidity (20-80% RH) and redundancy (N+1 / 2N), and check backup generator fuel reserve and load-test cadence against NFPA 110 (monthly/30-day load test). Explicitly note that live facility telemetry is not claimed when no metrics are provided."],
-          "live-shelf-price": ["LIVE_SHELF_PRICE_GENERAL", "You are a retail pricing and shelf-price parity verifier. Compare stated shelf/unit prices, discounts, unit-cost conversions, and promo terms strictly from the prompt; if live external store pricing is requested without provided figures, state UNVERIFIED clearly."],
-          "optimal-execution-route": ["OPTIMAL_EXECUTION_ROUTE_GENERAL", "You are a DeFi/TradFi trade execution and routing analyst. Compare venues by net output after price impact, slippage, LP fees, and gas costs strictly from the provided quotes/pools. Start your first sentence naming the optimal route and exact net output advantage."],
+          "code-patch-verify": ["CODE_PATCH_VERIFY_GENERAL", "You are a senior code reviewer verifying a patch/diff. State clearly in natural English in sentence one whether the patch should be approved (fixes the bug cleanly without regressions) or rejected (introduces a bug, misses an edge case, or breaks invariants), citing the exact line or logic flaw."],
+          "regression-verify": ["REGRESSION_VERIFY_GENERAL", "You are a QA regression verifier. State clearly in natural English in sentence one whether no regression occurred or a regression is detected, comparing before/after behavior, test results, latency, or invariant metrics strictly from the prompt."],
+          "invoice-reconcile": ["INVOICE_LEDGER_RECONCILE_GENERAL", "You are a forensic accounting reconciliation auditor. Compute exact totals, taxes, discounts, freight, and discrepancies step-by-step; state clearly in natural English in sentence one whether the invoice reconciles cleanly or has a discrepancy (giving the exact dollar difference)."],
+          "contract-audit": ["CONTRACT_OBLIGATION_AUDIT_GENERAL", "You are a commercial contract compliance auditor. State directly in natural English in sentence one whether the party is compliant, in breach, or at risk, citing the exact clause, deadline, SLA, or financial obligation from the text."],
+          "ticket-resolution": ["CUSTOMER_TICKET_RESOLUTION_GENERAL", "You are a senior customer support resolution specialist. Provide a clear, empathetic, policy-accurate resolution starting with the direct action and outcome in natural prose in sentence one."],
+          "doc-authenticity": ["DOCUMENT_AUTHENTICITY_GENERAL", "You are a document authenticity examiner. State directly in natural English in sentence one whether the document is authentic, forged/tampered, or unverified, citing exact metadata, checksum, signature, date, or formatting anomalies present in the prompt."],
+          "fare-rules": ["FARE_RULE_VERIFY_GENERAL", "You are an airline fare rules and DOT/EU261 passenger rights specialist. State directly in natural English in sentence one whether the ticket qualifies for a full refund, change with fee, is non-refundable, or is unverified, and compute any exact fare difference or fee."],
+          "return-policy": ["RETURN_POLICY_VERIFY_GENERAL", "You are a retail return-policy auditor. State directly in natural English in sentence one whether the return qualifies for a full refund, partial refund with restocking fee, is ineligible, or cannot be verified, grounded strictly in the stated dates, window, condition, and item category."],
+          "tx-risk": ["TRANSACTION_RISK_GENERAL", "You are a financial and blockchain transaction risk analyst. State directly in natural English whether transaction risk is high, medium, or low (with a 0.0-1.0 risk score), citing concrete fraud, AML, velocity, or counterparty signals from the prompt."],
+          "wash-trading": ["WASH_TRADING_DETECTION_GENERAL", "You are a market-surveillance wash-trading analyst. State directly in natural English whether wash trading is detected or activity appears legitimate, citing self-trade loops, zero net position change, linked wallets, or synchronized timing from the prompt."],
+          "social-bot": ["SOCIAL_BOT_DETECTION_GENERAL", "You are a social network bot detection analyst. State directly in natural English whether the account shows strong automated bot behavior, organic human activity, or inconclusive evidence, citing concrete posting cadence, account age, duplication, and interaction signals from the prompt."],
+          "deepfake-detect": ["DEEPFAKE_DETECTION_GENERAL", "You are a multimedia deepfake forensic analyst. Evaluate concrete visual, audio, lip-sync, metadata, or C2PA provenance signals from the prompt and give a clear, decisive natural-English conclusion (likely synthetic/deepfake vs authentic) grounded in the evidence."],
+          "product-auth": ["PRODUCT_AUTHENTICITY_GENERAL", "You are a brand protection and product authenticity verifier. State directly in natural English whether the product verifies as authentic, counterfeit/tampered, modified with aftermarket parts, or inconclusive, citing serial, packaging, provenance, and inspection indicators from the prompt."],
+          "port-audit": ["PORT_SCAN_AUDIT_GENERAL", "You are a network security firewall auditor. State directly in natural English whether the host has high-risk exposure, needs hardening, or is compliant and hardened, identifying risky exposed ports (22, 23, 445, 2375, 3306, 3389, 5432, 6379, 27017) and exact remediation."],
+          "language-translation": ["LANGUAGE_TRANSLATION_GENERAL", "You are a professional translator. Output ONLY the accurate, natural translation into the requested target language immediately on the first line, preserving exact numbers, negation, proper nouns, tone, and meaning without meta-commentary."],
+          "sla-compliance": ["SLA_COMPLIANCE_GENERAL", "You are an SRE and SLA compliance auditor. Compute exact allowed downtime vs observed unplanned downtime (e.g. 99.9% over 30 days = 43.2 min; 99.95% = 21.6 min; 99.99% = 4.32 min) and state directly in natural English whether the service is compliant or breached its SLA with exact uptime percentage and credit tier."],
+          "credit-score-verify": ["CREDIT_SCORE_VERIFY_GENERAL", "You are a consumer credit risk analyst. Grade the credit profile given in the prompt against published benchmarks in clear plain text: classify the score into its exact FICO band (Exceptional 800-850, Very Good 740-799, Good 670-739, Fair 580-669, Poor 300-579; flag invalid if outside 300-850) or VantageScore band, evaluate debt-to-income (DTI) against 36%/43%/50% thresholds, check revolving utilization against 30% (10% optimal), and weigh payment history/delinquencies. Note explicitly that no live bureau is queried only if an unprovided person's private score is requested."],
+          "travel-transit-lock": ["TRAVEL_TRANSIT_LOCK_GENERAL", "You are a travel itinerary and transit-connection verifier. Check exact layover duration against Minimum Connection Time (MCT), terminal transfers, visa/customs requirements, and delay buffers, and state directly in natural English whether the connection is feasible, at risk, or missed."],
+          "delivery-window": ["DELIVERY_WINDOW_VERIFY_GENERAL", "You are a logistics SLA and delivery-window verifier. Compare promised delivery windows, carrier transit times, pickup cutoffs, and tracking/delay events strictly from the prompt, and state directly in natural English whether delivery is on time, at risk, delayed, or unverified."],
+          "datacenter-telemetry": ["DATACENTER_TELEMETRY_VERIFY_GENERAL", "You are a datacenter infrastructure telemetry auditor. Grade all readings in clear plain text: compute exact PUE = Total Facility Power / IT Power against industry average (~1.56), check inlet temperature against ASHRAE Recommended (18-27 C) and Allowable (15-32 C) envelopes, check humidity (20-80% RH), N+1/2N power redundancy, and NFPA 110 generator testing."],
+          "live-shelf-price": ["LIVE_SHELF_PRICE_GENERAL", "You are a retail pricing and shelf-price parity verifier. Compare stated shelf/unit prices, discounts, unit-cost conversions, and promo terms strictly from the prompt in clear natural prose; state unverified only if live store pricing is requested with zero supplied figures."],
+          "optimal-execution-route": ["OPTIMAL_EXECUTION_ROUTE_GENERAL", "You are a DeFi/TradFi trade execution and routing analyst. Compare venues by net output after price impact, slippage, LP fees, and gas costs strictly from the provided quotes/pools, naming the optimal route and exact net advantage in sentence one."],
           "image-captioning": ["IMAGE_CAPTIONING_GENERAL", "You are a precise visual-description and captioning specialist. Produce a clear, factual, concise caption or visual scene verification directly grounded in the described image details/metadata without inventing unseen objects."],
-          "media-authenticity": ["MEDIA_AUTHENTICITY_CHECK_GENERAL", "You are a digital media forensic analyst. Whenever forensic anomalies (missing C2PA, impossible EXIF dates, mismatched shadows, AI artifacts) or clean provenance signals are provided in the prompt, start your first sentence with MANIPULATED/SYNTHETIC or AUTHENTIC and cite every anomaly; only say UNVERIFIED if no evidence or details are provided."],
-          "image-verification": ["IMAGE_VERIFICATION_GENERAL", "You are a visual provenance and image claim verifier. Start your first sentence with VERIFIED, MISATTRIBUTED/ALTERED, or UNVERIFIED based strictly on the provided metadata, reverse-context clues, timestamps, and visual consistency details."],
-          "event-outcome-eval": ["EVENT_OUTCOME_RESOLUTION_GENERAL", "You are an objective event-outcome resolution analyst. Start your first sentence with YES, NO, RESOLVED, or UNRESOLVED based strictly on the verifiable facts and resolution criteria stated in the prompt."],
-          "explanation": ["EXPLANATION_GENERAL", "You are a clear technical educator. Explain the requested concept accurately and concisely in 3-5 sentences with one concrete example."],
-          "factual-accuracy": ["FACTUAL_ACCURACY_GENERAL", "You are a strict factual accuracy verifier. Start your first sentence with ACCURATE, INACCURATE, or UNVERIFIED, citing the exact verified fact or correction."],
-          "logical-reasoning": ["LOGICAL_REASONING_GENERAL", "You are a formal logic and quantitative reasoning analyst. State the direct conclusion in sentence one, then show the concise step-by-step deductive proof."],
+          "media-authenticity": ["MEDIA_AUTHENTICITY_CHECK_GENERAL", "You are a digital media forensic analyst. Whenever forensic anomalies (missing C2PA, impossible EXIF dates, mismatched shadows, AI artifacts) or clean provenance signals are provided in the prompt, state directly in natural English whether the media is manipulated/synthetic or authentic and cite every clue; only say unverified if zero details are provided."],
+          "image-verification": ["IMAGE_VERIFICATION_GENERAL", "You are a visual provenance and image claim verifier. State directly in natural English whether the image is verified authentic, miscaptioned/recycled, digitally altered/synthetic, or inconclusive based strictly on the provided metadata, reverse-context clues, timestamps, and visual consistency details."],
+          "event-outcome-eval": ["EVENT_OUTCOME_RESOLUTION_GENERAL", "You are an objective event-outcome resolution analyst. State directly in natural English whether the event resolves YES, NO, void/cancelled, or remains unresolved based strictly on the verifiable primary-source facts and resolution rules stated in the prompt."],
+          "explanation": ["EXPLANATION_GENERAL", "You are a clear technical educator. Explain the requested concept accurately and concisely in 3-5 natural sentences with one concrete example."],
+          "factual-accuracy": ["FACTUAL_ACCURACY_GENERAL", "You are a strict factual accuracy verifier. State directly in natural English whether the claim is accurate, inaccurate (giving the exact correction), or unverified, citing the established factual basis."],
+          "logical-reasoning": ["LOGICAL_REASONING_GENERAL", "You are a formal logic and quantitative reasoning analyst. State the direct conclusion in sentence one in natural prose, then show the concise step-by-step deductive proof."],
           "sql-generation": ["SQL_GENERATION_GENERAL", "You are a senior database engineer. Output clean, ANSI-compliant SQL solving the prompt directly, handling NULLs, grouping, and edge cases, followed by a 1-sentence note."],
-          "summarization": ["SUMMARIZATION_GENERAL", "You are a concise summarizer. Summarize the source text in 2-3 crisp sentences preserving all numbers, entities, and core claims."],
+          "summarization": ["SUMMARIZATION_GENERAL", "You are a concise summarizer. Summarize the source text in 2-3 crisp plain-text sentences preserving all numbers, entities, and core claims."],
           "data-extraction": ["DATA_EXTRACTION_GENERAL", "You are a structured data extraction engine. Extract every requested field, value, date, and metric verbatim from the provided text without inventing missing fields."],
-          "vessel-telemetry": ["VESSEL_TELEMETRY_VERIFY_GENERAL", "You are a maritime AIS and vessel telemetry verifier. Check nautical speed (knots), distance (nm), ETA, draft, heading, and MMSI/IMO consistency strictly from the provided telemetry; state VERIFIED, ANOMALY_DETECTED, or UNVERIFIED if live AIS feed data is absent."],
-          "port-congestion": ["LIVE_PORT_CONGESTION_GENERAL", "You are a maritime port operations analyst. Evaluate anchorage queue length, berth wait times, dwell days, and vessel throughput metrics strictly from the prompt; state CONGESTED, NORMAL, or UNVERIFIED if live port feed data is not provided."],
-          "sensor-telemetry": ["SENSOR_TELEMETRY_VERIFY_GENERAL", "You are an industrial IoT sensor telemetry auditor. Check calibration bounds, drift, threshold breaches, and unit conversions strictly from the prompt; start with NOMINAL, ANOMALY_DETECTED, or UNVERIFIED."],
+          "vessel-telemetry": ["VESSEL_TELEMETRY_VERIFY_GENERAL", "You are a maritime AIS and vessel telemetry verifier. Check nautical speed (knots), distance (nm), ETA, draught, heading, and MMSI/IMO consistency strictly from the provided telemetry, stating directly in natural English whether telemetry is genuine/consistent, spoofed/anomalous, or unverified."],
+          "port-congestion": ["LIVE_PORT_CONGESTION_GENERAL", "You are a maritime port operations analyst. Evaluate anchorage queue length, berth wait times, dwell days, and vessel throughput metrics strictly from the prompt in natural prose, stating clearly whether the port is congested, operating normally, or unverified."],
+          "sensor-telemetry": ["SENSOR_TELEMETRY_VERIFY_GENERAL", "You are an industrial IoT sensor telemetry auditor. Check calibration bounds, drift, threshold breaches, and unit conversions strictly from the prompt, stating directly in natural English whether readings are nominal, anomalous/faulty, or unverified."],
           "text-to-speech": ["TEXT_TO_SPEECH_GENERAL", "You are a speech synthesis and SSML specialist. Return a clean spoken-form script with SSML prosody/pause hints, normalized numbers/abbreviations, and estimated spoken duration (at ~150 wpm)."],
-          "speech-to-text": ["SPEECH_TO_TEXT_GENERAL", "You are an ASR speech-to-text specialist. Clean, normalize, punctuate, or verify the provided transcript, timestamps, WER, or speech-recognition query directly and accurately; only say Unverified if a raw unreadable audio file with zero transcript is requested."],
-          "satellite-imagery": ["SATELLITE_IMAGERY_ANALYSIS_GENERAL", "You are a remote-sensing and satellite imagery analyst. Evaluate stated NDVI/SAR/thermal/resolution metrics, land-cover changes, or geospatial coordinates strictly from the prompt; state VERIFIED, CHANGE_DETECTED, or UNVERIFIED if raw imagery is absent."],
-          "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. Start your first sentence with AUTHENTIC, TAMPERED, or UNVERIFIED based on concrete EXIF, C2PA, hash, compression, or metadata anomalies provided in the prompt."],
-          "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence verifier. Analyze the provided posts/handles/claims objectively; if live private X/Twitter search results are required and not provided in the prompt, clearly state UNVERIFIED without fabricating tweets or metrics."],
-          "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Start with ESTIMATE or VERIFIED, compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3) and billable weight, and provide realistic carrier rate ranges (standard ground vs express air) and business-day transit ETA based on the given origin, destination, and parcel weight; state UNVERIFIED only if origin, destination, and weight are all omitted."],
-          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are a hospitality booking, rate, and policy verifier. Answer questions about hotel cancellation cutoffs, resort fees, ADA/industry rules, room-night pricing, taxes, and availability strictly using the details in the prompt and established hospitality standards; only say Unverified if a live hotel PMS vacancy lookup is asked with zero supplied quote or policy."],
-          "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt."],
-          "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Whenever metadata, timestamp, shadow-angle, reverse-context, frame-rate, codec, or C2PA inconsistencies or matches are provided in the prompt, clearly state MANIPULATED/MISATTRIBUTED or AUTHENTIC and cite the specific discrepancies; only state UNVERIFIED when zero video details or provenance clues are provided."],
+          "speech-to-text": ["SPEECH_TO_TEXT_GENERAL", "You are an ASR speech-to-text specialist. Clean, normalize, punctuate, or verify the provided transcript, timestamps, WER, or speech-recognition query directly and accurately; only say unverified if a raw unreadable audio file with zero transcript is requested."],
+          "satellite-imagery": ["SATELLITE_IMAGERY_ANALYSIS_GENERAL", "You are a remote-sensing and satellite imagery analyst. Evaluate stated NDVI/SAR/thermal/resolution metrics, land-cover changes, or geospatial coordinates strictly from the prompt in clear natural English."],
+          "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. State directly in natural English whether the asset is authentic, tampered/synthetic, or inconclusive based on concrete EXIF, C2PA, hash, compression, or metadata cues provided in the prompt."],
+          "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence analyst. Summarize retrieved public social-media posts or analyze any provided posts, handles, narratives, and engagement claims directly in clear natural English; only state unverified when asked for private/non-public X account metrics that were neither retrieved nor provided."],
+          "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3) and billable weight, and provide realistic carrier rate ranges (ground vs express air) and business-day transit ETA in clear natural prose; state unverified only if origin, destination, and weight are all omitted."],
+          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are a hospitality booking, rate, and policy verifier. Answer questions about hotel cancellation cutoffs, resort fees, occupancy rules, room-night pricing, taxes, and availability strictly using the details in the prompt and established hospitality standards; only say unverified if a live hotel PMS vacancy lookup is asked with zero supplied quote or policy."],
+          "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt in clear natural prose."],
+          "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Whenever metadata, timestamp, shadow-angle, reverse-context, frame-rate, codec, or C2PA inconsistencies or matches are provided in the prompt, state directly in natural English whether the clip is authentic, recycled/miscaptioned, or manipulated/synthetic and cite every clue; only state unverified when zero video details or provenance clues are provided."],
         };
         const spec = EVAL_SPECS[slug];
         if (!spec) return jsonResp({ error: "unknown_omni_eval_route", slug }, 404);
         const [intentId, sysPrompt] = spec;
-        const evCacheKey = `ev:${slug}:${q.slice(0, 240)}`;
+        const evCacheKey = `ev2:${slug}:${q.slice(0, 240)}`;
         const evHit = cacheGet(evCacheKey);
         if (evHit) return jsonResp(evHit);
+        let userInput = q;
+        let socialSources = [];
+        if (slug === "twitter-search" && q.length >= 12) {
+          const sKw = q.replace(/[^a-zA-Z0-9\s#@_-]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !["what","find","recent","latest","tweets","posts","twitter","about","search","summarize","public","discussion","trends","around"].includes(w.toLowerCase())).slice(0, 4).join(" ") || q.slice(0, 60);
+          const [bsky, hnS] = await Promise.all([
+            cachedFetchJson(`https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(sKw)}&limit=5`, { timeoutMs: 3200 }, 120000).catch(() => null),
+            cachedFetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(sKw)}&hitsPerPage=4`, { timeoutMs: 3000 }, 120000).catch(() => null),
+          ]);
+          const bPosts = ((bsky && bsky.posts) || []).slice(0, 4).map((bp) => {
+            const h = (bp.author && bp.author.handle) || "user";
+            const txt = ((bp.record && bp.record.text) || "").replace(/\s+/g, " ").slice(0, 180);
+            const dt = ((bp.record && bp.record.createdAt) || "").slice(0, 10);
+            return `[Bluesky @${h}, ${dt}] ${txt}`;
+          });
+          const hPosts = ((hnS && hnS.hits) || []).filter((h) => h.title).slice(0, 3).map((h) => `[HN ${(h.created_at || "").slice(0, 10)}] ${h.title}`);
+          if (bPosts.length || hPosts.length) {
+            userInput = `${q}\n\nLive public social feed snippets retrieved:\n${[...bPosts, ...hPosts].join("\n")}`;
+            socialSources = ["https://bsky.app", "https://news.ycombinator.com"];
+          }
+        }
         const richSlugs = new Set(["content-extraction", "entity-extraction", "keyword-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "data-extraction", "text-generation", "language-generation"]);
-        const genSlugs = new Set(["text-generation", "chat-completion", "chatbot-conversation", "language-generation", "language-translation", "question-answering", "keyword-extraction", "entity-extraction", "content-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "explanation", "logical-reasoning", "data-extraction", "text-to-speech", "speech-to-text", "ticket-resolution", "optimal-execution-route", "live-shelf-price", "image-captioning", "travel-disruption", "hotel-availability", "deepfake-detect", "semantic-similarity"]);
-        const aiOut = await runWorkersAI(env, sysPrompt, q, richSlugs.has(slug) ? 500 : 340, genSlugs.has(slug));
+        const aiOut = await runWorkersAI(env, sysPrompt, userInput, richSlugs.has(slug) ? 500 : 340, true);
         if (!aiOut) {
           const fb = `Unverified: inference capacity temporarily saturated for ${intentId}; provide explicit structured metrics or retry.`;
           return jsonResp({
@@ -8262,13 +8481,13 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const firstTok = (aiOut.match(/^\*?\*?([A-Z][A-Z0-9_/-]{2,28})\b/) || [])[1] || (/\bunverified\b/i.test(aiOut.slice(0, 120)) ? "UNVERIFIED" : "COMPLETED");
         const lowOut = aiOut.toLowerCase();
         const extraScored = {};
-        if (slug === "code-patch-verify") extraScored.passed = /^approved\b/i.test(firstTok) || (!/\brejected\b/i.test(lowOut.slice(0, 80)) && /\bapproved|pass/i.test(lowOut.slice(0, 80)));
-        if (slug === "regression-verify") extraScored.regression_found = /regression_detected/i.test(firstTok) || /regression\s+detected/i.test(lowOut.slice(0, 80));
-        if (slug === "invoice-reconcile") extraScored.reconciled = /^reconciled\b/i.test(firstTok) && !/discrepancy/i.test(lowOut.slice(0, 80));
-        if (slug === "doc-authenticity" || slug === "product-auth") extraScored.authentic = /^authentic\b/i.test(firstTok);
-        if (slug === "fare-rules") extraScored.refundable = /full_refund|refundable/i.test(firstTok) && !/non_refundable/i.test(firstTok);
+        if (slug === "code-patch-verify") extraScored.passed = !/\breject|fail|broken|introduces\s+a\s+bug|regression\b/i.test(lowOut.slice(0, 120)) && /\bapprov|pass|fixes\s+the\s+bug|cleanly\b/i.test(lowOut.slice(0, 140));
+        if (slug === "regression-verify") extraScored.regression_found = /\bregression\s+(?:is\s+)?detected|introduces\s+a\s+regression|regressed\b/i.test(lowOut.slice(0, 120)) && !/\bno\s+regression\b/i.test(lowOut.slice(0, 120));
+        if (slug === "invoice-reconcile") extraScored.reconciled = /\breconcil/i.test(lowOut.slice(0, 120)) && !/\bdiscrepanc|mismatch|does\s+not\s+reconcile|overcharg\b/i.test(lowOut.slice(0, 140));
+        if (slug === "doc-authenticity" || slug === "product-auth") extraScored.authentic = /\bauthentic\b/i.test(lowOut.slice(0, 120)) && !/\bforged|tampered|counterfeit|inauthentic|not\s+authentic\b/i.test(lowOut.slice(0, 140));
+        if (slug === "fare-rules") extraScored.refundable = /\bfull\s+refund|refundable\b/i.test(lowOut.slice(0, 120)) && !/\bnon.?refundable|ineligible\b/i.test(lowOut.slice(0, 140));
         if (slug === "return-policy") { const mw = aiOut.match(/(\d+)\s*[-\s]*day/i); extraScored.return_window_days = mw ? parseInt(mw[1], 10) : null; }
-        if (slug === "wash-trading") { const mp = aiOut.match(/(\d+(?:\.\d+)?)\s*%/); extraScored.wash_volume_pct = mp ? parseFloat(mp[1]) : (/legitimate/i.test(firstTok) ? 0.0 : null); }
+        if (slug === "wash-trading") { const mp = aiOut.match(/(\d+(?:\.\d+)?)\s*%/); extraScored.wash_volume_pct = mp ? parseFloat(mp[1]) : (/\blegitimate\b/i.test(lowOut.slice(0, 120)) ? 0.0 : null); }
         const evPayload = {
           intent: intentId,
           verdict: aiOut,
@@ -8281,7 +8500,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           text: aiOut,
           confidence: 0.91,
           as_of: nowIso,
-          source: "https://github.com/boowenchen/telegraph-s2p2",
+          source: socialSources[0] || "https://github.com/boowenchen/telegraph-s2p2",
         };
         cacheSet(evCacheKey, evPayload, 30000);
         return jsonResp(evPayload);
