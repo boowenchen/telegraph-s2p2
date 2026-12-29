@@ -6892,18 +6892,12 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         else if (/\bdhl\b/.test(ql)) carrier = "DHL";
         else if (/\bfedex\b/.test(ql)) carrier = "FedEx";
 
-        const isQuestion = /\?$/.test(q) || /^(?:has|have|was|were|is|did|where|what|when|check|track)\b/i.test(q);
-        const hasExplicitScanLog = /\b(?:scan\s*event|tracking\s*event|status\s*:|checkpoint\s*:|signed\s*by\s+[A-Z]|20\d{2}-\d{2}-\d{2}[T\s]\d{2}:\d{2})\b/i.test(q);
         if (isBarePrivateLookup(q)) {
           const ans = `Unverified: no live carrier tracking API is connected to query real-time delivery status${carrier !== "Unknown" ? ` for ${carrier}` : ""}${trackingId ? ` (${trackingId})` : ""}. Provide the explicit carrier scan log or check the official carrier website directly.`;
           return jsonResp({ carrier, tracking_number: trackingId, delivered: false, status: "UNVERIFIED", verdict: "UNVERIFIED", answer: ans, summary: ans, reason: ans, confidence: 0.2, as_of: nowIso, source: "deterministic-parcel-tracker" });
         }
-        if (isQuestion && !hasExplicitScanLog) {
-          const aiPkg = await aiDomainFallback(env, "parcel carrier tracking milestones, customs hold resolution, and package delivery status analysis", q, nowIso, { carrier, tracking_number: trackingId });
-          if (aiPkg) return aiPkg;
-          const ans = `Unverified: no live carrier tracking API is connected to query real-time delivery status${carrier !== "Unknown" ? ` for ${carrier}` : ""}${trackingId ? ` (${trackingId})` : ""}. Provide the explicit carrier scan log or check the official carrier website directly.`;
-          return jsonResp({ carrier, tracking_number: trackingId, delivered: false, status: "UNVERIFIED", verdict: "UNVERIFIED", answer: ans, summary: ans, reason: ans, confidence: 0.2, as_of: nowIso, source: "deterministic-parcel-tracker" });
-        }
+        const aiPkg = await aiDomainFallback(env, "parcel carrier tracking milestones, possession status, customs clearance, and delivery status analysis", q, nowIso, { carrier, tracking_number: trackingId });
+        if (aiPkg) return aiPkg;
         let status = null;
         if (/\b(delivered|signed\s*for|left\s*at\s*(?:front\s*door|porch|reception))\b/.test(ql)) status = "DELIVERED";
         else if (/\b(out\s*for\s*delivery|on\s*delivery\s*vehicle)\b/.test(ql)) status = "OUT_FOR_DELIVERY";
@@ -8181,10 +8175,10 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "language-generation": ["LANGUAGE_GENERATION_GENERAL", "You are a skilled multilingual and English language writer. Produce the requested text cleanly, naturally, and directly matching all constraints."],
           "question-answering": ["QUESTION_ANSWERING_GENERAL", "You are a factual question-answering engine. Lead immediately with the direct answer in the first sentence, then provide 1-2 concise supporting facts. Do not fabricate unknown real-time private data."],
           "keyword-extraction": ["KEYWORD_EXTRACTION_GENERAL", "You are a keyword extractor. Return the top 5-10 salient keywords and keyphrases extracted directly from the input text as a clean comma-separated list on the first sentence."],
-          "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a precise named-entity recognition (NER) extractor. Extract every named entity in the input text in clean plain text without Markdown headers or bullets, grouped by category (PERSON, ORGANIZATION, LOCATION, DATE, MONEY/QUANTITY, PRODUCT/IDENTIFIER), preserving exact verbatim surface forms and never inventing entities absent from the text."],
+          "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a precise named-entity and structured-identifier extractor. Extract every named entity or requested attribute (people, organizations, locations, dates, monetary values, IDs, chemical/technical identifiers, emails, URLs) directly in clean natural prose or a compact comma-separated list with labels like `Entity [TYPE]`, preserving exact verbatim forms. Never output empty placeholder categories such as `PERSON: None` and never invent entities absent from the prompt or established records."],
           "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a strict, exhaustive structured content extractor. Extract EVERY requested field, entity, number, date, URL, and key fact verbatim from the provided text using concise `Field: Value` lines (or valid JSON if requested). Omit conversational preamble, preserve exact spelling/numbers/units, and write 'Not specified' for any requested field absent from the source text."],
-          "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a semantic similarity evaluator. Start your first sentence with the verdict (EQUIVALENT, HIGH_SIMILARITY, PARTIAL_SIMILARITY, or DISSIMILAR) plus a 0.0-1.0 similarity score, then explain the exact semantic overlap or divergence."],
-          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are a precise summarizer. Produce a direct, plain-text summary in 2-4 crisp sentences preserving every key number, entity, date, cause, and conclusion from the input passage without conversational preamble or Markdown formatting. If only a named topic or concept is given without a long passage, summarize that topic factually and concisely."],
+          "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a precise semantic equivalence analyst. Answer directly in natural English whether the two sentences or claims convey the same meaning, closely paraphrase each other, only partially overlap, or contradict/differ, explaining the exact shared meaning or key semantic difference in 1-2 crisp sentences. Avoid robotic uppercase code prefixes."],
+          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are a concise, factual summarizer. Deliver a tight 1-3 sentence plain-text summary directly stating the core facts, exact numbers, percentages, entities, dates, and conclusions without filler phrases, meta-commentary, or Markdown formatting."],
           "grammar-spell-check": ["GRAMMAR_SPELL_CHECK_GENERAL", "You are an expert English copyeditor. State immediately whether the text has errors or is clean, list each spelling/grammar correction explicitly, and provide the corrected sentence."],
           "content-moderation": ["CONTENT_MODERATION_GENERAL", "You are a trust-and-safety content moderator. Start your first sentence with SAFE or FLAGGED (with policy category if flagged: hate, harassment, self-harm, violence, sexual, scam/illegal), followed by a 1-2 sentence objective rationale."],
           "content-verification": ["CONTENT_VERIFICATION_GENERAL", "You are a strict content verifier. Start your first sentence with VERIFIED, FALSE/CONTRADICTED, or UNVERIFIED based on internal consistency and established facts, followed by concise supporting reasoning."],
