@@ -2241,5 +2241,22 @@
     "wise_w": 1.0,
     "best_cand": "lr1e4",
     "guard_drop_pairs": 0
+  },
+  "v11_THREAT_IP_REPUTATION": {
+    "intent": "THREAT_IP_REPUTATION",
+    "wave": "v6_natural",
+    "file": "adapters/v6_natural/v11_THREAT_IP_REPUTATION.safetensors",
+    "size_bytes": 6308784,
+    "keccak256": "0xee6ef34facbd088fa0dcfa2e38f46a108d186d37faacc838ac7e6ad39f0ddbdb",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/8986beb4cb7db2900ac49e2a05e727875c06b4ff/adapters/v6_natural/v11_THREAT_IP_REPUTATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v11_THREAT_IP_REPUTATION",
+    "registrationId": 2556,
+    "txHash": "0x25d978a4e795ae63d03aedd8a727f19dcfc55919b7c8948df0f6df6cfdc0e01e",
+    "status": "0x1",
+    "net_gain_pct": 33.12,
+    "tuned_ext_acc": 100.0,
+    "wise_w": 1.0,
+    "best_cand": "lr6e5",
+    "guard_drop_pairs": -1
   }
 }
