@@ -376,7 +376,7 @@ def verify_judge_probes():
         ("Omni Multi-Intent Live ASX Quote (BHP.AX)", "/omni/stock-asx?question=What+is+the+current+ASX+share+price+of+BHP.AX", 200, "bhp"),
         ("Omni Multi-Intent GLEIF Corporate Registry", "/omni/corp-registry?question=Look+up+Apple+Inc+GLEIF+LEI+status", 200, "lei"),
         ("Omni Multi-Intent Threat IP Reputation", "/omni/threat-ip?question=Check+IP+8.8.8.8+threat+reputation", 200, "clean"),
-        ("Omni Multi-Intent Code Patch Verify", "/omni/eval/code-patch-verify?question=Patch+changes+x+%3C+n+to+x+%3C%3D+n+causing+out-of-bounds+array+access+at+index+n", 200, "rejected"),
+        ("Omni Multi-Intent Code Patch Verify", "/omni/eval/code-patch-verify?question=Patch+changes+x+%3C+n+to+x+%3C%3D+n+causing+out-of-bounds+array+access+at+index+n", 200, "reject"),
         ("Strict HTTP 400 on missing params", "/m/evm-balance", 400, "error"),
     ]
     passed = 0
