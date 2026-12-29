@@ -734,6 +734,7 @@ function isBarePrivateLookup(q) {
   if (/\b1Z[0-9A-Z]{16}\b/i.test(s) && s.length < 110 && !/scan|event|timestamp|delivered\s+on/i.test(s)) return true;
   if (/\bSKU\s+[A-Z0-9-]{5,}\b/i.test(s) && s.length < 110 && !/on.?hand|reserved|units/i.test(s)) return true;
   if (/\bPO\s*#?\s*\d{3,}\b/i.test(s) && s.length < 95 && !/\$|\d+\s*(?:x|units|at)/i.test(s)) return true;
+  if (/\b(?:order|ord)\s*#?\s*[A-Z0-9-]{4,}\b/i.test(s) && s.length < 110 && !/\$\d|\d+\s*days?|20\d{2}-\d{2}-\d{2}|final\s*sale|defective|damaged|unopened|restocking/i.test(s)) return true;
   if (/what\s+is\s+\w+(?:'s)?\s+return\s+window/i.test(s) && s.length < 95) return true;
   return false;
 }
