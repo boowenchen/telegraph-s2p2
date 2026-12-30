@@ -3935,5 +3935,41 @@
     "registrationId": 2906,
     "txHash": "0x6b281a4a4a8cd758cce8a8f68d8e6471d21eb42e46fcb88f0e5191510dc7955d",
     "status": "0x1"
+  },
+  "v14_CODE_GENERATION": {
+    "intent": "CODE_GENERATION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_CODE_GENERATION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xc59805f0eb5ea55b78c5873663e5fc71e282f29c94375c7c26636d3901ab1bb2",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/d0adfd484d0ab3f7e9ba50d07afde440f88f96bb/adapters/v14/wave_a/v14_CODE_GENERATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_CODE_GENERATION",
+    "registrationId": 2908,
+    "txHash": "0x4457c01cd856467421cb9acb87626409bac614037a7debb935201dc83ab040d9",
+    "status": "0x1"
+  },
+  "v14_INVOICE_LEDGER_RECONCILE": {
+    "intent": "INVOICE_LEDGER_RECONCILE",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_INVOICE_LEDGER_RECONCILE.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x68ffb984ca9a96c2ca1d17efee417d77bb3d9bbc3b5a2f669910497972656c6e",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/d0adfd484d0ab3f7e9ba50d07afde440f88f96bb/adapters/v14/wave_a/v14_INVOICE_LEDGER_RECONCILE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_INVOICE_LEDGER_RECONCILE",
+    "registrationId": 2909,
+    "txHash": "0xb986c9700cc2f68d185f64ae93db44f5c6c64a6ed23a29aa5f7ab4f880b76423",
+    "status": "0x1"
+  },
+  "v14_ONCHAIN_TX_LOOKUP": {
+    "intent": "ONCHAIN_TX_LOOKUP",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_ONCHAIN_TX_LOOKUP.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xf314f36dcf3337e33145ee742cbb753859328395c8a0a26cd765d8fa20cb49ca",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/d0adfd484d0ab3f7e9ba50d07afde440f88f96bb/adapters/v14/wave_a/v14_ONCHAIN_TX_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_ONCHAIN_TX_LOOKUP",
+    "registrationId": 2910,
+    "txHash": "0xa95f6b92b229ba47771cfc11795cc55da11c9ad452b723e2db40c1ccbb09ce5b",
+    "status": "0x1"
   }
 }
