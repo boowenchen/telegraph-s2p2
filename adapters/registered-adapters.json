@@ -3635,5 +3635,101 @@
     "registrationId": 2877,
     "txHash": "0x4a0ef60ecb127b6be2d40b1e54d05a6d66626080836a4011d3fe50dfe28fbdaa",
     "status": "0x1"
+  },
+  "v14_ACADEMIC_SEARCH": {
+    "intent": "ACADEMIC_SEARCH",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_ACADEMIC_SEARCH.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xdd07339cf44a932d96b844daca90a9fecda015b3d621b9eb9076609cd766fd19",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_ACADEMIC_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_ACADEMIC_SEARCH",
+    "registrationId": 2878,
+    "txHash": "0xe751ffd3d57cbda4a89c33572b39ffb50021fcf051722b6784a152589ffebff6",
+    "status": "0x1"
+  },
+  "v14_EMAIL_SECURITY": {
+    "intent": "EMAIL_SECURITY",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_EMAIL_SECURITY.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xfb008e038a1248ed35e4f9bcd17c0977765e4edf2e1a41c1c7f14403ca549341",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_EMAIL_SECURITY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_EMAIL_SECURITY",
+    "registrationId": 2880,
+    "txHash": "0x626767c5dabf0ddc9a0fb4f1986d9f7e23e69da7ab1ffd56cfd084ffc10be85f",
+    "status": "0x1"
+  },
+  "v14_SERVER_UPTIME_MONITOR": {
+    "intent": "SERVER_UPTIME_MONITOR",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_SERVER_UPTIME_MONITOR.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xb2eede817f73616df1acaa5c1f31f986e962011eed6e8df3a19e84d978734187",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_SERVER_UPTIME_MONITOR.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_SERVER_UPTIME_MONITOR",
+    "registrationId": 2881,
+    "txHash": "0xef1eab8832bcc7eb634f4f7d960c69a869dc5a7014512025fc90ac778058296b",
+    "status": "0x1"
+  },
+  "v14_WALLET_BALANCE_CHECK": {
+    "intent": "WALLET_BALANCE_CHECK",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_WALLET_BALANCE_CHECK.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x985524d49f0e306bee093d551e784be63705092c0ca1cbc8d908e15e2fb28f74",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_WALLET_BALANCE_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_WALLET_BALANCE_CHECK",
+    "registrationId": 2882,
+    "txHash": "0x59042e48124c02407626b4a66d9a46e5a63d9d3ef799b4c4a3e7f5b20d3be804",
+    "status": "0x1"
+  },
+  "v14_WEB_SEARCH": {
+    "intent": "WEB_SEARCH",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_WEB_SEARCH.safetensors",
+    "size_bytes": 6316984,
+    "keccak256": "0x186f1168ee6dcfdda2f5ab1c3308a743eaf506d0d914303c52946babf7eb6e77",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_WEB_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_WEB_SEARCH",
+    "registrationId": 2883,
+    "txHash": "0xc178e0777bd3f712638ec874f8568febbffd023c45233e028f6075c11c847a59",
+    "status": "0x1"
+  },
+  "v14_ASSET_RESERVE_ATTESTATION": {
+    "intent": "ASSET_RESERVE_ATTESTATION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_ASSET_RESERVE_ATTESTATION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x806eb42eba30cb643c595fa91146ae7f0c96f6e5e178a5ffcbd26fec48805f10",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_ASSET_RESERVE_ATTESTATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_ASSET_RESERVE_ATTESTATION",
+    "registrationId": 2884,
+    "txHash": "0x65d9ca20a0df182b1f2265fb658658eef21ee91127d17ba9c3cf9c622259fb43",
+    "status": "0x1"
+  },
+  "v14_CRYPTO_YIELD_RATE": {
+    "intent": "CRYPTO_YIELD_RATE",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_CRYPTO_YIELD_RATE.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xe6b04fce6fcd5fd9737266fff7612058411780e1bfe508cc51a7829c974a4b88",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_CRYPTO_YIELD_RATE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_CRYPTO_YIELD_RATE",
+    "registrationId": 2885,
+    "txHash": "0xb61bcd7be6683dad61438d3f6d2f91b96a7b6b873d1d561f422f7c9fc675cf99",
+    "status": "0x1"
+  },
+  "v14_EMBEDDING_GENERATION": {
+    "intent": "EMBEDDING_GENERATION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_EMBEDDING_GENERATION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x4ca5094e47b4e6936f1aa7e5f0cf0d810210f86be6cb8e44937846a40b21f6e9",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0999e3e1f61f4836b4c4f5243c2eb330619f25b4/adapters/v14/wave_a/v14_EMBEDDING_GENERATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_EMBEDDING_GENERATION",
+    "registrationId": 2886,
+    "txHash": "0x5d807c482ca5ee9d2b7aca6c1e6aa53f54f2819386cda60b0ccd9d29031d298d",
+    "status": "0x1"
   }
 }
