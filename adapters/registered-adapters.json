@@ -3923,5 +3923,17 @@
     "registrationId": 2905,
     "txHash": "0x8db95264ac10e82103a904d0188c2cbf8432c86a34dd3e64ee00e3efc5ba8a2b",
     "status": "0x1"
+  },
+  "v14_WASH_TRADING_DETECTION": {
+    "intent": "WASH_TRADING_DETECTION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_WASH_TRADING_DETECTION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x9edc66e7e254c58414f41ace04bbe71712671486b381fbbbda49fdc84be86df5",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/5cb12b9a72496769d71050895971670b8707e47e/adapters/v14/wave_a/v14_WASH_TRADING_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_WASH_TRADING_DETECTION",
+    "registrationId": 2906,
+    "txHash": "0x6b281a4a4a8cd758cce8a8f68d8e6471d21eb42e46fcb88f0e5191510dc7955d",
+    "status": "0x1"
   }
 }
