@@ -3527,5 +3527,113 @@
     "registrationId": 2860,
     "txHash": "0x4e1c99b790ebe4b852529fbb0de5a7fbe66ca37f0bbc4df8129e225a3b391f2c",
     "status": "0x1"
+  },
+  "v14_DNS_RECORD_LOOKUP": {
+    "intent": "DNS_RECORD_LOOKUP",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_DNS_RECORD_LOOKUP.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x7abc33bf625d84bf569a9edcb731d0c0f70490ca4770cc8751aa15d36e1a0cda",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3d530c5d5686e48b0892958530e5725d863ad306/adapters/v14/wave_a/v14_DNS_RECORD_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_DNS_RECORD_LOOKUP",
+    "registrationId": 2863,
+    "txHash": "0x88e6fa8d9ba43edd17243647edea5dbefc57246ab45fccebf0c8f41ac77c7d6f",
+    "status": "0x1"
+  },
+  "v14_SOCIAL_BOT_DETECTION": {
+    "intent": "SOCIAL_BOT_DETECTION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_SOCIAL_BOT_DETECTION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xb10600acf18d4bfc736007255b53055053239f251b2a10841306de58c11c9ef6",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3d530c5d5686e48b0892958530e5725d863ad306/adapters/v14/wave_a/v14_SOCIAL_BOT_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_SOCIAL_BOT_DETECTION",
+    "registrationId": 2865,
+    "txHash": "0x5dbaaec79ea43e081553f2b38730cdef3949d441dfaa6ff14d6bac7b9a81746c",
+    "status": "0x1"
+  },
+  "v14_PLAGIARISM_DETECTION": {
+    "intent": "PLAGIARISM_DETECTION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_PLAGIARISM_DETECTION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xd6076bfe8dfc970000cf33a605ce8d9d8a4cafb72b8a89812c62e075dd940b43",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_PLAGIARISM_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_PLAGIARISM_DETECTION",
+    "registrationId": 2870,
+    "txHash": "0xe5fa3d6adc39043e91e1984e462475cc299af0df48d197c4b03ff28072411c86",
+    "status": "0x1"
+  },
+  "v14_AIR_QUALITY_INDEX": {
+    "intent": "AIR_QUALITY_INDEX",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_AIR_QUALITY_INDEX.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x26e9ccec02d25ac23b0ef16f9797ccebefe6d69184a84c93ac2d7701896a15e8",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_AIR_QUALITY_INDEX.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_AIR_QUALITY_INDEX",
+    "registrationId": 2871,
+    "txHash": "0x3d50618e95eed96966ce3e6e2f312fe66c1bfb1fabc918ff990cc37791cd94d1",
+    "status": "0x1"
+  },
+  "v14_VULNERABILITY_TRIAGE": {
+    "intent": "VULNERABILITY_TRIAGE",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_VULNERABILITY_TRIAGE.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x8f937f416b5a0f222b50e85f034773560714e5491cbdfb130624fc206a681f1c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_VULNERABILITY_TRIAGE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_VULNERABILITY_TRIAGE",
+    "registrationId": 2872,
+    "txHash": "0xf072caa5a85566706081420fb9644eb3a2cd3684b5b69d4143d9f942714421c8",
+    "status": "0x1"
+  },
+  "v14_DOCUMENT_AUTHENTICITY": {
+    "intent": "DOCUMENT_AUTHENTICITY",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_DOCUMENT_AUTHENTICITY.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x329be9e563178985e1c09b960c9212dfaa5bc9cba6aabaaf2fa037b129e313d0",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_DOCUMENT_AUTHENTICITY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_DOCUMENT_AUTHENTICITY",
+    "registrationId": 2874,
+    "txHash": "0x67a0331df9e583c40c146b4cfab102ae9e64a2d1e8203688ad1c87189895952b",
+    "status": "0x1"
+  },
+  "v14_AI_TEXT_DETECTION": {
+    "intent": "AI_TEXT_DETECTION",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_AI_TEXT_DETECTION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xe1e3dd2a85e4dbf94f3157082849a43ab3d1319e194545a94ce15851766d4023",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_AI_TEXT_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_AI_TEXT_DETECTION",
+    "registrationId": 2875,
+    "txHash": "0x70332d59d7a1d3476b4848bb088b65304079567fac9cf6f140cd745621c638ef",
+    "status": "0x1"
+  },
+  "v14_STORM_ALERT": {
+    "intent": "STORM_ALERT",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_STORM_ALERT.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x91fd04c261f6474fbfa1ded2e8225485dbe295cc31bcfc3942ed25e9c11b81a2",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_STORM_ALERT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_STORM_ALERT",
+    "registrationId": 2876,
+    "txHash": "0x753abc15374a85fec1ec62229eec927f55c0eb700968f6dff133e54d98fec63e",
+    "status": "0x1"
+  },
+  "v14_VENDOR_VERIFY": {
+    "intent": "VENDOR_VERIFY",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_VENDOR_VERIFY.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x6a9756c53c7d82a23b5267b75fcf3f2d8ff35b4ebb66afdc29104b7f803e8967",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fc8f0683804fcb2aa58dd7c81c139232b0ebf55c/adapters/v14/wave_a/v14_VENDOR_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_VENDOR_VERIFY",
+    "registrationId": 2877,
+    "txHash": "0x4a0ef60ecb127b6be2d40b1e54d05a6d66626080836a4011d3fe50dfe28fbdaa",
+    "status": "0x1"
   }
 }
