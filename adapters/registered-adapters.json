@@ -5207,5 +5207,17 @@
     "registrationId": 3304,
     "txHash": "0x8b23900f3c0f1aa9ae382db75011a110305916af383d2c9a29330b90cb399f79",
     "status": "0x1"
+  },
+  "v17_VESSEL_TELEMETRY_VERIFY": {
+    "intent": "VESSEL_TELEMETRY_VERIFY",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17_VESSEL_TELEMETRY_VERIFY.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x79f3da0dcfe730c1b69fccae8d59946c3a66ff2d6c91fa9ed388ab83120dac7c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/47e82b21d5b81ad8f85795c7c9a06f008bafccf9/adapters/v17/wave_c/v17_VESSEL_TELEMETRY_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17_VESSEL_TELEMETRY_VERIFY",
+    "registrationId": 3305,
+    "txHash": "0xcb329b957f1a504b451cb952d8cadc176259af19802fdaefb48875b78f2f6a08",
+    "status": "0x1"
   }
 }
