@@ -94,12 +94,13 @@
       "endpoint": "/omni/eval/semantic-similarity",
       "input": {
         "question": {
-          "from": "question"
+          "from": "question",
+          "how": "Copy the complete question word for word. Do not shorten it."
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "answer": {
+          "path": "answer"
         },
         "summary": {
           "path": "summary"

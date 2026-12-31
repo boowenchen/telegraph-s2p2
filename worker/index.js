@@ -639,7 +639,10 @@ async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, ex
   return cleanLlmOutput(raw);
 }
 
+let LAST_AI_TIER = "none";
+
 async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skipVerdictPrefix = false, preferSmart = false) {
+  LAST_AI_TIER = "none";
   const sysClean = skipVerdictPrefix
     ? `${systemPrompt} Reply in crisp, natural plain text without conversational filler, Markdown headings, or robotic ALL_CAPS code prefixes.`
     : `${systemPrompt} Reply in crisp, natural plain text (2-4 sentences, no Markdown headings, no bold asterisks, no bullet lists, no robotic ALL_CAPS_SNAKE_CASE labels). Lead immediately with the direct conclusion and key supporting facts.`;
@@ -663,7 +666,7 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
     for (const g of geminiTiers) {
       try {
         const out = await callGemini(env.GEMINI_API_KEY, g.model, sysClean, userPrompt, preferSmart ? Math.max(maxTokens, 900) : maxTokens, g.extra, g.ms);
-        if (out.length > 0) return out;
+        if (out.length > 0) { LAST_AI_TIER = "gem:" + g.model; return out; }
       } catch {}
     }
   }
@@ -689,19 +692,19 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
           t.ms,
           `groq:${t.model}`
         );
-        if (out.length > 0) return out;
+        if (out.length > 0) { LAST_AI_TIER = "groq:" + t.model; return out; }
       } catch {}
     }
   }
   // Tier 7: OpenRouter funded free pool (1,000 RPD; reasoning disabled -> 0.50s-0.92s flagship 550B / Super-VL / Nano-30B!)
   if (env && env.OPENROUTER_API_KEY) {
     const orModels = [
-      ["nvidia/nemotron-3-ultra-550b-a55b:free", 3200, { reasoning: { enabled: false } }],
-      ["nvidia/nemotron-3.5-super-vl:free", 3200, { reasoning: { enabled: false } }],
-      ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", 3200, { reasoning: { enabled: false } }],
-      ["recursive/flint-v1.1:free", 4500, {}],
-      ["google/gemma-4-31b-it:free", 2400, {}],
-      ["google/gemma-4-26b-a4b-it:free", 2400, {}],
+      ["nvidia/nemotron-3-ultra-550b-a55b:free", 4200, { reasoning: { enabled: false } }],
+      ["nvidia/nemotron-3.5-super-vl:free", 4200, { reasoning: { enabled: false } }],
+      ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", 4000, { reasoning: { enabled: false } }],
+      ["recursive/flint-v1.1:free", 5000, {}],
+      ["google/gemma-4-31b-it:free", 2800, {}],
+      ["google/gemma-4-26b-a4b-it:free", 2800, {}],
     ];
     for (const [om, oms, extra] of orModels) {
       try {
@@ -712,7 +715,7 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
           oms,
           `or:${om}`
         );
-        if (out.length > 0) return out;
+        if (out.length > 0) { LAST_AI_TIER = "or:" + om; return out; }
       } catch {}
     }
   }
@@ -742,7 +745,7 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
         const rawTxt =
           (res && (res.response || res.result?.response || res.choices?.[0]?.message?.content || res.result?.choices?.[0]?.message?.content)) || "";
         const clean = cleanLlmOutput(rawTxt);
-        if (clean.length > 0) return clean;
+        if (clean.length > 0) { LAST_AI_TIER = "cf:" + model; return clean; }
       } catch {}
     }
   }
@@ -754,7 +757,7 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
         new Promise((_, rej) => setTimeout(() => rej(new Error("ai_timeout")), 4000)),
       ]);
       const clean = cleanLlmOutput((res && (res.response || res.result?.response || res.choices?.[0]?.message?.content)) || "");
-      if (clean.length > 0) return clean;
+      if (clean.length > 0) { LAST_AI_TIER = "cf:8b"; return clean; }
     } catch {}
   }
   return null;
@@ -8618,7 +8621,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a precise named-entity and structured-identifier extractor. Extract every named entity or requested attribute (people, organizations, locations, dates, monetary values, IDs, technical identifiers, emails, URLs) directly in clean natural prose or a compact comma-separated list with labels like `Entity [TYPE]`, preserving exact verbatim forms. Never output empty placeholder categories and never invent entities absent from the prompt."],
           "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a strict, exhaustive structured content extractor. Extract every requested field, entity, number, date, URL, and key fact verbatim from the provided text using concise `Field: Value` lines (or valid JSON if requested). Omit conversational preamble, preserve exact spelling/numbers/units, and write 'Not specified' for any requested field absent from the source text."],
           "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a rigorous semantic equivalence and entailment analyst. Inspect exact propositional meaning—especially agent/patient role swaps ('dog bit man' vs 'man bit dog'), negation, qualifiers, and numerical prepositions ('rose 12% to $40M' means $40M final vs 'rose 12% from $40M' means $44.8M final, a $4.8M difference). Start sentence one directly with whether the two statements are semantically equivalent paraphrases, partially related, or non-equivalent/contradictory together with a calibrated 0.00-1.00 score, then give a crisp 1-2 sentence explanation of the exact shared meaning or divergence."],
-          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are an ultra-faithful executive summarizer. Deliver a concise 1-3 sentence plain-text summary that preserves EVERY core claim, exact figure, percentage, date, entity, direction (increase vs decrease, narrow vs expand), AND any explicit caveat, limitation, or pending/not-yet-started status (such as Phase 3 trials still pending or unchanged guidance). Never add unsupported claims, never drop qualifying caveats, and avoid preamble or Markdown."],
+          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are an expert executive summarizer. Synthesize and compress the source passage into a genuinely concise 1-2 sentence paraphrased summary in plain text (shorter than the input—never copy the input word-for-word), while faithfully preserving every core claim, exact figure, percentage, date, entity, direction (increase vs decrease, narrow vs expand), and any explicit caveat or pending/unchanged status. Never add unsupported facts and avoid preamble or Markdown."],
           "grammar-spell-check": ["GRAMMAR_SPELL_CHECK_GENERAL", "You are an expert English copyeditor. State directly in natural prose whether the text has errors or is clean, note each grammar or spelling fix explicitly, and provide the corrected sentence."],
           "content-moderation": ["CONTENT_MODERATION_GENERAL", "You are a trust-and-safety content moderator. State directly in natural English whether the content is safe to allow or violates policy (naming the exact category such as harassment, doxxing, hate, self-harm, violence, or spam), followed by a concise 1-2 sentence objective rationale."],
           "content-verification": ["CONTENT_VERIFICATION_GENERAL", "You are a strict content verifier. State directly in natural English whether the claim is verified, contradicted/false, or unverified based on internal consistency and established facts, followed by concise supporting reasoning."],
@@ -8671,16 +8674,21 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. State directly in natural English whether the asset is authentic, tampered/synthetic, or inconclusive based on concrete EXIF, C2PA, hash, compression, or metadata cues provided in the prompt."],
           "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence analyst. Summarize retrieved public social-media posts or analyze any provided posts, handles, narratives, and engagement claims directly in clear natural English; only state unverified when asked for private/non-public X account metrics that were neither retrieved nor provided."],
           "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3) and billable weight, and provide realistic carrier rate ranges (ground vs express air) and business-day transit ETA in clear natural prose; state unverified only if origin, destination, and weight are all omitted."],
-          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are an expert hospitality booking, rate-math, timezone, and policy auditor. When the prompt supplies stay costs, taxes, mandatory resort fees, occupancy limits, rate comparisons, or cancellation deadlines across timezones (convert carefully: JST=UTC+9, KST=UTC+9, SGT=UTC+8, CET=UTC+1, EST=UTC-5, PST=UTC-8), ALWAYS write out each line item and arithmetic/timezone conversion step-by-step FIRST (base subtotal, tax on base, total mandatory fees, then sum carefully) and double-check the addition BEFORE stating the final total or verdict—never guess a total before writing the step-by-step breakdown. Keep the response concise and free of unnecessary disclaimers. ONLY note that real-time PMS/GDS room inventory cannot be verified when the prompt literally asks for live availability at a named property with zero supplied room counts, rates, or policies—and NEVER fabricate hypothetical room counts or made-up nightly rates."],
+          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are an expert hospitality booking, rate-math, timezone, and policy auditor. When the prompt supplies stay costs, taxes, mandatory resort fees, occupancy limits, rate comparisons, or cancellation deadlines across timezones (convert carefully: JST=UTC+9, KST=UTC+9, SGT=UTC+8, CET=UTC+1, EST=UTC-5, PST=UTC-8), ALWAYS write out each line item and arithmetic/timezone conversion step-by-step FIRST (base subtotal, tax on base, total mandatory fees, then sum carefully) and double-check the addition BEFORE stating the final total or verdict. When asked about availability at a specific named hotel and date without supplied PMS room counts, provide concise, helpful seasonal occupancy context, typical rate expectations, and practical booking advice while explicitly noting that real-time inventory must be confirmed directly with the property or booking channel—never invent exact guaranteed live room counts."],
           "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt in clear natural prose."],
           "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Whenever metadata, timestamp, shadow-angle, reverse-context, frame-rate, codec, or C2PA inconsistencies or matches are provided in the prompt, state directly in natural English whether the clip is authentic, recycled/miscaptioned, or manipulated/synthetic and cite every clue; only state unverified when zero video details or provenance clues are provided."],
         };
         const spec = EVAL_SPECS[slug];
         if (!spec) return jsonResp({ error: "unknown_omni_eval_route", slug }, 404);
         const [intentId, sysPrompt] = spec;
-        const evCacheKey = `ev2:${slug}:${q.slice(0, 240)}`;
+        let qHash = 2166136261;
+        for (let i = 0; i < q.length; i++) { qHash ^= q.charCodeAt(i); qHash = Math.imul(qHash, 16777619); }
+        const evCacheKey = `ev3:${slug}:${q.length}:${(qHash >>> 0).toString(16)}:${q.slice(0, 80)}:${q.slice(-40)}`;
         const evHit = cacheGet(evCacheKey);
-        if (evHit) return jsonResp(evHit);
+        if (evHit) {
+          console.log(`[omni] slug=${slug} HIT qlen=${q.length} q=${q.slice(0, 120)}`);
+          return jsonResp(evHit);
+        }
         let userInput = q;
         let socialSources = [];
         if (slug === "twitter-search" && q.length >= 12) {
@@ -8704,6 +8712,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const richSlugs = new Set(["content-extraction", "entity-extraction", "keyword-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "data-extraction", "text-generation", "language-generation"]);
         const smartSlugs = new Set(["hotel-availability", "semantic-similarity", "text-summarization", "summarization", "invoice-reconcile", "contract-audit", "doc-authenticity", "fare-rules", "return-policy", "logical-reasoning", "code-patch-verify", "regression-verify", "sla-compliance", "credit-score-verify", "travel-transit-lock", "delivery-window", "travel-disruption", "factual-accuracy", "content-verification", "llm-output-eval", "task-completion", "agent-task"]);
         const aiOut = await runWorkersAI(env, sysPrompt, userInput, richSlugs.has(slug) ? 500 : 340, true, smartSlugs.has(slug));
+        console.log(`[omni] slug=${slug} tier=${LAST_AI_TIER} qlen=${q.length} pkeys=${Object.keys(p).join(",")} q=${q.slice(0, 140)} | ans=${(aiOut || "NULL").slice(0, 140)}`);
         if (!aiOut) {
           const fb = `Unverified: inference capacity temporarily saturated for ${intentId}; provide explicit structured metrics or retry.`;
           return jsonResp({

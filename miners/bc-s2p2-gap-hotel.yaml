@@ -94,16 +94,36 @@
       "endpoint": "/omni/eval/hotel-availability",
       "input": {
         "question": {
-          "from": "question"
+          "from": "question",
+          "how": "Copy the complete question word for word. Do not shorten it."
         }
       },
       "output": {
+        "hotel": {
+          "path": "answer",
+          "how": "Copy only if the answer states it: The hotel checked."
+        },
+        "check_in": {
+          "path": "answer",
+          "how": "Copy only if the answer states it: Check-in date."
+        },
         "available": {
           "path": "answer",
-          "how": "Copy only if the answer states it: Whether rooms are available for the dates or the hotel booking/rate/policy verdict."
+          "how": "Copy only if the answer states it: Whether rooms are available for the dates."
+        },
+        "price_per_night": {
+          "path": "answer",
+          "how": "Copy only if the answer states it: Nightly rate or stay cost."
+        },
+        "currency": {
+          "path": "answer",
+          "how": "Copy only if the answer states it: Currency of the rate."
         },
         "answer": {
           "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
         }
       }
     }
