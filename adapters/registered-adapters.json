@@ -4451,5 +4451,77 @@
     "registrationId": 3055,
     "txHash": "0x0ec97673fd6ec80ad65b5e8b84e77bdba495c26960d2848301751a20b1c8884f",
     "status": "0x1"
+  },
+  "v14_REGRESSION_VERIFY": {
+    "intent": "REGRESSION_VERIFY",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_REGRESSION_VERIFY.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x3be2a9cc0fe3c1afe18bdecfb232742a3eb2dd9d16c4234002f3b5ce057099ef",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b883388ea64ebdbc66e3df34b410c7f4545b618d/adapters/v14/wave_a/v14_REGRESSION_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_REGRESSION_VERIFY",
+    "registrationId": 3056,
+    "txHash": "0x62778ef773b6491a325e529e05ab09e2d499efc20ad199126939f08bb37dc9c0",
+    "status": "0x1"
+  },
+  "v14_TEXT_AUTHENTICITY_CHECK": {
+    "intent": "TEXT_AUTHENTICITY_CHECK",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_TEXT_AUTHENTICITY_CHECK.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x13bc8efb18e2a86a8d002cd504a3acc8ce1478283a9616e58a4011c662a587dc",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b883388ea64ebdbc66e3df34b410c7f4545b618d/adapters/v14/wave_a/v14_TEXT_AUTHENTICITY_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_TEXT_AUTHENTICITY_CHECK",
+    "registrationId": 3057,
+    "txHash": "0x4b172ee1d4c6f866e4816af97e58d520ebfeb5cd258dfc1844bab5280ad3902b",
+    "status": "0x1"
+  },
+  "v14_SKU_IN_STOCK": {
+    "intent": "SKU_IN_STOCK",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_SKU_IN_STOCK.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x1eaf02735e3aafc66130166ad998ac2caf412a9bce572ad95aea1b7174ccf520",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b883388ea64ebdbc66e3df34b410c7f4545b618d/adapters/v14/wave_a/v14_SKU_IN_STOCK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_SKU_IN_STOCK",
+    "registrationId": 3058,
+    "txHash": "0x27e828335ce909b7b489f1e41d75271d1049fd9e37d169c57b32bb1e6593fb0a",
+    "status": "0x1"
+  },
+  "v14_AGENT_TASK": {
+    "intent": "AGENT_TASK",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_AGENT_TASK.safetensors",
+    "size_bytes": 6316984,
+    "keccak256": "0x1b5d4c173204923fd0ba7c731f4fce549c0cfe5464ffbde3f78654556631a2b1",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b883388ea64ebdbc66e3df34b410c7f4545b618d/adapters/v14/wave_a/v14_AGENT_TASK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_AGENT_TASK",
+    "registrationId": 3059,
+    "txHash": "0x0fd63a79f01eb67161592d1d84435562776c57adcac66ab784d8027c617a622c",
+    "status": "0x1"
+  },
+  "v14_CODE_PATCH_VERIFY": {
+    "intent": "CODE_PATCH_VERIFY",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_CODE_PATCH_VERIFY.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x097c8388305d1f0db4720aed1a488134ec8a97c9666cd343a25d786e3b441ba1",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b883388ea64ebdbc66e3df34b410c7f4545b618d/adapters/v14/wave_a/v14_CODE_PATCH_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_CODE_PATCH_VERIFY",
+    "registrationId": 3060,
+    "txHash": "0xa49892d35e76f30574bf63bb7bd5bc8b9db234f5bc8079ab66bd6fb6609cc67b",
+    "status": "0x1"
+  },
+  "v14_TWITTER_SEARCH": {
+    "intent": "TWITTER_SEARCH",
+    "wave": "v14/wave_a",
+    "file": "adapters/v14/wave_a/v14_TWITTER_SEARCH.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x82ef06bb7d86775c5f756b11135552b11fa54cb05f5f9c5a511cb7066a8a125b",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b883388ea64ebdbc66e3df34b410c7f4545b618d/adapters/v14/wave_a/v14_TWITTER_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v14_TWITTER_SEARCH",
+    "registrationId": 3061,
+    "txHash": "0x95d86b8b879a873edc632af015e2f47089c3cc19c7ef8ef9c39a16ded8bd515c",
+    "status": "0x1"
   }
 }
