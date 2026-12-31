@@ -5495,5 +5495,65 @@
     "registrationId": 3331,
     "txHash": "0x80bd3452127ab4dd58f9f6c06eaf9d8d305354550164677817f139ee0db692fb",
     "status": "0x1"
+  },
+  "v18g_INVOICE_LEDGER_RECONCILE": {
+    "intent": "INVOICE_LEDGER_RECONCILE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_INVOICE_LEDGER_RECONCILE.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x0b575e43a981475de23244a56bf0cbfe5cb52cca8b57c28c2e8bb9b74d46df47",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a21a5f73524696b85c9438b8ee7a72fe42cd7806/adapters/v18/wave_d/v18g_INVOICE_LEDGER_RECONCILE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_INVOICE_LEDGER_RECONCILE",
+    "registrationId": 3333,
+    "txHash": "0xc6c4cd6bb97b0db8520533ae74808d345b40c764230817a53ff004eccfbbc0b2",
+    "status": "0x1"
+  },
+  "v18g_ONCHAIN_TX_LOOKUP": {
+    "intent": "ONCHAIN_TX_LOOKUP",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_ONCHAIN_TX_LOOKUP.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xe44b917b8f8d96e2eb783cd0a6a468d7943b456bb31bd70732f8a4be11fecd42",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a21a5f73524696b85c9438b8ee7a72fe42cd7806/adapters/v18/wave_d/v18g_ONCHAIN_TX_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_ONCHAIN_TX_LOOKUP",
+    "registrationId": 3334,
+    "txHash": "0x607fb9c3946928f0d2f02a1e97cc8fb74e1d6fa2a176da0b20263b5de981289f",
+    "status": "0x1"
+  },
+  "v18g_TRAVEL_TRANSIT_LOCK": {
+    "intent": "TRAVEL_TRANSIT_LOCK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_TRAVEL_TRANSIT_LOCK.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x1639fbbdb1187f66b462a15cd9010d8e2ada4fc123a50cfb738a0468641098a9",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a21a5f73524696b85c9438b8ee7a72fe42cd7806/adapters/v18/wave_d/v18g_TRAVEL_TRANSIT_LOCK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_TRAVEL_TRANSIT_LOCK",
+    "registrationId": 3335,
+    "txHash": "0x1adebabe46010a044ec06c723f82a8ae4583ef44c95b159cfae22fd7ebc9d1c0",
+    "status": "0x1"
+  },
+  "v18g_STORM_ALERT": {
+    "intent": "STORM_ALERT",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_STORM_ALERT.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xf84ae2cd2caf41354ef3693b05caf37b0199a00fd44f4df6294cb3c32dc8518a",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a21a5f73524696b85c9438b8ee7a72fe42cd7806/adapters/v18/wave_d/v18g_STORM_ALERT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_STORM_ALERT",
+    "registrationId": 3336,
+    "txHash": "0xdd006716cb204e45b6f96672c5a3a91586c72ac68ee0e6c7a20ff7b5e48a23a2",
+    "status": "0x1"
+  },
+  "v18g_DNS_RECORD_LOOKUP": {
+    "intent": "DNS_RECORD_LOOKUP",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_DNS_RECORD_LOOKUP.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x625d7a8febd4a5db974198c90234a61f145c65e9be1997c8bc4ea4e597444ae4",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a21a5f73524696b85c9438b8ee7a72fe42cd7806/adapters/v18/wave_d/v18g_DNS_RECORD_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_DNS_RECORD_LOOKUP",
+    "registrationId": 3337,
+    "txHash": "0xa989bf1d8ea9c1966179560daf9087bf9abe4a0c335802918834e84dea60558f",
+    "status": "0x1"
   }
 }
