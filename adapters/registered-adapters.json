@@ -6227,5 +6227,17 @@
     "registrationId": 3396,
     "txHash": "0x803fd7123413757a73f18b87f815c9edd49f47abf976148ac6eac2eb9cf6f904",
     "status": "0x1"
+  },
+  "v18_CUSTOMER_TICKET_RESOLUTION": {
+    "intent": "CUSTOMER_TICKET_RESOLUTION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CUSTOMER_TICKET_RESOLUTION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x17735e0ec588407446af967a62748c9bd5a4db34f155644b2a5d50b5b6f3eaf3",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/12c6e4ac1458731e09728fbb560592d7555b1bce/adapters/v18/wave_d/v18_CUSTOMER_TICKET_RESOLUTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CUSTOMER_TICKET_RESOLUTION",
+    "registrationId": 3397,
+    "txHash": "0x1e9f3d979ebfa18a3489def93a38a5be937f271de602cf4552feaab4a3a3b3a4",
+    "status": "0x1"
   }
 }
