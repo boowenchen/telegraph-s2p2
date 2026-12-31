@@ -5903,5 +5903,101 @@
     "registrationId": 3368,
     "txHash": "0x374309246f5f672b615c9cf7b23378382106c7e38091325b82ec67ccf7d1f9b9",
     "status": "0x1"
+  },
+  "v18_CHAT_COMPLETION": {
+    "intent": "CHAT_COMPLETION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CHAT_COMPLETION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x65aa7849f1ccf617c310e7932904e6faa14763cb43ab05783ab9c4649d5a2e17",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_CHAT_COMPLETION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CHAT_COMPLETION",
+    "registrationId": 3369,
+    "txHash": "0xc6578a5ea246c029f0bd40c56873f19630e817d55ee60185998bdf9ca70a0b66",
+    "status": "0x1"
+  },
+  "v18_SATELLITE_IMAGERY_ANALYSIS": {
+    "intent": "SATELLITE_IMAGERY_ANALYSIS",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_SATELLITE_IMAGERY_ANALYSIS.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xad2e235a8737fbb6676c9b972a084f96c9cf94eb9f240f468df475e0d35683fc",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_SATELLITE_IMAGERY_ANALYSIS.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_SATELLITE_IMAGERY_ANALYSIS",
+    "registrationId": 3370,
+    "txHash": "0x8cea2ec71880dc6878020e98fb27c3afd0f860289103b3fb4876702b2e1fda87",
+    "status": "0x1"
+  },
+  "v18_WEATHER_FORECAST": {
+    "intent": "WEATHER_FORECAST",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_WEATHER_FORECAST.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xda524dacce39552bf8f00a6a444ccf42635498eafb390846afb8c9ffebb67c8a",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_WEATHER_FORECAST.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_WEATHER_FORECAST",
+    "registrationId": 3371,
+    "txHash": "0x0371cd8cdb01816c67f9d4d023fcef70732bdd0460cc3fb7194e46ed83c08057",
+    "status": "0x1"
+  },
+  "v18_SSL_VERIFICATION": {
+    "intent": "SSL_VERIFICATION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_SSL_VERIFICATION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x3433d80743ee7ace1453f09769ab5257f269ea0b698fa00ef93baad2f49394f4",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_SSL_VERIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_SSL_VERIFICATION",
+    "registrationId": 3372,
+    "txHash": "0x29e03c41ae890825cddcf74fea060da2c2fe8c9c35b8dab687b1ad477f8bd6e4",
+    "status": "0x1"
+  },
+  "v18_CRYPTO_PRICE": {
+    "intent": "CRYPTO_PRICE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CRYPTO_PRICE.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x827d10f182cd2b80bb2e612da1359264d4e2d81c03275f7efc405495c39d250d",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_CRYPTO_PRICE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CRYPTO_PRICE",
+    "registrationId": 3373,
+    "txHash": "0x0089a0243c8a53d86a3cda0385dacb6f5c9da6129153526941dd664b244729e3",
+    "status": "0x1"
+  },
+  "v18_CURRENCY_EXCHANGE": {
+    "intent": "CURRENCY_EXCHANGE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CURRENCY_EXCHANGE.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x8fd7072172d3b264b6126d1e744729995f69a8e6061238af5146e82aa5864961",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_CURRENCY_EXCHANGE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CURRENCY_EXCHANGE",
+    "registrationId": 3374,
+    "txHash": "0xebffe0f96b97fd166b3da38477e5d0e321355dfbf7e4ef7224aca4500d1c4ad8",
+    "status": "0x1"
+  },
+  "v18_FX_NOW": {
+    "intent": "FX_NOW",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_FX_NOW.safetensors",
+    "size_bytes": 6316984,
+    "keccak256": "0xbe862dd7fc9d8b55fed0850e0f3f9d83c8eee6e0f5d6f8aba54a9105cc67e113",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_FX_NOW.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_FX_NOW",
+    "registrationId": 3375,
+    "txHash": "0x559f2078cfe39588f566eaf4550a52211ac18a47488cb1767ca666d8379eebd9",
+    "status": "0x1"
+  },
+  "v18_STOCK_PRICE": {
+    "intent": "STOCK_PRICE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_STOCK_PRICE.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x9e0851fd03918fc82890ca2cb1d4ee6b95603d6b6eb65d173a185a856a668d15",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/3e4816c7dd261a5a4151e0ed35778afd6d86a09b/adapters/v18/wave_d/v18_STOCK_PRICE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_STOCK_PRICE",
+    "registrationId": 3376,
+    "txHash": "0x7b121161a6aa9bc64366aae9e3fd23fa291f46baa18008f9700e69da57d1b6db",
+    "status": "0x1"
   }
 }
