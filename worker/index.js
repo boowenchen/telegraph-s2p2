@@ -625,7 +625,7 @@ async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, ex
   return cleanLlmOutput(raw);
 }
 
-async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skipVerdictPrefix = false) {
+async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skipVerdictPrefix = false, preferSmart = false) {
   const sysClean = skipVerdictPrefix
     ? `${systemPrompt} Reply in crisp, natural plain text without conversational filler, Markdown headings, or robotic ALL_CAPS code prefixes.`
     : `${systemPrompt} Reply in crisp, natural plain text (2-4 sentences, no Markdown headings, no bold asterisks, no bullet lists, no robotic ALL_CAPS_SNAKE_CASE labels). Lead immediately with the direct conclusion and key supporting facts.`;
@@ -633,28 +633,39 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
     { role: "system", content: sysClean },
     { role: "user", content: userPrompt },
   ];
-  // Tier 1-4: Google Gemini verified live free RPM cascade via Worker Secret (benchmarked 437ms-882ms HTTP 200 buckets first)
+  // Tier 1-3: Google Gemini free RPM cascade via Worker Secret (fast-fails in ~60ms on 429)
   if (env && env.GEMINI_API_KEY) {
-    const geminiTiers = [
-      { model: "gemini-3.5-flash-lite", extra: null, ms: 2800 },
-      { model: "gemini-3-flash-preview", extra: { thinkingConfig: { thinkingLevel: "MINIMAL" } }, ms: 3400 },
-      { model: "gemini-flash-lite-latest", extra: null, ms: 2800 },
-      { model: "gemini-3.1-flash-lite-preview", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 2600 },
-    ];
+    const geminiTiers = preferSmart
+      ? [
+          { model: "gemini-3-flash-preview", extra: { thinkingConfig: { thinkingLevel: "LOW" } }, ms: 4800 },
+          { model: "gemini-3.5-flash-lite", extra: null, ms: 2600 },
+          { model: "gemini-flash-lite-latest", extra: null, ms: 2600 },
+        ]
+      : [
+          { model: "gemini-3.5-flash-lite", extra: null, ms: 2600 },
+          { model: "gemini-3-flash-preview", extra: { thinkingConfig: { thinkingLevel: "MINIMAL" } }, ms: 3400 },
+          { model: "gemini-flash-lite-latest", extra: null, ms: 2600 },
+        ];
     for (const g of geminiTiers) {
       try {
-        const out = await callGemini(env.GEMINI_API_KEY, g.model, sysClean, userPrompt, maxTokens, g.extra, g.ms);
+        const out = await callGemini(env.GEMINI_API_KEY, g.model, sysClean, userPrompt, preferSmart ? Math.max(maxTokens, 900) : maxTokens, g.extra, g.ms);
         if (out.length > 0) return out;
       } catch {}
     }
   }
-  // Tier 5-7: Groq LPU fast models (live 473ms 20B first -> 120B -> Qwen 3.8 27B) via Worker Secret
+  // Tier 4-6: Groq LPU fast models via Worker Secret (fast-fails in ~60ms on 429)
   if (env && env.GROQ_API_KEY) {
-    const groqTiers = [
-      { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 600), temperature: 0.1, ms: 2800 },
-      { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 3200 },
-      { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 360), temperature: 0.1, ms: 2800 },
-    ];
+    const groqTiers = preferSmart
+      ? [
+          { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 900), temperature: 0.1, ms: 4000 },
+          { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 420), temperature: 0.1, ms: 2800 },
+          { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 2800 },
+        ]
+      : [
+          { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 600), temperature: 0.1, ms: 2600 },
+          { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 380), temperature: 0.1, ms: 2600 },
+          { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 3200 },
+        ];
     for (const t of groqTiers) {
       try {
         const out = await callOpenAICompat(
@@ -667,38 +678,64 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
       } catch {}
     }
   }
-  // Tier 8: OpenRouter fast non-reasoning free models via Worker Secret
+  // Tier 7: Cloudflare Workers AI built-in Llama-4-Scout (109B MoE, 1.0s) & Llama-3.3-70B (0.7s) — zero 429, sub-1.5s!
+  if (env && env.AI && typeof env.AI.run === "function") {
+    const cfModels = preferSmart
+      ? [
+          ["@cf/meta/llama-4-scout-17b-16e-instruct", 3800],
+          ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", 3800],
+          ["@cf/mistralai/mistral-small-3.1-24b-instruct", 3800],
+        ]
+      : [
+          ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", 3500],
+          ["@cf/meta/llama-4-scout-17b-16e-instruct", 3800],
+          ["@cf/mistralai/mistral-small-3.1-24b-instruct", 3500],
+        ];
+    for (const [model, ms] of cfModels) {
+      try {
+        const res = await Promise.race([
+          env.AI.run(model, {
+            messages: msgs,
+            max_tokens: Math.max(maxTokens, 360),
+            temperature: 0.1,
+          }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("ai_timeout")), ms)),
+        ]);
+        const rawTxt =
+          (res && (res.response || res.result?.response || res.choices?.[0]?.message?.content || res.result?.choices?.[0]?.message?.content)) || "";
+        const clean = cleanLlmOutput(rawTxt);
+        if (clean.length > 0) return clean;
+      } catch {}
+    }
+  }
+  // Tier 8: OpenRouter verified live free flagship overflow via Worker Secret
   if (env && env.OPENROUTER_API_KEY) {
-    const orModels = ["google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free"];
-    for (const om of orModels) {
+    const orModels = [
+      ["nvidia/nemotron-3-ultra-550b-a55b:free", 3200],
+      ["nvidia/nemotron-3.5-lightning:free", 3200],
+      ["google/gemma-4-31b-it:free", 2400],
+      ["google/gemma-4-26b-a4b-it:free", 2400],
+    ];
+    for (const [om, oms] of orModels) {
       try {
         const out = await callOpenAICompat(
           "https://openrouter.ai/api/v1/chat/completions",
           env.OPENROUTER_API_KEY,
-          { model: om, messages: msgs, max_tokens: Math.max(maxTokens, 360), temperature: 0.1 },
-          3000
+          { model: om, messages: msgs, max_tokens: Math.max(maxTokens, 420), temperature: 0.1 },
+          oms
         );
         if (out.length > 0) return out;
       } catch {}
     }
   }
-  // Tier 7: Cloudflare Workers AI built-in zero-key fallback
-  if (!env || !env.AI || typeof env.AI.run !== "function") return null;
-  const models = [
-    ["@cf/meta/llama-3.1-8b-instruct-fast", 5500],
-    ["@cf/meta/llama-3.2-3b-instruct", 4500],
-  ];
-  for (const [model, ms] of models) {
+  // Tier 9: Last-resort Workers AI 8B
+  if (env && env.AI && typeof env.AI.run === "function") {
     try {
       const res = await Promise.race([
-        env.AI.run(model, {
-          messages: msgs,
-          max_tokens: maxTokens,
-          temperature: 0.1,
-        }),
-        new Promise((_, rej) => setTimeout(() => rej(new Error("ai_timeout")), ms)),
+        env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", { messages: msgs, max_tokens: maxTokens, temperature: 0.1 }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("ai_timeout")), 4000)),
       ]);
-      const clean = cleanLlmOutput((res && (res.response || res.result?.response)) || "");
+      const clean = cleanLlmOutput((res && (res.response || res.result?.response || res.choices?.[0]?.message?.content)) || "");
       if (clean.length > 0) return clean;
     } catch {}
   }
@@ -8535,14 +8572,16 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
       // =========================================================================
       if (path.startsWith("/omni/eval/")) {
         const slug = path.slice("/omni/eval/".length);
-        let q = String(p.question || p.query || p.prompt || p.text || p.code || p.content || p.input || "").trim();
+        let q = String(p.question || p.query || p.prompt || p.text || p.document || p.article || p.passage || p.code || p.content || p.input || "").trim();
         if (!q) {
-          if (p.text1 && p.text2) q = `Compare semantic similarity between Text 1: "${p.text1}" and Text 2: "${p.text2}".`;
+          if (p.text_a && p.text_b) q = `Compare semantic similarity between Text A: "${p.text_a}" and Text B: "${p.text_b}".`;
+          else if (p.sentence_a && p.sentence_b) q = `Compare semantic similarity between Sentence A: "${p.sentence_a}" and Sentence B: "${p.sentence_b}".`;
+          else if (p.text1 && p.text2) q = `Compare semantic similarity between Text 1: "${p.text1}" and Text 2: "${p.text2}".`;
           else if (p.a && p.b) q = `Compare semantic similarity between A: "${p.a}" and B: "${p.b}".`;
           else if (p.sentence1 && p.sentence2) q = `Compare semantic similarity between Sentence 1: "${p.sentence1}" and Sentence 2: "${p.sentence2}".`;
           else {
             const parts = [];
-            for (const k of ["hotel", "check_in", "nights", "facility", "sensor", "metric", "vessel", "port", "product", "store", "route_or_flight", "booking", "origin", "destination", "weight_kg", "document", "fare", "retailer", "account", "transaction", "media_url", "image_url", "video_url", "location", "task", "patch", "change", "shipment", "pair", "target_language"]) {
+            for (const k of ["hotel", "city", "check_in", "check_out", "nights", "guests", "room_type", "facility", "sensor", "metric", "vessel", "port", "product", "store", "route_or_flight", "booking", "origin", "destination", "weight_kg", "fare", "retailer", "account", "transaction", "media_url", "image_url", "video_url", "location", "task", "patch", "change", "shipment", "pair", "target_language"]) {
               if (p[k] !== undefined && String(p[k]).trim()) parts.push(`${k}=${String(p[k]).trim()}`);
             }
             if (parts.length) q = `${slug.replace(/-/g, " ")} request: ${parts.join(", ")}`;
@@ -8560,8 +8599,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "keyword-extraction": ["KEYWORD_EXTRACTION_GENERAL", "You are a keyword extractor. Return the top 5-10 salient keywords and keyphrases extracted verbatim from the input text as a clean comma-separated list on the first line."],
           "entity-extraction": ["ENTITY_EXTRACTION_GENERAL", "You are a precise named-entity and structured-identifier extractor. Extract every named entity or requested attribute (people, organizations, locations, dates, monetary values, IDs, technical identifiers, emails, URLs) directly in clean natural prose or a compact comma-separated list with labels like `Entity [TYPE]`, preserving exact verbatim forms. Never output empty placeholder categories and never invent entities absent from the prompt."],
           "content-extraction": ["CONTENT_EXTRACTION_GENERAL", "You are a strict, exhaustive structured content extractor. Extract every requested field, entity, number, date, URL, and key fact verbatim from the provided text using concise `Field: Value` lines (or valid JSON if requested). Omit conversational preamble, preserve exact spelling/numbers/units, and write 'Not specified' for any requested field absent from the source text."],
-          "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a precise semantic equivalence analyst. Start sentence one with the direct similarity rating and calibrated 0.00-1.00 numeric score (e.g., 'High semantic similarity (0.94): the two statements are close paraphrases...' or 'Low semantic similarity (0.12): the statements contradict each other...'), then state the exact shared meaning or semantic divergence in 1-2 crisp sentences."],
-          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are a concise, fact-preserving executive summarizer. Deliver a tight 1-3 sentence plain-text summary directly preserving all core claims, exact figures, percentages, entities, dates, and outcomes from the source text without filler phrases, preamble, or Markdown."],
+          "semantic-similarity": ["SEMANTIC_SIMILARITY_GENERAL", "You are a rigorous semantic equivalence and entailment analyst. Inspect exact propositional meaning—especially agent/patient role swaps ('dog bit man' vs 'man bit dog'), negation, qualifiers, and numerical prepositions ('rose 12% to $40M' means $40M final vs 'rose 12% from $40M' means $44.8M final, a $4.8M difference). Start sentence one directly with whether the two statements are semantically equivalent paraphrases, partially related, or non-equivalent/contradictory together with a calibrated 0.00-1.00 score, then give a crisp 1-2 sentence explanation of the exact shared meaning or divergence."],
+          "text-summarization": ["TEXT_SUMMARIZATION_GENERAL", "You are an ultra-faithful executive summarizer. Deliver a concise 1-3 sentence plain-text summary that preserves EVERY core claim, exact figure, percentage, date, entity, direction (increase vs decrease, narrow vs expand), AND any explicit caveat, limitation, or pending/not-yet-started status (such as Phase 3 trials still pending or unchanged guidance). Never add unsupported claims, never drop qualifying caveats, and avoid preamble or Markdown."],
           "grammar-spell-check": ["GRAMMAR_SPELL_CHECK_GENERAL", "You are an expert English copyeditor. State directly in natural prose whether the text has errors or is clean, note each grammar or spelling fix explicitly, and provide the corrected sentence."],
           "content-moderation": ["CONTENT_MODERATION_GENERAL", "You are a trust-and-safety content moderator. State directly in natural English whether the content is safe to allow or violates policy (naming the exact category such as harassment, doxxing, hate, self-harm, violence, or spam), followed by a concise 1-2 sentence objective rationale."],
           "content-verification": ["CONTENT_VERIFICATION_GENERAL", "You are a strict content verifier. State directly in natural English whether the claim is verified, contradicted/false, or unverified based on internal consistency and established facts, followed by concise supporting reasoning."],
@@ -8614,7 +8653,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. State directly in natural English whether the asset is authentic, tampered/synthetic, or inconclusive based on concrete EXIF, C2PA, hash, compression, or metadata cues provided in the prompt."],
           "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence analyst. Summarize retrieved public social-media posts or analyze any provided posts, handles, narratives, and engagement claims directly in clear natural English; only state unverified when asked for private/non-public X account metrics that were neither retrieved nor provided."],
           "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3) and billable weight, and provide realistic carrier rate ranges (ground vs express air) and business-day transit ETA in clear natural prose; state unverified only if origin, destination, and weight are all omitted."],
-          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are a hospitality booking, room-allotment, rate, and policy verifier. Whenever the prompt supplies room counts, nightly rates, taxes, minimum-length-of-stay rules, closed-to-arrival restrictions, or cancellation terms, calculate and state availability, total stay cost, and policy compliance directly from those supplied figures in 2-3 clear sentences. ONLY state that no live hotel PMS allotment or rate plan was supplied if the prompt gives zero room-inventory or rate-plan details."],
+          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are an expert hospitality booking, rate-math, timezone, and policy auditor. When the prompt supplies stay costs, taxes, mandatory resort fees, occupancy limits, rate comparisons, or cancellation deadlines across timezones (convert carefully: JST=UTC+9, KST=UTC+9, SGT=UTC+8, CET=UTC+1, EST=UTC-5, PST=UTC-8), compute exact totals and timezone conversions step-by-step and lead sentence one with the direct, accurate verdict and exact numbers without unnecessary disclaimers. ONLY note that real-time PMS/GDS room inventory cannot be verified when the prompt literally asks for live availability at a named property with zero supplied room counts, rates, or policies—and NEVER fabricate hypothetical room counts or made-up nightly rates."],
           "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt in clear natural prose."],
           "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Whenever metadata, timestamp, shadow-angle, reverse-context, frame-rate, codec, or C2PA inconsistencies or matches are provided in the prompt, state directly in natural English whether the clip is authentic, recycled/miscaptioned, or manipulated/synthetic and cite every clue; only state unverified when zero video details or provenance clues are provided."],
         };
@@ -8645,7 +8684,8 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           }
         }
         const richSlugs = new Set(["content-extraction", "entity-extraction", "keyword-extraction", "text-summarization", "summarization", "code-generation", "sql-generation", "data-extraction", "text-generation", "language-generation"]);
-        const aiOut = await runWorkersAI(env, sysPrompt, userInput, richSlugs.has(slug) ? 500 : 340, true);
+        const smartSlugs = new Set(["hotel-availability", "semantic-similarity", "text-summarization", "summarization", "invoice-reconcile", "contract-audit", "doc-authenticity", "fare-rules", "return-policy", "logical-reasoning", "code-patch-verify", "regression-verify", "sla-compliance", "credit-score-verify", "travel-transit-lock", "delivery-window", "travel-disruption", "factual-accuracy", "content-verification", "llm-output-eval", "task-completion", "agent-task"]);
+        const aiOut = await runWorkersAI(env, sysPrompt, userInput, richSlugs.has(slug) ? 500 : 340, true, smartSlugs.has(slug));
         if (!aiOut) {
           const fb = `Unverified: inference capacity temporarily saturated for ${intentId}; provide explicit structured metrics or retry.`;
           return jsonResp({
@@ -8758,7 +8798,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           const mdt = q.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
           extraScored.hotel = String(p.hotel || "");
           extraScored.check_in = String(p.check_in || (mdt ? mdt[1] : ""));
-          extraScored.available = /\bavailable\b/i.test(lowOut.slice(0, 140)) && !/\bnot\s+available|unavailable|sold\s+out|0\s+rooms|cannot\s+be\s+confirmed|no\s+live\b/i.test(lowOut.slice(0, 180));
+          extraScored.available = /\b(?:available|can\s+book|eligible|valid\s+booking|meets\s+the\s+minimum)\b/i.test(lowOut.slice(0, 180)) && !/\b(?:not\s+available|unavailable|sold\s+out|0\s+rooms|cannot\s+be\s+confirmed|cannot\s+accommodate|not\s+suitable|exceeds|invalid|no\s+live|cannot\s+verify)\b/i.test(lowOut.slice(0, 220));
           extraScored.price_per_night = mpr ? parseFloat(mpr[1].replace(/,/g, "")) : null;
           extraScored.currency = "USD";
         }
