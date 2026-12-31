@@ -98,8 +98,8 @@
         }
       },
       "output": {
-        "answer": {
-          "path": "answer"
+        "verdict": {
+          "path": "verdict"
         },
         "summary": {
           "path": "summary"
@@ -111,26 +111,26 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "answer": {
-        "type": "string"
-      },
       "verdict": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
+      "answer": {
+        "type": "string"
+      },
       "summary": {
         "type": "string"
       },
-      "brief": {
+      "text": {
         "type": "string"
-      },
-      "word_count": {
-        "type": "number"
       },
       "confidence": {
         "type": "number"
+      },
+      "source": {
+        "type": "string"
       }
     }
   }

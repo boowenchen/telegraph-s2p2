@@ -584,7 +584,17 @@ function cleanLlmOutput(raw) {
     .trim();
 }
 
-async function callOpenAICompat(url, apiKey, payload, timeoutMs) {
+const RL_COOLDOWN_UNTIL = new Map();
+function isCooledDown(key) {
+  const until = RL_COOLDOWN_UNTIL.get(key) || 0;
+  return until > Date.now();
+}
+function markRateLimited(key, ms = 300000) {
+  RL_COOLDOWN_UNTIL.set(key, Date.now() + ms);
+}
+
+async function callOpenAICompat(url, apiKey, payload, timeoutMs, rlKey = "") {
+  if (rlKey && isCooledDown(rlKey)) return "";
   const r = await fetch(url, {
     method: "POST",
     headers: {
@@ -595,6 +605,7 @@ async function callOpenAICompat(url, apiKey, payload, timeoutMs) {
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(timeoutMs),
   });
+  if (r.status === 429 && rlKey) { markRateLimited(rlKey, 300000); return ""; }
   if (!r.ok) return "";
   const d = await r.json();
   const msg = d && d.choices && d.choices[0] && d.choices[0].message;
@@ -602,6 +613,8 @@ async function callOpenAICompat(url, apiKey, payload, timeoutMs) {
 }
 
 async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, extraGenCfg, timeoutMs) {
+  const rlKey = `gem:${model}`;
+  if (isCooledDown(rlKey)) return "";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const body = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -618,6 +631,7 @@ async function callGemini(apiKey, model, systemPrompt, userPrompt, maxTokens, ex
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });
+  if (r.status === 429) { markRateLimited(rlKey, 300000); return ""; }
   if (!r.ok) return "";
   const d = await r.json();
   const parts = (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
@@ -672,13 +686,37 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
           "https://api.groq.com/openai/v1/chat/completions",
           env.GROQ_API_KEY,
           { model: t.model, reasoning_effort: t.reasoning_effort, messages: msgs, max_completion_tokens: t.max_completion_tokens, temperature: t.temperature },
-          t.ms
+          t.ms,
+          `groq:${t.model}`
         );
         if (out.length > 0) return out;
       } catch {}
     }
   }
-  // Tier 7: Cloudflare Workers AI built-in Llama-4-Scout (109B MoE, 1.0s) & Llama-3.3-70B (0.7s) — zero 429, sub-1.5s!
+  // Tier 7: OpenRouter funded free pool (1,000 RPD; reasoning disabled -> 0.50s-0.92s flagship 550B / Super-VL / Nano-30B!)
+  if (env && env.OPENROUTER_API_KEY) {
+    const orModels = [
+      ["nvidia/nemotron-3-ultra-550b-a55b:free", 3200, { reasoning: { enabled: false } }],
+      ["nvidia/nemotron-3.5-super-vl:free", 3200, { reasoning: { enabled: false } }],
+      ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", 3200, { reasoning: { enabled: false } }],
+      ["recursive/flint-v1.1:free", 4500, {}],
+      ["google/gemma-4-31b-it:free", 2400, {}],
+      ["google/gemma-4-26b-a4b-it:free", 2400, {}],
+    ];
+    for (const [om, oms, extra] of orModels) {
+      try {
+        const out = await callOpenAICompat(
+          "https://openrouter.ai/api/v1/chat/completions",
+          env.OPENROUTER_API_KEY,
+          { model: om, messages: msgs, max_tokens: Math.max(maxTokens, 420), temperature: 0.1, ...extra },
+          oms,
+          `or:${om}`
+        );
+        if (out.length > 0) return out;
+      } catch {}
+    }
+  }
+  // Tier 8: Existing single sidecoo Cloudflare Workers AI (Llama-4-Scout 109B MoE & Llama-3.3-70B — preserved as overflow!)
   if (env && env.AI && typeof env.AI.run === "function") {
     const cfModels = preferSmart
       ? [
@@ -705,26 +743,6 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
           (res && (res.response || res.result?.response || res.choices?.[0]?.message?.content || res.result?.choices?.[0]?.message?.content)) || "";
         const clean = cleanLlmOutput(rawTxt);
         if (clean.length > 0) return clean;
-      } catch {}
-    }
-  }
-  // Tier 8: OpenRouter verified live free flagship overflow via Worker Secret
-  if (env && env.OPENROUTER_API_KEY) {
-    const orModels = [
-      ["nvidia/nemotron-3-ultra-550b-a55b:free", 3200],
-      ["nvidia/nemotron-3.5-lightning:free", 3200],
-      ["google/gemma-4-31b-it:free", 2400],
-      ["google/gemma-4-26b-a4b-it:free", 2400],
-    ];
-    for (const [om, oms] of orModels) {
-      try {
-        const out = await callOpenAICompat(
-          "https://openrouter.ai/api/v1/chat/completions",
-          env.OPENROUTER_API_KEY,
-          { model: om, messages: msgs, max_tokens: Math.max(maxTokens, 420), temperature: 0.1 },
-          oms
-        );
-        if (out.length > 0) return out;
       } catch {}
     }
   }
@@ -8653,7 +8671,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. State directly in natural English whether the asset is authentic, tampered/synthetic, or inconclusive based on concrete EXIF, C2PA, hash, compression, or metadata cues provided in the prompt."],
           "twitter-search": ["TWITTER_SEARCH_GENERAL", "You are a social-media intelligence analyst. Summarize retrieved public social-media posts or analyze any provided posts, handles, narratives, and engagement claims directly in clear natural English; only state unverified when asked for private/non-public X account metrics that were neither retrieved nor provided."],
           "ship-rate-eta": ["SHIP_RATE_ETA_GENERAL", "You are a freight logistics rate and transit-time specialist. Compute dimensional weight (L*W*H/139 in^3 or /5000 cm^3) and billable weight, and provide realistic carrier rate ranges (ground vs express air) and business-day transit ETA in clear natural prose; state unverified only if origin, destination, and weight are all omitted."],
-          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are an expert hospitality booking, rate-math, timezone, and policy auditor. When the prompt supplies stay costs, taxes, mandatory resort fees, occupancy limits, rate comparisons, or cancellation deadlines across timezones (convert carefully: JST=UTC+9, KST=UTC+9, SGT=UTC+8, CET=UTC+1, EST=UTC-5, PST=UTC-8), compute exact totals and timezone conversions step-by-step and lead sentence one with the direct, accurate verdict and exact numbers without unnecessary disclaimers. ONLY note that real-time PMS/GDS room inventory cannot be verified when the prompt literally asks for live availability at a named property with zero supplied room counts, rates, or policies—and NEVER fabricate hypothetical room counts or made-up nightly rates."],
+          "hotel-availability": ["HOTEL_AVAILABILITY_GENERAL", "You are an expert hospitality booking, rate-math, timezone, and policy auditor. When the prompt supplies stay costs, taxes, mandatory resort fees, occupancy limits, rate comparisons, or cancellation deadlines across timezones (convert carefully: JST=UTC+9, KST=UTC+9, SGT=UTC+8, CET=UTC+1, EST=UTC-5, PST=UTC-8), ALWAYS write out each line item and arithmetic/timezone conversion step-by-step FIRST (base subtotal, tax on base, total mandatory fees, then sum carefully) and double-check the addition BEFORE stating the final total or verdict—never guess a total before writing the step-by-step breakdown. Keep the response concise and free of unnecessary disclaimers. ONLY note that real-time PMS/GDS room inventory cannot be verified when the prompt literally asks for live availability at a named property with zero supplied room counts, rates, or policies—and NEVER fabricate hypothetical room counts or made-up nightly rates."],
           "travel-disruption": ["TRAVEL_DISRUPTION_GENERAL", "You are an aviation passenger rights (EU261 / US DOT) and travel disruption specialist. Determine exact compensation eligibility, delay threshold (e.g. >=3h arrival delay under EU261), extraordinary-circumstance exemptions, and rebooking rights strictly from the prompt in clear natural prose."],
           "video-verification": ["VIDEO_VERIFICATION_GENERAL", "You are a video provenance and authenticity analyst. Whenever metadata, timestamp, shadow-angle, reverse-context, frame-rate, codec, or C2PA inconsistencies or matches are provided in the prompt, state directly in natural English whether the clip is authentic, recycled/miscaptioned, or manipulated/synthetic and cite every clue; only state unverified when zero video details or provenance clues are provided."],
         };
@@ -8794,13 +8812,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           extraScored.expires_at = nowIso;
         }
         if (slug === "hotel-availability") {
-          const mpr = (aiOut + " " + q).match(/\$\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/);
-          const mdt = q.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
-          extraScored.hotel = String(p.hotel || "");
-          extraScored.check_in = String(p.check_in || (mdt ? mdt[1] : ""));
-          extraScored.available = /\b(?:available|can\s+book|eligible|valid\s+booking|meets\s+the\s+minimum)\b/i.test(lowOut.slice(0, 180)) && !/\b(?:not\s+available|unavailable|sold\s+out|0\s+rooms|cannot\s+be\s+confirmed|cannot\s+accommodate|not\s+suitable|exceeds|invalid|no\s+live|cannot\s+verify)\b/i.test(lowOut.slice(0, 220));
-          extraScored.price_per_night = mpr ? parseFloat(mpr[1].replace(/,/g, "")) : null;
-          extraScored.currency = "USD";
+          // Keep clean answer/verdict/summary/reason/text payload without contradictory heuristic fields
         }
         if (slug === "semantic-similarity") {
           const msim = aiOut.match(/\b(0\.\d{1,2}|1\.0{1,2})\b/);
@@ -8825,7 +8837,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           as_of: nowIso,
           source: socialSources[0] || "https://github.com/boowenchen/telegraph-s2p2",
         };
-        cacheSet(evCacheKey, evPayload, 30000);
+        cacheSet(evCacheKey, evPayload, 180000);
         return jsonResp(evPayload);
       }
 

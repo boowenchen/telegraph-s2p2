@@ -98,8 +98,8 @@
         }
       },
       "output": {
-        "answer": {
-          "path": "answer"
+        "verdict": {
+          "path": "verdict"
         },
         "summary": {
           "path": "summary"
@@ -111,38 +111,26 @@
     "type": "object",
     "additionalProperties": true,
     "properties": {
-      "answer": {
-        "type": "string"
-      },
       "verdict": {
         "type": "string"
       },
       "reason": {
         "type": "string"
       },
+      "answer": {
+        "type": "string"
+      },
       "summary": {
         "type": "string"
       },
-      "hotel": {
-        "type": "string"
-      },
-      "check_in": {
-        "type": "string"
-      },
-      "available": {
-        "type": "boolean"
-      },
-      "price_per_night": {
-        "type": [
-          "number",
-          "null"
-        ]
-      },
-      "currency": {
+      "text": {
         "type": "string"
       },
       "confidence": {
         "type": "number"
+      },
+      "source": {
+        "type": "string"
       }
     }
   }
