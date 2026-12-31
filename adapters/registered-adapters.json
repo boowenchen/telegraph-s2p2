@@ -5315,5 +5315,77 @@
     "registrationId": 3313,
     "txHash": "0x4c6997708577405fea83b64dedfabbb5913b0bc4bc55d4a6b184f7fbe3983849",
     "status": "0x1"
+  },
+  "v17d_LANGUAGE_GENERATION": {
+    "intent": "LANGUAGE_GENERATION",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17d_LANGUAGE_GENERATION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x65a852445fe8784cea00f435ef3197b7bb004741987bc867c7062270e65f2863",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0bcee2361c4fb254dcbd1f203ced1f320f032243/adapters/v17/wave_c/v17d_LANGUAGE_GENERATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17d_LANGUAGE_GENERATION",
+    "registrationId": 3314,
+    "txHash": "0x28288dd9cdab84ef9bd9ef708361ca1a3749515897011e5500248ec4423a6507",
+    "status": "0x1"
+  },
+  "v17d_OPTIMAL_EXECUTION_ROUTE": {
+    "intent": "OPTIMAL_EXECUTION_ROUTE",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17d_OPTIMAL_EXECUTION_ROUTE.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x570353163d2e5eb7b8968cdcc898d2b9c40b23c3ac480ef6d2ad1a30fee25401",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0bcee2361c4fb254dcbd1f203ced1f320f032243/adapters/v17/wave_c/v17d_OPTIMAL_EXECUTION_ROUTE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17d_OPTIMAL_EXECUTION_ROUTE",
+    "registrationId": 3315,
+    "txHash": "0x8365e55162da81b886760c12d67692556d4d9344533c4b5398948f2e02083dfe",
+    "status": "0x1"
+  },
+  "v17d_SEMANTIC_SIMILARITY": {
+    "intent": "SEMANTIC_SIMILARITY",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17d_SEMANTIC_SIMILARITY.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xde42ca9a81fb544b708b3349b08115e1010d4520b398d27b7f289f9fcba8b0ec",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0bcee2361c4fb254dcbd1f203ced1f320f032243/adapters/v17/wave_c/v17d_SEMANTIC_SIMILARITY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17d_SEMANTIC_SIMILARITY",
+    "registrationId": 3316,
+    "txHash": "0x14b1baabe6c598df8a86e127c570e445353098efcad5c5e227cb96a3c67d1f0d",
+    "status": "0x1"
+  },
+  "v17d_THREAT_IP_REPUTATION": {
+    "intent": "THREAT_IP_REPUTATION",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17d_THREAT_IP_REPUTATION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xc2f768d8233e275ab429f856bbdbda383619d40c9fdf6404c06c361bb66d3d50",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0bcee2361c4fb254dcbd1f203ced1f320f032243/adapters/v17/wave_c/v17d_THREAT_IP_REPUTATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17d_THREAT_IP_REPUTATION",
+    "registrationId": 3317,
+    "txHash": "0xcd56aa4e38f7ad6913bf3f23c1f6aed234b85a5ca10351dcb17d0063ab087654",
+    "status": "0x1"
+  },
+  "v17d_PLAGIARISM_DETECTION": {
+    "intent": "PLAGIARISM_DETECTION",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17d_PLAGIARISM_DETECTION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xdfd107ce069239b7d897e4bd8b0d9d707e185114c413c682dde75578ca92399d",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0bcee2361c4fb254dcbd1f203ced1f320f032243/adapters/v17/wave_c/v17d_PLAGIARISM_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17d_PLAGIARISM_DETECTION",
+    "registrationId": 3318,
+    "txHash": "0xd66ef88ea90f4b34bc8f7e138479f3228b38e0d02dacd389ed16ab22648d6d46",
+    "status": "0x1"
+  },
+  "v17d_AIR_QUALITY_INDEX": {
+    "intent": "AIR_QUALITY_INDEX",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17d_AIR_QUALITY_INDEX.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x2877636c62831a6520f67310fc8473f76036f9248936ff7855cf8ebc73a949cd",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/0bcee2361c4fb254dcbd1f203ced1f320f032243/adapters/v17/wave_c/v17d_AIR_QUALITY_INDEX.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17d_AIR_QUALITY_INDEX",
+    "registrationId": 3319,
+    "txHash": "0x9c34c0d66e1e7f837eec75bc2ec5fb5286e993699c53705e979203df1abb3505",
+    "status": "0x1"
   }
 }
