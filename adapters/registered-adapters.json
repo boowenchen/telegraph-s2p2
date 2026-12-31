@@ -5555,5 +5555,41 @@
     "registrationId": 3337,
     "txHash": "0xa989bf1d8ea9c1966179560daf9087bf9abe4a0c335802918834e84dea60558f",
     "status": "0x1"
+  },
+  "v18_PORT_SCAN_AUDIT": {
+    "intent": "PORT_SCAN_AUDIT",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_PORT_SCAN_AUDIT.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xd402d23c2d7e09dc3f23daa0c4d4604f518a7042555f308338f1bde0cc5325d3",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b707b13e90ffccf3a4286fa642b6bc49179ab4a1/adapters/v18/wave_d/v18_PORT_SCAN_AUDIT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_PORT_SCAN_AUDIT",
+    "registrationId": 3338,
+    "txHash": "0x8b61120e3547291dd39e872a174065bf6918d7783a2746adb54deb0fbc08af73",
+    "status": "0x1"
+  },
+  "v18_IMAGE_CAPTIONING": {
+    "intent": "IMAGE_CAPTIONING",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_IMAGE_CAPTIONING.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xf8c49f42cde5698da89174e4700529bd61784bd59d8ff6957832a657d71664a2",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b707b13e90ffccf3a4286fa642b6bc49179ab4a1/adapters/v18/wave_d/v18_IMAGE_CAPTIONING.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_IMAGE_CAPTIONING",
+    "registrationId": 3339,
+    "txHash": "0xe8c8d88c9dae94267aac01775c60964ca734b1ac3ee5ff2f74c415428ad2166b",
+    "status": "0x1"
+  },
+  "v18_CRYPTO_YIELD_RATE": {
+    "intent": "CRYPTO_YIELD_RATE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CRYPTO_YIELD_RATE.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x5633e034e378302c1c4666a1c78c1a13d041d29ddf40dbfec00567c80d528db9",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/b707b13e90ffccf3a4286fa642b6bc49179ab4a1/adapters/v18/wave_d/v18_CRYPTO_YIELD_RATE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CRYPTO_YIELD_RATE",
+    "registrationId": 3341,
+    "txHash": "0x573bd1aecc338d91c69a5d6eac6f9bf9ad905c1906526dca807141d633a635f5",
+    "status": "0x1"
   }
 }
