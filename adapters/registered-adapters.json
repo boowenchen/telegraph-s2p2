@@ -6239,5 +6239,17 @@
     "registrationId": 3397,
     "txHash": "0x1e9f3d979ebfa18a3489def93a38a5be937f271de602cf4552feaab4a3a3b3a4",
     "status": "0x1"
+  },
+  "v18f_FACT_CHECK": {
+    "intent": "FACT_CHECK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18f_FACT_CHECK.safetensors",
+    "size_bytes": 6316984,
+    "keccak256": "0x287043c86899b159ab8f81be7564f6cc04f7f762714c6d91749c2b908837040f",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a33d11fb043d5994888d63756cfe9963d0ed8d08/adapters/v18/wave_d/v18f_FACT_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18f_FACT_CHECK",
+    "registrationId": 3398,
+    "txHash": "0x903f5cc9e5ba6f3afebe5947c4cbd9afef691f1e8a2ad6ae626c6bc1cb69deb6",
+    "status": "0x1"
   }
 }
