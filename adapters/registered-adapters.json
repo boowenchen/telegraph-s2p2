@@ -4619,5 +4619,29 @@
     "registrationId": 3250,
     "txHash": "0x4f18f8512b08a0a805f9abad008ac7e3275e42ce7f6903bf62c2a83377481e47",
     "status": "0x1"
+  },
+  "v17g_SENSOR_TELEMETRY_VERIFY": {
+    "intent": "SENSOR_TELEMETRY_VERIFY",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17g_SENSOR_TELEMETRY_VERIFY.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xa889d7037704d61f3e65284d9694cfa238b92d3646f219a21dd4ea8090d09963",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/cbeafc3d6efd4052ce76540d5fbed9a6666c436a/adapters/v17/wave_c/v17g_SENSOR_TELEMETRY_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17g_SENSOR_TELEMETRY_VERIFY",
+    "registrationId": 3251,
+    "txHash": "0x95cbb7cb16cdcea27fa8de9b2eccfba172c660cf414f66e7a6f2a679171f3948",
+    "status": "0x1"
+  },
+  "v17g_WASH_TRADING_DETECTION": {
+    "intent": "WASH_TRADING_DETECTION",
+    "wave": "v17/wave_c",
+    "file": "adapters/v17/wave_c/v17g_WASH_TRADING_DETECTION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x25ed5b6a98d55833ce078e0641e51dc00bd7846a8eb3a9bea135427ddf6533c1",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/cbeafc3d6efd4052ce76540d5fbed9a6666c436a/adapters/v17/wave_c/v17g_WASH_TRADING_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v17g_WASH_TRADING_DETECTION",
+    "registrationId": 3252,
+    "txHash": "0xe22d503ebc521d2fd29b0ed79121f1571ce13ce856e3149773f017793df20f61",
+    "status": "0x1"
   }
 }
