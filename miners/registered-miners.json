@@ -2501,5 +2501,53 @@
       7647
     ],
     "status": "0x1"
+  },
+  "bc-s2p2-gap-hotel": {
+    "slug": "bc-s2p2-gap-hotel",
+    "registrationId": 7875,
+    "intents": [
+      "HOTEL_AVAILABILITY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe4288a242927bb6a13132efab715a8dd9117889/miners/bc-s2p2-gap-hotel.yaml",
+    "yamlHash": "0xe38e3668b550e003c5866a28fbf2a8aba1676197e7fd242f2114ff66aa34e561",
+    "txHash": "0xa4b13254665181df26abf422de40b385167d820330913ba337b2b0a4a37356e2",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/hotel-availability"
+  },
+  "bc-s2p2-gap-package": {
+    "slug": "bc-s2p2-gap-package",
+    "registrationId": 7876,
+    "intents": [
+      "PACKAGE_STATUS_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe4288a242927bb6a13132efab715a8dd9117889/miners/bc-s2p2-gap-package.yaml",
+    "yamlHash": "0x3fa3e1268368a503511d3bfcf03f0929e7cc4a199459964c72b7a92b8f7dbc57",
+    "txHash": "0x41b98aaead9ebdf6a098c3d3af101a01d2b89341d8ce388f9860111bfb6ee21c",
+    "minPriceUusdc": 10000,
+    "route": "/m/package-status"
+  },
+  "bc-s2p2-gap-semsim": {
+    "slug": "bc-s2p2-gap-semsim",
+    "registrationId": 7877,
+    "intents": [
+      "SEMANTIC_SIMILARITY_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe4288a242927bb6a13132efab715a8dd9117889/miners/bc-s2p2-gap-semsim.yaml",
+    "yamlHash": "0xb8e0405b98993089941b42493a1e82acabe914274096a2f718c547b005af7bbc",
+    "txHash": "0x850036207b20b8dc484ef815d9f40e30cb02858ee5dc23e9a12b7a6130bf7e71",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/semantic-similarity"
+  },
+  "bc-s2p2-gap-summary": {
+    "slug": "bc-s2p2-gap-summary",
+    "registrationId": 7878,
+    "intents": [
+      "TEXT_SUMMARIZATION_GENERAL"
+    ],
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/fe4288a242927bb6a13132efab715a8dd9117889/miners/bc-s2p2-gap-summary.yaml",
+    "yamlHash": "0x5ef87dc70c6bfac2fb2c0683871cceb738d2eb03069532e2f6bea1c55518bbb8",
+    "txHash": "0x5128271a3bec12ef56de1e7b902b467a8f073c17de31b92af0d9b547bbca1357",
+    "minPriceUusdc": 10000,
+    "route": "/omni/eval/text-summarization"
   }
 }
