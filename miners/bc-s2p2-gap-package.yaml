@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026123102,
+  "slug": "bc-s2p2-gap-package",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Parcel Status & Tracking Checksum Verifier",
+  "description": "Verifies parcel delivery milestones and validates UPS 1Z mod-10 / UPU S10 mod-11 tracking checksums strictly from supplied scan timelines without fabricating carrier telemetry.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/m/package-status",
+      "external_path": "/m/package-status",
+      "method": "GET",
+      "description": "Verifies parcel delivery milestones and validates UPS 1Z mod-10 / UPU S10 mod-11 tracking checksums strictly from supplied scan timelines without fabricating carrier telemetry.",
+      "intents": [
+        "PACKAGE_STATUS_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "PACKAGE_STATUS_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "PACKAGE_STATUS_GENERAL": {
+      "endpoint": "/m/package-status",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "tracking_number": {
+        "type": "string"
+      },
+      "carrier": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "delivered": {
+        "type": "boolean"
+      },
+      "confidence": {
+        "type": "number"
+      }
+    }
+  }
+}

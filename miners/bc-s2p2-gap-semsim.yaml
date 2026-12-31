@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026123103,
+  "slug": "bc-s2p2-gap-semsim",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Semantic Similarity & Equivalence Evaluator",
+  "description": "Evaluates semantic equivalence and divergence between two passages with a calibrated 0.00-1.00 similarity score and crisp natural-English rationale.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/omni/eval/semantic-similarity",
+      "external_path": "/omni/eval/semantic-similarity",
+      "method": "GET",
+      "description": "Evaluates semantic equivalence and divergence between two passages with a calibrated 0.00-1.00 similarity score and crisp natural-English rationale.",
+      "intents": [
+        "SEMANTIC_SIMILARITY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "SEMANTIC_SIMILARITY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "SEMANTIC_SIMILARITY_GENERAL": {
+      "endpoint": "/omni/eval/semantic-similarity",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "similarity_score": {
+        "type": "number"
+      },
+      "confidence": {
+        "type": "number"
+      }
+    }
+  }
+}

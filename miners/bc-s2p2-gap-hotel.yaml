@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: Apache-2.0
+{
+  "version": "1",
+  "kind": "miner",
+  "id": 2026123101,
+  "slug": "bc-s2p2-gap-hotel",
+  "protocol": "generic",
+  "name": "Telegraph S2P2 Hotel Availability & Rate Verifier",
+  "description": "Verifies hotel room inventory, minimum-stay constraints, total stay cost, and cancellation rules strictly from supplied allotment or rate-plan details without fabricating live PMS availability.",
+  "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+  "cache_ttl_sec": 30,
+  "rate_limit_per_sec": 10,
+  "circuit_threshold": 3,
+  "circuit_cooldown_seconds": 60,
+  "endpoints": [
+    {
+      "path": "/omni/eval/hotel-availability",
+      "external_path": "/omni/eval/hotel-availability",
+      "method": "GET",
+      "description": "Verifies hotel room inventory, minimum-stay constraints, total stay cost, and cancellation rules strictly from supplied allotment or rate-plan details without fabricating live PMS availability.",
+      "intents": [
+        "HOTEL_AVAILABILITY_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "question",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "The complete question or request in plain language, copied verbatim."
+            }
+          ],
+          "optional": [
+            {
+              "name": "query",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "intents": [
+                "*"
+              ],
+              "description": "Alias of question verbatim."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "HOTEL_AVAILABILITY_GENERAL"
+    ],
+    "signal_mapping": {
+      "label_field": "answer",
+      "reason_field": "answer",
+      "confidence_field": "confidence"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The complete question or request in plain language, copied verbatim."
+      },
+      "query": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Alias of question verbatim."
+      }
+    }
+  },
+  "errors": {
+    "message_path": "error"
+  },
+  "docs": {
+    "repository": "https://github.com/boowenchen/telegraph-s2p2"
+  },
+  "intent_mapping": {
+    "HOTEL_AVAILABILITY_GENERAL": {
+      "endpoint": "/omni/eval/hotel-availability",
+      "input": {
+        "question": {
+          "from": "question"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "summary": {
+          "path": "summary"
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "verdict": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "hotel": {
+        "type": "string"
+      },
+      "check_in": {
+        "type": "string"
+      },
+      "available": {
+        "type": "boolean"
+      },
+      "price_per_night": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      }
+    }
+  }
+}
