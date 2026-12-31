@@ -5483,5 +5483,17 @@
     "registrationId": 3330,
     "txHash": "0x43db604c395c496df5eeae7bc18b8685ea85f56e7ddea37262f9e8f47c182b86",
     "status": "0x1"
+  },
+  "v18f_TWITTER_SEARCH": {
+    "intent": "TWITTER_SEARCH",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18f_TWITTER_SEARCH.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xf9c7741fe59b4cebcf3a93cce744af9214d699a007923d23d37294caaf0e26b3",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/6d082fee6ce503fda1d0eac756bacf8d23652c8b/adapters/v18/wave_d/v18f_TWITTER_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18f_TWITTER_SEARCH",
+    "registrationId": 3331,
+    "txHash": "0x80bd3452127ab4dd58f9f6c06eaf9d8d305354550164677817f139ee0db692fb",
+    "status": "0x1"
   }
 }
