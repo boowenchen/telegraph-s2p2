@@ -5591,5 +5591,101 @@
     "registrationId": 3341,
     "txHash": "0x573bd1aecc338d91c69a5d6eac6f9bf9ad905c1906526dca807141d633a635f5",
     "status": "0x1"
+  },
+  "v18dg_ENTITY_EXTRACTION": {
+    "intent": "ENTITY_EXTRACTION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_ENTITY_EXTRACTION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xc929a93b21bbbc06440ef3371912b57ebf7456b1b51025ee9c0af3c0ab6de2b8",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_ENTITY_EXTRACTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_ENTITY_EXTRACTION",
+    "registrationId": 3342,
+    "txHash": "0xc6a488a0a46c9dd3188d62fc7791d53167151fcde19629e8a84e6d937738f81c",
+    "status": "0x1"
+  },
+  "v18dg_GAME_RESULT": {
+    "intent": "GAME_RESULT",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_GAME_RESULT.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x483fd6143e5b5283268f8280658f522ad9c635fccd824370c891f2ba198dc2af",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_GAME_RESULT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_GAME_RESULT",
+    "registrationId": 3343,
+    "txHash": "0x303d7568fa910749befe701a5b11887f69d02bf7a384cf112633dfa36742ca28",
+    "status": "0x1"
+  },
+  "v18dg_RETURN_POLICY_VERIFY": {
+    "intent": "RETURN_POLICY_VERIFY",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_RETURN_POLICY_VERIFY.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xeb066690f45ea221df507bf981f9b8d0d8e679b4eafd40f900ae34a50aaa8894",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_RETURN_POLICY_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_RETURN_POLICY_VERIFY",
+    "registrationId": 3344,
+    "txHash": "0x65a32dce5d51a52347f04008a14ac5e22518492a9b95e068ad515e7ee201610f",
+    "status": "0x1"
+  },
+  "v18dg_AGENT_TASK": {
+    "intent": "AGENT_TASK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_AGENT_TASK.safetensors",
+    "size_bytes": 6316984,
+    "keccak256": "0xc61b07f93ea3034d8706713621d5c7cf50d5fb3835031c9df3cf9df73e0bc407",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_AGENT_TASK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_AGENT_TASK",
+    "registrationId": 3345,
+    "txHash": "0xf64aad56996cd3d9c2d97cfe9b7c5947ee214223a39d4148838a7f45df7b15b0",
+    "status": "0x1"
+  },
+  "v18dg_TWITTER_SEARCH": {
+    "intent": "TWITTER_SEARCH",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_TWITTER_SEARCH.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x219fe19b0b6bdbd7aacf3cf565a1e9ada77630d8c53f4e1a3c3b7b387136773c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_TWITTER_SEARCH.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_TWITTER_SEARCH",
+    "registrationId": 3346,
+    "txHash": "0xc31db03a6740e36ca01879642ed5dcafee5a7404f1af8acd07e09c93fb693cca",
+    "status": "0x1"
+  },
+  "v18dg_TRANSACTION_RISK": {
+    "intent": "TRANSACTION_RISK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_TRANSACTION_RISK.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xc0a9133e7927f5cd011521c4ae6e859db6a48af5dcc8db0d7eba0feeeeef6428",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_TRANSACTION_RISK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_TRANSACTION_RISK",
+    "registrationId": 3347,
+    "txHash": "0xc47341d719856cd6de83deaca5e5c41e6c4a52ee667dc953500cdacdb284e43b",
+    "status": "0x1"
+  },
+  "v18dg_TEXT_AUTHENTICITY_CHECK": {
+    "intent": "TEXT_AUTHENTICITY_CHECK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_TEXT_AUTHENTICITY_CHECK.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xa8989175b725bbc595e9cb6c95dd2dbc68d44ec51678b91a8dab15d81a214861",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_TEXT_AUTHENTICITY_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_TEXT_AUTHENTICITY_CHECK",
+    "registrationId": 3348,
+    "txHash": "0x2d73a37a7571885c61c2c1f3dbfe52891db27cb5a31cffe5acca180dfed3efa0",
+    "status": "0x1"
+  },
+  "v18dg_PORT_SCAN_AUDIT": {
+    "intent": "PORT_SCAN_AUDIT",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18dg_PORT_SCAN_AUDIT.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xf1cacb4bf22e9492a33c686bd80c3bd36f2e66af4facb51b3fab888ed9d2fd91",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/ccf5e73d7b5b833bef3991650aeecb2106e8c734/adapters/v18/wave_d/v18dg_PORT_SCAN_AUDIT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18dg_PORT_SCAN_AUDIT",
+    "registrationId": 3349,
+    "txHash": "0x9440e98868ceeabf19f8eb7766034281e19c7ccb14c804fee51c1238e2d41bdd",
+    "status": "0x1"
   }
 }
