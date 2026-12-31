@@ -2508,12 +2508,13 @@
     "intents": [
       "HOTEL_AVAILABILITY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/926d7e728e3f6d5ed4e5cfc91b2de42b4236aed8/miners/bc-s2p2-gap-hotel.yaml",
-    "yamlHash": "0xc60735a68eab2900d2122c5861022cb9556d2695f7843b496ae86636c76082dc",
-    "txHash": "0xfac2dbe21d8d031de442f1fd6ffa8fb21d3b049bc3e977415f9eb80ac3fbc89b",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7063cee96efb76090c4e50db8298953e2d7114f4/miners/bc-s2p2-gap-hotel.yaml",
+    "yamlHash": "0xab089edcfc08e23cb4c32f3faf8a1eefab37c7e8479f299cd387138111156bf3",
+    "txHash": "0x0905bc723d4f3080ddf882c75e92cf17f32e3ebf9ec2ec7bc2402d0ae906f4a0",
     "minPriceUusdc": 10000,
     "route": "/omni/eval/hotel-availability",
     "previousIds": [
+      7875,
       7875
     ],
     "status": "0x1"
@@ -2536,12 +2537,13 @@
     "intents": [
       "SEMANTIC_SIMILARITY_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/926d7e728e3f6d5ed4e5cfc91b2de42b4236aed8/miners/bc-s2p2-gap-semsim.yaml",
-    "yamlHash": "0x4f90f3bc8f162f497f8f8c06eb6b0a492a16767de75c6feb5fd13b25046d7aa7",
-    "txHash": "0x389bf0985a05f03a0540173be3ca6459014332287d21982d39b63d106b8eaa8c",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7063cee96efb76090c4e50db8298953e2d7114f4/miners/bc-s2p2-gap-semsim.yaml",
+    "yamlHash": "0xa081edba18f59566ab615dbd7592bd107f270725cb1f3a3ac291f20e428f8853",
+    "txHash": "0x45002b0c66a872ccc77fe130419fb3498a74d8701069e1e25e06b090872ecd19",
     "minPriceUusdc": 10000,
     "route": "/omni/eval/semantic-similarity",
     "previousIds": [
+      7877,
       7877
     ],
     "status": "0x1"
@@ -2552,12 +2554,13 @@
     "intents": [
       "TEXT_SUMMARIZATION_GENERAL"
     ],
-    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/926d7e728e3f6d5ed4e5cfc91b2de42b4236aed8/miners/bc-s2p2-gap-summary.yaml",
-    "yamlHash": "0x079384344adfa491a2544db216a2f47a56ee5fcdb322adb321d151bf08f3024b",
-    "txHash": "0x049a63fbbe35738885444dc80b04c7cf8ff7b78e6372366051e09ae8d98c4bcf",
+    "yamlUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/7063cee96efb76090c4e50db8298953e2d7114f4/miners/bc-s2p2-gap-summary.yaml",
+    "yamlHash": "0xfa145ecec87c85cffc181ebb620a676d9128806810c827d2f9b49f71aac4dce2",
+    "txHash": "0xb9a4cb0bce2b01380f0f4b1a3e6273246b7960f38b28bd0aa11ce8740d0e555d",
     "minPriceUusdc": 10000,
     "route": "/omni/eval/text-summarization",
     "previousIds": [
+      7878,
       7878
     ],
     "status": "0x1"

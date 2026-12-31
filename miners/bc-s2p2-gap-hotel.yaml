@@ -98,11 +98,12 @@
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "available": {
+          "path": "answer",
+          "how": "Copy only if the answer states it: Whether rooms are available for the dates or the hotel booking/rate/policy verdict."
         },
-        "summary": {
-          "path": "summary"
+        "answer": {
+          "path": "answer"
         }
       }
     }

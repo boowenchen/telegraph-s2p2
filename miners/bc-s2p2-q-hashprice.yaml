@@ -97,11 +97,20 @@
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "hashprice_sats_per_ph_day": {
+          "path": "hashprice_sats_per_ph_day"
         },
-        "summary": {
-          "path": "summary"
+        "block_height": {
+          "path": "block_height"
+        },
+        "hashrate_eh_s": {
+          "path": "hashrate_eh_s"
+        },
+        "hashprice_usd_per_ph_day": {
+          "path": "hashprice_usd_per_ph_day"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     }

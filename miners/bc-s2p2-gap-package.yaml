@@ -98,11 +98,21 @@
         }
       },
       "output": {
+        "delivered": {
+          "path": "answer",
+          "how": "Copy only if the answer states it: Whether the package has been delivered."
+        },
+        "status": {
+          "path": "status"
+        },
+        "tracking_number": {
+          "path": "tracking_number"
+        },
+        "carrier": {
+          "path": "carrier"
+        },
         "answer": {
           "path": "answer"
-        },
-        "summary": {
-          "path": "summary"
         }
       }
     }

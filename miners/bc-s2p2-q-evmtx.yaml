@@ -97,11 +97,26 @@
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "tx_hash": {
+          "path": "tx_hash"
         },
-        "summary": {
-          "path": "summary"
+        "status": {
+          "path": "status"
+        },
+        "from": {
+          "path": "from"
+        },
+        "to": {
+          "path": "to"
+        },
+        "block_number": {
+          "path": "block_number"
+        },
+        "value_eth": {
+          "path": "value_eth"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     }

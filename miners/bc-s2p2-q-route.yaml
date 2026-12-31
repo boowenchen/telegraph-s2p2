@@ -97,11 +97,11 @@
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "duration": {
+          "path": "duration"
         },
-        "summary": {
-          "path": "summary"
+        "answer": {
+          "path": "answer"
         }
       }
     }

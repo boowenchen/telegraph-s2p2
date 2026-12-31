@@ -97,11 +97,23 @@
         }
       },
       "output": {
-        "verdict": {
-          "path": "verdict"
+        "balance_gwei": {
+          "path": "balance_gwei"
         },
-        "summary": {
-          "path": "summary"
+        "address": {
+          "path": "address"
+        },
+        "block": {
+          "path": "block"
+        },
+        "chain": {
+          "path": "chain"
+        },
+        "tx_count": {
+          "path": "tx_count"
+        },
+        "answer": {
+          "path": "answer"
         }
       }
     }
