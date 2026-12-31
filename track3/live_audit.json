@@ -1,0 +1,81 @@
+{
+  "audited_at_utc": "2026-12-31T03:37:06Z",
+  "channels": [
+    {
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "upstream": "mempool.space Bitcoin REST",
+      "pool_rows": 2400,
+      "sampled": 25,
+      "verified_match": 25,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    },
+    {
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "upstream": "GLEIF Global LEI API v1",
+      "pool_rows": 3273,
+      "sampled": 25,
+      "verified_match": 25,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    },
+    {
+      "intent_id": "CURRENCY_EXCHANGE_CONVERT",
+      "upstream": "Frankfurter / ECB Reference FX",
+      "pool_rows": 2700,
+      "sampled": 25,
+      "verified_match": 25,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    },
+    {
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "upstream": "Open-Meteo ERA5 Reanalysis",
+      "pool_rows": 5100,
+      "sampled": 25,
+      "verified_match": 25,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    },
+    {
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "upstream": "CISA KEV Official Catalog",
+      "pool_rows": 1250,
+      "sampled": 40,
+      "verified_match": 40,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    },
+    {
+      "intent_id": "REGULATORY_FILING_MONITOR_GENERAL",
+      "upstream": "SEC EDGAR Submissions JSON",
+      "pool_rows": 2200,
+      "sampled": 25,
+      "verified_match": 25,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    },
+    {
+      "intent_id": "GAME_RESULT_GENERAL",
+      "upstream": "ESPN Official Scoreboard API",
+      "pool_rows": 5996,
+      "sampled": 20,
+      "verified_match": 20,
+      "mismatch": 0,
+      "transient_err": 0,
+      "match_rate_pct": 100.0
+    }
+  ],
+  "totals": {
+    "sampled": 185,
+    "verified_match": 185,
+    "mismatch": 0,
+    "transient_err": 0
+  }
+}

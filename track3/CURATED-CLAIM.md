@@ -1,8 +1,8 @@
 # Track 03 — Evaluation Pool Coverage & Quality Summary (`boowenchen`)
 
-- **Updated**: `2026-12-29T01:15:19Z`
+- **Updated**: `2026-12-31 UTC` *(Waves 15–16 multi-source public-API expansion appended below; live devnode now holds **`14,118` active (`eligible + admitted`) / `55,881` total rows across `142/142` intents**, **`1.99%` reject rate**, verified **`185/185 = 100.00%`** against live upstream APIs in [`live_audit.json`](live_audit.json))*
 - **Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
-- **Scope**: Non-raw aggregate statistics and `row_hash` inventory only (`curated_claim.json`).
+- **Scope**: Non-raw aggregate statistics and `row_hash` inventory only (`inventory.json`, `curated_claim.json`, `live_audit.json`).
 
 ## Live Devnode Summary
 
