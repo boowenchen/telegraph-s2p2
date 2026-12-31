@@ -6491,5 +6491,77 @@
     "registrationId": 3423,
     "txHash": "0x4829958352e2523a099ea90fb9689cedd88533eee7b869b01275dcbf7543ec93",
     "status": "0x1"
+  },
+  "v18_TVL_LOOKUP": {
+    "intent": "TVL_LOOKUP",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_TVL_LOOKUP.safetensors",
+    "size_bytes": 6316984,
+    "keccak256": "0xe8159172f80c1548d8e198390621bcb09df525b62544662d1220574f1c2a2ca1",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1162a14e83e94c97264627655856594eb172efe1/adapters/v18/wave_d/v18_TVL_LOOKUP.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_TVL_LOOKUP",
+    "registrationId": 3424,
+    "txHash": "0x09a222318ddc6938c6317439ca45e8b7b61082981420e2c327cd153aebf2599a",
+    "status": "0x1"
+  },
+  "v18_MEDIA_AUTHENTICITY_CHECK": {
+    "intent": "MEDIA_AUTHENTICITY_CHECK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_MEDIA_AUTHENTICITY_CHECK.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xda64f77d6c28e5fd5658401e8ac33e9dc3e5ace750ede619151d7872d2befed6",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1162a14e83e94c97264627655856594eb172efe1/adapters/v18/wave_d/v18_MEDIA_AUTHENTICITY_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_MEDIA_AUTHENTICITY_CHECK",
+    "registrationId": 3425,
+    "txHash": "0xcbecc33266ec1865fc0947614c48061442c36ecc6d80a66a5d06b6cd4e7d086c",
+    "status": "0x1"
+  },
+  "v18_SMART_CONTRACT_AUDIT": {
+    "intent": "SMART_CONTRACT_AUDIT",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_SMART_CONTRACT_AUDIT.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xd328907753b749c3f40c1112d9c86e23e6de99f64844b349bd1cc1aa7fc0da2b",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1162a14e83e94c97264627655856594eb172efe1/adapters/v18/wave_d/v18_SMART_CONTRACT_AUDIT.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_SMART_CONTRACT_AUDIT",
+    "registrationId": 3427,
+    "txHash": "0x490af07e900502e2d8c982a0feedd124643cc97b52478236a992790b02f504d3",
+    "status": "0x1"
+  },
+  "v18_VIDEO_VERIFICATION": {
+    "intent": "VIDEO_VERIFICATION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_VIDEO_VERIFICATION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xcb8db946c16c38230c0e06cc5872f6e8f25088e45c2efc0907b78899255ccaff",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1162a14e83e94c97264627655856594eb172efe1/adapters/v18/wave_d/v18_VIDEO_VERIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_VIDEO_VERIFICATION",
+    "registrationId": 3428,
+    "txHash": "0x7910841008e9c2f9cba14fbce95c26fda20c88efaf71539d42bcaca19fdf763d",
+    "status": "0x1"
+  },
+  "v18_CODE_REVIEW": {
+    "intent": "CODE_REVIEW",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CODE_REVIEW.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xa6212e554b1ad3c877055eadd5d4cf8e6e3f757ace23ce6da8e52e89f0aa5355",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1162a14e83e94c97264627655856594eb172efe1/adapters/v18/wave_d/v18_CODE_REVIEW.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CODE_REVIEW",
+    "registrationId": 3429,
+    "txHash": "0xc71210405d6a06fa8c5c9f11b5d7d568043c91c9086d8cc66092705fd023d00f",
+    "status": "0x1"
+  },
+  "v18_IMAGE_VERIFICATION": {
+    "intent": "IMAGE_VERIFICATION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_IMAGE_VERIFICATION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xc581bd1782270565a6f175afc5f469af1d45fc2b87bbc019ab3befea23ad852e",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/1162a14e83e94c97264627655856594eb172efe1/adapters/v18/wave_d/v18_IMAGE_VERIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_IMAGE_VERIFICATION",
+    "registrationId": 3430,
+    "txHash": "0x2ded221bc7bac6beb6e1caf46032eddf26dbd88ef71a999c3ca063b269d41542",
+    "status": "0x1"
   }
 }
