@@ -5999,5 +5999,41 @@
     "registrationId": 3376,
     "txHash": "0x7b121161a6aa9bc64366aae9e3fd23fa291f46baa18008f9700e69da57d1b6db",
     "status": "0x1"
+  },
+  "v18_WEATHER_CHECK": {
+    "intent": "WEATHER_CHECK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_WEATHER_CHECK.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xcbe4fa3edfc36622dff18d29c699f257ca0b98d3ab514ba33892dbfdfe45c29b",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a2c4646068233f57ff90e8611fcb629178f4b905/adapters/v18/wave_d/v18_WEATHER_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_WEATHER_CHECK",
+    "registrationId": 3378,
+    "txHash": "0xc998b15e71715c89d687ac1d0a54dcc76f261fba91d275fda0170be3e6ce81d9",
+    "status": "0x1"
+  },
+  "v18_TEXT_SUMMARIZATION": {
+    "intent": "TEXT_SUMMARIZATION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_TEXT_SUMMARIZATION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xc33e0223e87d464dbc42b3361e583bbc2be9216fa8cadcf2c6ae365faf666efe",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a2c4646068233f57ff90e8611fcb629178f4b905/adapters/v18/wave_d/v18_TEXT_SUMMARIZATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_TEXT_SUMMARIZATION",
+    "registrationId": 3379,
+    "txHash": "0x64adc56684e534bb83e1a099ab76436ec7074934fcd06cd813b785c120da4d72",
+    "status": "0x1"
+  },
+  "v18_CONTENT_EXTRACTION": {
+    "intent": "CONTENT_EXTRACTION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18_CONTENT_EXTRACTION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x2988210e0b279beecf81bd582d8f8df5183c42adb4dfc08b6429793f8d41545a",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a2c4646068233f57ff90e8611fcb629178f4b905/adapters/v18/wave_d/v18_CONTENT_EXTRACTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18_CONTENT_EXTRACTION",
+    "registrationId": 3380,
+    "txHash": "0x078ba4c85460aca30d19d6c815bd2e57ca8629eb5ad7df1b385feb805d1280a5",
+    "status": "0x1"
   }
 }
