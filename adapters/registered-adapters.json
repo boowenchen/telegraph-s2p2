@@ -6251,5 +6251,101 @@
     "registrationId": 3398,
     "txHash": "0x903f5cc9e5ba6f3afebe5947c4cbd9afef691f1e8a2ad6ae626c6bc1cb69deb6",
     "status": "0x1"
+  },
+  "v18g_COMMERCE_PURCHASE_VERIFY": {
+    "intent": "COMMERCE_PURCHASE_VERIFY",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_COMMERCE_PURCHASE_VERIFY.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xf4b8f4c183234534a9efba812c42c070c1db17e5e24465874f933336a08b5440",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_COMMERCE_PURCHASE_VERIFY.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_COMMERCE_PURCHASE_VERIFY",
+    "registrationId": 3399,
+    "txHash": "0x0a16a7d705f931d1171730576f321e79fafb2319334a6658223c44ceef49dd29",
+    "status": "0x1"
+  },
+  "v18g_DEEPFAKE_DETECTION": {
+    "intent": "DEEPFAKE_DETECTION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_DEEPFAKE_DETECTION.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0xbec2c9aa50ebd4ce66df71ae29004cbc99f1a5bc9e302cc1f5d648ba5bd73685",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_DEEPFAKE_DETECTION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_DEEPFAKE_DETECTION",
+    "registrationId": 3401,
+    "txHash": "0x6b7dacf4da03ef896b6391ec47511f85d1497a6ac68a573b9412b3fbfd032dcb",
+    "status": "0x1"
+  },
+  "v18g_LOAN_INTEREST_RATE_QUOTE": {
+    "intent": "LOAN_INTEREST_RATE_QUOTE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_LOAN_INTEREST_RATE_QUOTE.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0xcd7aeb4ecdf3490a178f3921d5c8d0aa4a3f6933fad3a281f4bbd9c9c9973606",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_LOAN_INTEREST_RATE_QUOTE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_LOAN_INTEREST_RATE_QUOTE",
+    "registrationId": 3403,
+    "txHash": "0xda8221569b03cd9c823dd3e95f61065d0cc62dfadaa29cb75786e54cede8e013",
+    "status": "0x1"
+  },
+  "v18g_API_HEALTH_CHECK": {
+    "intent": "API_HEALTH_CHECK",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_API_HEALTH_CHECK.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x71172f7619c19f63a9f7eac03b95aff290309e76ce6a52d279d13650653785e1",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_API_HEALTH_CHECK.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_API_HEALTH_CHECK",
+    "registrationId": 3405,
+    "txHash": "0xd00e93ac122f811f99637f92f4c6c1d089634c3d130585b3f9ba3c557edb7ceb",
+    "status": "0x1"
+  },
+  "v18g_TEXT_CLASSIFICATION": {
+    "intent": "TEXT_CLASSIFICATION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_TEXT_CLASSIFICATION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x123e5eb27d15a1a7f91eebe3855a5350acfb9c1d3c6ab60ddf4aa50f30ee8e9c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_TEXT_CLASSIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_TEXT_CLASSIFICATION",
+    "registrationId": 3406,
+    "txHash": "0x5fb6dd0b66534df5ad7c9b11daf764a2ebb6bd7a5b8dd1d3658b71e3adef0211",
+    "status": "0x1"
+  },
+  "v18g_SPORTS_SCORE": {
+    "intent": "SPORTS_SCORE",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_SPORTS_SCORE.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x20b690ddaed62b4ed71bf70abad8338fc93b820fbe87a0ff51a8a36c4d9fd954",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_SPORTS_SCORE.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_SPORTS_SCORE",
+    "registrationId": 3407,
+    "txHash": "0x98bf18e11950f251568ae43d527ab3220593cae1ca40f831805d4e3e1d8aad7b",
+    "status": "0x1"
+  },
+  "v18g_CONTENT_VERIFICATION": {
+    "intent": "CONTENT_VERIFICATION",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_CONTENT_VERIFICATION.safetensors",
+    "size_bytes": 6317000,
+    "keccak256": "0x047d730f831ee26f5854237603f3226a095cc0c082b8adf08eeb3735e9237a5c",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_CONTENT_VERIFICATION.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_CONTENT_VERIFICATION",
+    "registrationId": 3408,
+    "txHash": "0x9a6433b4a974d0f266ab5ac7a3d3474943a186d0bc49331ac2e3b395c9947ca8",
+    "status": "0x1"
+  },
+  "v18g_FINANCIAL_DATA": {
+    "intent": "FINANCIAL_DATA",
+    "wave": "v18/wave_d",
+    "file": "adapters/v18/wave_d/v18g_FINANCIAL_DATA.safetensors",
+    "size_bytes": 6316992,
+    "keccak256": "0x65eb1dc968ff576cc502250e6fe04e3ceca3772239dce62fe17f0789ea109553",
+    "wasmUrl": "https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a6e762d380a3bcfeebed7840ca95f4990fea6932/adapters/v18/wave_d/v18g_FINANCIAL_DATA.safetensors",
+    "wasmRunnableUrl": "https://t2.sidecoo.com/run/v18g_FINANCIAL_DATA",
+    "registrationId": 3409,
+    "txHash": "0xa7ca810cb7b5390043402cef541e65f1024531846e8b3b746fba525394452ade",
+    "status": "0x1"
   }
 }
