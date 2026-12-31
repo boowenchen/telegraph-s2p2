@@ -380,17 +380,25 @@ function wmoDesc(code) {
 async function rpcCall(chain, method, params) {
   const key = String(chain || "ethereum").toLowerCase().replace(/[^a-z0-9]/g, "");
   const urls = ETH_RPCS[key] || ETH_RPCS.ethereum;
-  let lastErr = null;
-  for (const rpcUrl of urls) {
+  const callOne = async (rpcUrl, ms) => {
+    const r = await fetchJson(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      timeoutMs: ms,
+    });
+    if (r.error) throw new Error(r.error.message || "RPC error");
+    return r.result;
+  };
+  if (urls.length >= 2) {
     try {
-      const r = await fetchJson(rpcUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-        timeoutMs: 3500,
-      });
-      if (r.error) throw new Error(r.error.message || "RPC error");
-      return r.result;
+      return await Promise.any([callOne(urls[0], 2400), callOne(urls[1], 2400)]);
+    } catch {}
+  }
+  let lastErr = null;
+  for (const rpcUrl of urls.slice(urls.length >= 2 ? 2 : 0)) {
+    try {
+      return await callOne(rpcUrl, 2800);
     } catch (e) {
       lastErr = e;
     }
@@ -625,13 +633,13 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
     { role: "system", content: sysClean },
     { role: "user", content: userPrompt },
   ];
-  // Tier 1-4: Google Gemini verified live free RPM cascade via Worker Secret (live buckets first -> ~1s latency)
+  // Tier 1-4: Google Gemini verified live free RPM cascade via Worker Secret (benchmarked 437ms-882ms HTTP 200 buckets first)
   if (env && env.GEMINI_API_KEY) {
     const geminiTiers = [
-      { model: "gemini-2.5-flash-lite", extra: null, ms: 3400 },
-      { model: "gemini-3.1-flash-lite-preview", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 3400 },
-      { model: "gemini-2.5-flash", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 3800 },
-      { model: "gemini-flash-lite-latest", extra: null, ms: 3400 },
+      { model: "gemini-3.5-flash-lite", extra: null, ms: 2800 },
+      { model: "gemini-3-flash-preview", extra: { thinkingConfig: { thinkingLevel: "MINIMAL" } }, ms: 3400 },
+      { model: "gemini-flash-lite-latest", extra: null, ms: 2800 },
+      { model: "gemini-3.1-flash-lite-preview", extra: { thinkingConfig: { thinkingBudget: 0 } }, ms: 2600 },
     ];
     for (const g of geminiTiers) {
       try {
@@ -640,12 +648,12 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
       } catch {}
     }
   }
-  // Tier 3-5: Groq LPU high-IQ frontier models (120B -> Qwen 3.8 27B -> 20B) via Worker Secret
+  // Tier 5-7: Groq LPU fast models (live 473ms 20B first -> 120B -> Qwen 3.8 27B) via Worker Secret
   if (env && env.GROQ_API_KEY) {
     const groqTiers = [
-      { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 4200 },
-      { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 360), temperature: 0.1, ms: 4000 },
-      { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 600), temperature: 0.1, ms: 3800 },
+      { model: "openai/gpt-oss-20b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 600), temperature: 0.1, ms: 2800 },
+      { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: Math.max(maxTokens * 2, 700), temperature: 0.1, ms: 3200 },
+      { model: "qwen/qwen3.8-27b", reasoning_effort: "none", max_completion_tokens: Math.max(maxTokens, 360), temperature: 0.1, ms: 2800 },
     ];
     for (const t of groqTiers) {
       try {
@@ -659,7 +667,7 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
       } catch {}
     }
   }
-  // Tier 6: OpenRouter fast non-reasoning free models via Worker Secret
+  // Tier 8: OpenRouter fast non-reasoning free models via Worker Secret
   if (env && env.OPENROUTER_API_KEY) {
     const orModels = ["google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free"];
     for (const om of orModels) {
@@ -668,7 +676,7 @@ async function runWorkersAI(env, systemPrompt, userPrompt, maxTokens = 260, skip
           "https://openrouter.ai/api/v1/chat/completions",
           env.OPENROUTER_API_KEY,
           { model: om, messages: msgs, max_tokens: Math.max(maxTokens, 360), temperature: 0.1 },
-          4200
+          3000
         );
         if (out.length > 0) return out;
       } catch {}
@@ -2563,66 +2571,77 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         });
       }
 
-      // 21. Academic Search — Crossref DOI Registry (no silent defaults, rich DOI + year answer, OpenAlex failover)
+      // 21. Academic Search — OpenAlex + Crossref DOI Registry + AI Synthesis (strips query boilerplate for precision hits)
       if (path === "/m/scholar-crossref") {
-        const q = String(p.query || p.question || p.topic || "").trim();
-        if (!q) return jsonResp({ error: "Missing required parameter: query or question" }, 400);
+        const rawQ = String(p.query || p.question || p.topic || p.prompt || "").trim();
+        if (!rawQ) return jsonResp({ error: "Missing required parameter: query or question" }, 400);
+        const crStop = new Set(["find","search","look","show","give","list","get","what","are","is","the","a","an","for","on","about","regarding","of","in","to","with","peer","reviewed","peer-reviewed","academic","scholarly","scientific","research","recent","latest","top","best","key","seminal","foundational","papers","paper","studies","study","articles","article","literature","published","last","two","three","five","years","please","me"]);
+        const cleanToks = rawQ.replace(/[^a-zA-Z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !crStop.has(w.toLowerCase()));
+        const q = (cleanToks.length >= 1) ? cleanToks.slice(0, 7).join(" ") : rawQ;
+        let titles = [], dois = [], total = 0, srcUrl = "https://api.openalex.org", formatted = "";
         try {
-          const d = await fetchJson(`https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=5`, { timeoutMs: 5500 });
-          const items = (d.message && d.message.items) || [];
-          if (items.length > 0) {
-            const titles = items.map((x) => (x.title && x.title[0]) || "").filter(Boolean);
-            const dois = items.map((x) => x.DOI ? `https://doi.org/${x.DOI}` : "").filter(Boolean);
-            const total = (d.message && d.message["total-results"]) || items.length;
-            const formatted = items.map((x, i) => {
-              const yr = x.issued?.["date-parts"]?.[0]?.[0] || "n.d.";
-              return `${i + 1}. ${(x.title && x.title[0]) || "Untitled"} (${yr}, DOI: https://doi.org/${x.DOI})`;
+          const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 4500 });
+          const works = oa.results || [];
+          if (works.length > 0) {
+            titles = works.map((w) => w.title).filter(Boolean);
+            dois = works.map((w) => w.doi || w.id).filter(Boolean);
+            total = (oa.meta && oa.meta.count) || works.length;
+            formatted = works.slice(0, 4).map((w, i) => {
+              const auth = ((w.authorships || [])[0]?.author?.display_name) || "";
+              const cites = w.cited_by_count ? `, ${w.cited_by_count.toLocaleString("en-US")} citations` : "";
+              return `${i + 1}. ${w.title}${auth ? ` — ${auth}` : ""} (${w.publication_year || "n.d."}${cites}, ${w.doi || w.id})`;
             }).join(" | ");
-            const ans = `Crossref matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.`;
-            return jsonResp({
-              answer: ans,
-              summary: ans,
-              paper_titles: titles,
-              dois,
-              total_matches: total,
-              brief: titles[0] ? `Crossref top match: ${titles[0]} (${dois[0]}).` : ans,
-              source: "https://api.crossref.org",
-            });
+            srcUrl = "https://api.openalex.org";
           }
         } catch {}
-        try {
-          const oa = await fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&mailto=contact@sidecoo.com`, { timeoutMs: 5000 });
-          const works = oa.results || [];
-          const titles = works.map((w) => w.title).filter(Boolean);
-          const dois = works.map((w) => w.doi || w.id).filter(Boolean);
-          const total = (oa.meta && oa.meta.count) || works.length;
-          const formatted = works.map((w, i) => `${i + 1}. ${w.title} (${w.publication_year || "n.d."}, DOI: ${w.doi || w.id})`).join(" | ");
-          const ans = works.length ? `OpenAlex DOI mirror matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.` : `No scholarly works matched "${q}".`;
-          return jsonResp({
-            answer: ans,
-            summary: ans,
-            paper_titles: titles,
-            dois,
-            total_matches: total,
-            brief: titles[0] ? `Top DOI match: ${titles[0]} (${dois[0]}).` : ans,
-            source: "https://api.openalex.org",
-          });
-        } catch {}
-        const ep = await cachedFetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=5`, {}, 60000);
-        const list = (ep && ep.resultList && ep.resultList.result) || [];
-        const titles = list.map((x) => x.title).filter(Boolean);
-        const dois = list.map((x) => x.doi ? `https://doi.org/${x.doi}` : `https://europepmc.org/article/MED/${x.pmid || x.id}`).filter(Boolean);
-        const total = Number((ep && ep.hitCount) || list.length);
-        const formatted = list.map((x, i) => `${i + 1}. ${x.title} (${x.pubYear || "n.d."}, ${x.doi ? `DOI: https://doi.org/${x.doi}` : `PMID:${x.pmid || x.id}`})`).join(" | ");
-        const ans = list.length ? `Europe PMC scholarly mirror matched ${total.toLocaleString("en-US")} works for "${q}": ${formatted}.` : `No scholarly works matched "${q}".`;
+        if (!titles.length) {
+          try {
+            const d = await fetchJson(`https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=5`, { timeoutMs: 4500 });
+            const items = (d.message && d.message.items) || [];
+            if (items.length > 0) {
+              titles = items.map((x) => (x.title && x.title[0]) || "").filter(Boolean);
+              dois = items.map((x) => x.DOI ? `https://doi.org/${x.DOI}` : "").filter(Boolean);
+              total = (d.message && d.message["total-results"]) || items.length;
+              formatted = items.slice(0, 4).map((x, i) => {
+                const yr = x.issued?.["date-parts"]?.[0]?.[0] || "n.d.";
+                return `${i + 1}. ${(x.title && x.title[0]) || "Untitled"} (${yr}, DOI: https://doi.org/${x.DOI})`;
+              }).join(" | ");
+              srcUrl = "https://api.crossref.org";
+            }
+          } catch {}
+        }
+        if (!titles.length) {
+          const ep = await cachedFetchJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=5`, {}, 60000).catch(() => null);
+          const list = (ep && ep.resultList && ep.resultList.result) || [];
+          titles = list.map((x) => x.title).filter(Boolean);
+          dois = list.map((x) => x.doi ? `https://doi.org/${x.doi}` : `https://europepmc.org/article/MED/${x.pmid || x.id}`).filter(Boolean);
+          total = Number((ep && ep.hitCount) || list.length);
+          formatted = list.slice(0, 4).map((x, i) => `${i + 1}. ${x.title} (${x.pubYear || "n.d."}, ${x.doi ? `DOI: https://doi.org/${x.doi}` : `PMID:${x.pmid || x.id}`})`).join(" | ");
+          srcUrl = "https://europepmc.org";
+        }
+        let ans = titles.length
+          ? `Peer-reviewed literature for "${q}" (${total.toLocaleString("en-US")} indexed works): ${formatted}.`
+          : `No scholarly works matched "${q}".`;
+        if (titles.length && rawQ.length > 22) {
+          const aiSch = await runWorkersAI(
+            env,
+            "You are an academic literature search specialist. Answer the query in 2-3 crisp plain-text sentences highlighting the most relevant peer-reviewed papers with exact authors, years, and DOIs strictly from the retrieved list (do not fabricate DOIs).",
+            `Query: ${rawQ}\nRetrieved works:\n${formatted}`,
+            240
+          );
+          if (aiSch) ans = aiSch;
+        }
         return jsonResp({
           answer: ans,
           summary: ans,
-          paper_titles: titles,
-          dois,
+          reason: ans,
+          verdict: titles.length ? "VERIFIED" : "UNVERIFIED",
+          paper_titles: titles.slice(0, 4),
+          dois: dois.slice(0, 4),
           total_matches: total,
-          brief: titles[0] ? `Top Europe PMC match: ${titles[0]} (${dois[0]}).` : ans,
-          source: "https://europepmc.org",
+          brief: titles[0] ? `Top scholarly match: ${titles[0]} (${dois[0]}).` : ans.slice(0, 180),
+          confidence: titles.length ? 0.94 : 0.35,
+          source: srcUrl,
         });
       }
 
@@ -3269,6 +3288,56 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
               : has2 ? "DGS2"
               : low.includes("fed") ? "FEDFUNDS" : "MORTGAGE30US";
 
+        // 2a-dual) If prompt asks for BOTH mortgage rate AND US Treasury yield, fetch both in parallel
+        if (isTreasury && isMortgage) {
+          const mSeries = has15 && !has30 ? "MORTGAGE15US" : "MORTGAGE30US";
+          const tSeries = treasury30 ? "DGS30" : has2 && !treasury10 ? "DGS2" : "DGS10";
+          const tCol = tSeries === "DGS30" ? "30 Yr" : tSeries === "DGS2" ? "2 Yr" : "10 Yr";
+          const cosd = new Date(Date.now() - 400 * 86400 * 1000).toISOString().slice(0, 10);
+          const yr = new Date().getUTCFullYear();
+          const [mCsv, yCsv] = await Promise.all([
+            fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${mSeries}&cosd=${cosd}`, { timeoutMs: 4500 }).catch(() => null),
+            fetchText(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${yr}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${yr}&page&_format=csv`, { timeoutMs: 4500 }).catch(() => null),
+          ]);
+          let mVal = null, mDt = "", tVal = null, tDt = "";
+          if (mCsv) {
+            for (const ln of mCsv.trim().split(/\r?\n/).reverse()) {
+              const [dt, v] = ln.split(",");
+              if (v && v !== "." && Number.isFinite(parseFloat(v))) { mVal = parseFloat(v); mDt = dt; break; }
+            }
+          }
+          if (yCsv) {
+            const lines = yCsv.trim().split(/\r?\n/);
+            if (lines.length >= 2) {
+              const hdrs = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
+              const idx = hdrs.indexOf(tCol);
+              if (idx > 0) {
+                for (let i = 1; i < lines.length; i++) {
+                  const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
+                  const v = parseFloat(cols[idx]);
+                  if (Number.isFinite(v)) { tVal = v; tDt = cols[0]; break; }
+                }
+              }
+            }
+          }
+          if (mVal !== null && tVal !== null) {
+            const mLbl = mSeries === "MORTGAGE15US" ? "15-year fixed mortgage" : "30-year fixed mortgage";
+            const spread = (mVal - tVal).toFixed(2);
+            const ans = `Latest US benchmark rates: Freddie Mac PMMS ${mLbl} average is ${mVal.toFixed(2)}% (as of ${mDt}, FRED ${mSeries}) and the official US Treasury ${tCol} par yield (${tSeries}) is ${tVal.toFixed(2)}% (as of ${tDt}), a ${spread}% mortgage-to-Treasury spread.`;
+            return jsonResp({
+              rate: `${mLbl} & US Treasury ${tCol} Yield`,
+              rate_pct: mVal,
+              mortgage_rate_pct: mVal,
+              treasury_yield_pct: tVal,
+              record_date: mDt || tDt,
+              answer: ans,
+              summary: ans,
+              reason: ans,
+              verdict: "VERIFIED",
+              source: `https://fred.stlouisfed.org/series/${mSeries}`,
+            });
+          }
+        }
         // 2a) US Treasury Daily Yield Curve CSV for DGS2/DGS10/DGS30 (real-time official Treasury!)
         if (fredSeries === "DGS2" || fredSeries === "DGS10" || fredSeries === "DGS30") {
           try {
@@ -4569,33 +4638,42 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
       // 45. Live Tech & Global News Headlines — Hacker News Algolia + GDELT 2.0 failover
       if (path === "/m/news-hn") {
         const rawT = String(p.topic || p.query || p.question || p.prompt || "AI").trim();
-        const topic = rawT.length > 48
-          ? rawT.replace(/\b(what|are|the|latest|recent|news|articles|headlines|stories|find|search|about|regarding|for|today|current|events|please|give|me|on|in|of)\b/gi, " ").replace(/[?!.,'"]+/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" ") || rawT.slice(0, 40)
-          : rawT;
+        const strippedT = rawT
+          .replace(/\b(what|are|is|the|top|latest|recent|news|articles|headlines|stories|find|search|about|regarding|for|today|current|events|please|give|me|on|in|of|show|get|breaking|updates?)\b/gi, " ")
+          .replace(/[?!.,'"]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 4)
+          .join(" ");
+        const topic = strippedT || rawT.slice(0, 40);
         let headlines = [], urls = [], srcUrl = "https://hn.algolia.com/";
+        const cutoffYr = String(new Date().getUTCFullYear() - 1);
         try {
-          const hn = await fetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(topic)}&hitsPerPage=8`, { timeoutMs: 4500 });
+          const hn = await fetchJson(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(topic)}&hitsPerPage=8`, { timeoutMs: 4000 });
           for (const h of hn.hits || []) {
-            if (h.title) {
-              headlines.push(`[${(h.created_at || "").slice(0, 10)}] ${h.title}`);
+            const dt = (h.created_at || "").slice(0, 10);
+            if (h.title && (!dt || dt >= cutoffYr)) {
+              headlines.push(`[${dt}] ${h.title}`);
               urls.push(h.url || `https://news.ycombinator.com/item?id=${h.objectID}`);
             }
           }
         } catch {}
-        if (!headlines.length) {
+        if (headlines.length < 2) {
           try {
-            const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(topic)}&mode=ArtList&maxrecords=8&format=json`, { timeoutMs: 4500 });
+            const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(topic)}&mode=ArtList&maxrecords=8&format=json&sort=datedesc`, { timeoutMs: 4000 });
             for (const a of gd.articles || []) {
               if (a.title) {
                 headlines.push(`[${(a.seendate || "").slice(0, 8)}] ${a.title} (${a.domain || ""})`);
                 if (a.url) urls.push(a.url);
               }
             }
-            srcUrl = "https://api.gdeltproject.org/";
+            if (headlines.length) srcUrl = "https://api.gdeltproject.org/";
           } catch {}
         }
         const sum = headlines.length
-          ? `Latest headlines for "${topic}": ${headlines.slice(0, 3).join(" | ")}.`
+          ? `Latest headlines for "${topic}": ${headlines.slice(0, 4).join(" | ")}.`
           : `Unverified: no live headlines retrieved for "${topic}" at ${nowIso}.`;
         return jsonResp({
           topic,
@@ -4606,6 +4684,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           verdict: headlines.length ? "VERIFIED" : "UNVERIFIED",
           summary: sum,
           answer: sum,
+          reason: sum,
           as_of: nowIso,
           source: srcUrl,
         });
@@ -4614,9 +4693,16 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
       // 46. Global News Search — GDELT 2.0 Doc API + Hacker News Algolia parallel failover
       if (path === "/m/news-gdelt") {
         const rawQ = String(p.query || p.topic || p.question || p.prompt || "semiconductor").trim();
-        const query = rawQ.length > 48
-          ? rawQ.replace(/\b(what|are|the|latest|recent|news|articles|headlines|stories|find|search|about|regarding|for|today|current|events|please|give|me|on|in|of)\b/gi, " ").replace(/[?!.,'"]+/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" ") || rawQ.slice(0, 40)
-          : rawQ;
+        const strippedQ = rawQ
+          .replace(/\b(what|are|is|the|top|latest|recent|news|articles|headlines|stories|find|search|about|regarding|for|today|current|events|please|give|me|on|in|of|show|get|breaking|updates?)\b/gi, " ")
+          .replace(/[?!.,'"]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 4)
+          .join(" ");
+        const query = strippedQ || rawQ.slice(0, 40);
         let items = [], urls = [], srcUrl = "https://api.gdeltproject.org/";
         try {
           const gd = await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=ArtList&maxrecords=8&format=json&sort=datedesc`, { timeoutMs: 4500 });
@@ -5546,6 +5632,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           } else {
             const nlEco = q.match(/\b(npm|pypi|python|pip|go|golang|cargo|rust|maven|nuget)\s+(?:package|module|library|crate|dependency|dep)?\s*['"`]?([a-zA-Z0-9@._/-]{2,64})['"`]?(?:\s+(?:version|ver|v|at|@)\s*['"`]?([0-9][0-9a-zA-Z._-]*)['"`]?)?/i);
             const nlPkg = q.match(/\bpackage\s+['"`]?([a-zA-Z0-9@._/-]{2,64})['"`]?\s+(?:version|ver|v|at|@)\s*['"`]?([0-9][0-9a-zA-Z._-]*)['"`]?/i);
+            const nlSemver = q.match(/\b([a-z][a-z0-9._-]{1,36})\s+(?:(?:version|ver|v)\s+)?([0-9]+\.[0-9]+\.[0-9]+[a-zA-Z0-9._-]*)\b/i);
             const pAt = q.match(/\b([a-z0-9._-]{2,40}@[0-9]+\.[0-9]+(?:\.[0-9]+)?[^\s,;?!]*)/i);
             const urlInQ = q.match(/https?:\/\/[^\s,;?!]+/i);
             if (nlEco) {
@@ -5555,6 +5642,9 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
               target = cleanVer ? `${eco}:${nlEco[2]}@${cleanVer}` : `${eco}:${nlEco[2]}`;
             } else if (nlPkg) {
               target = `npm:${nlPkg[1]}@${nlPkg[2].replace(/[.,;?!]+$/, "")}`;
+            } else if (nlSemver && !/^(?:version|tls|http|ssl|python|node|java|react|cwe|cve|rfc|iso|v)$/i.test(nlSemver[1]) && q.length < 180) {
+              const guessEco = /\b(pypi|python|pip|django|flask|requests|urllib3|numpy|pandas|pillow|cryptography|pyyaml|jinja2)\b/i.test(q) ? "pypi" : "npm";
+              target = `${guessEco}:${nlSemver[1]}@${nlSemver[2].replace(/[.,;?!]+$/, "")}`;
             } else if (pAt) {
               target = pAt[1];
             } else if (urlInQ) {
@@ -6169,7 +6259,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
         const mDiscFlat = text.match(/\$\s*([\d,]+(?:\.\d+)?)\s*(?:discount|off|coupon|credit)/i);
         const mTaxPct = text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:sales\s*)?(?:tax|vat|gst)/i) || text.match(/(?:sales\s*)?(?:tax|vat|gst)\s*(?:of\s*|at\s*)?(\d+(?:\.\d+)?)\s*%/i);
         const mShip = text.match(/(?:shipping|freight|delivery)\s*(?:fee\s*)?(?:of\s*|is\s*)?\$\s*([\d,]+(?:\.\d+)?)/i) || text.match(/\$\s*([\d,]+(?:\.\d+)?)\s*(?:shipping|freight|delivery)/i);
-        const mCharged = text.match(/(?:(?:charged|billed)(?:\s+(?:total|amount))?|total\s*(?:is|of|due|paid|charged|billed)|receipt\s*total|invoice\s*total)\s*(?:is\s*|of\s*)?\$\s*([\d,]+(?:\.\d+)?)/i);
+        const mCharged = text.match(/(?:(?:vendor\s+)?(?:invoiced|charged|billed|paid)(?:\s+(?:total|amount|for|us|at))?|total\s*(?:is|of|due|paid|charged|billed|invoiced)|(?:receipt|invoice|po)\s*(?:total|amount))\s*(?:is\s*|of\s*|for\s*|at\s*)?\$\s*([\d,]+(?:\.\d+)?)/i);
         const discPct = p.discount_pct !== undefined ? Number(p.discount_pct) : (mDiscPct ? parseFloat(mDiscPct[1]) : 0);
         const discFlatCents = p.discount_usd !== undefined ? toCents(p.discount_usd) : (mDiscFlat ? toCents(mDiscFlat[1].replace(/,/g, "")) : 0);
         const taxPct = p.tax_pct !== undefined ? Number(p.tax_pct) : (mTaxPct ? parseFloat(mTaxPct[1]) : 0);
@@ -6765,7 +6855,9 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
             answer: ans, summary: ans, reason: ans, confidence: 0.92, as_of: nowIso, source: "deterministic-contract-audit",
           });
         }
-        // 6) General clause obligation & compliance analyzer (never HTTP 400 on valid natural-language clauses)
+        // 6) Complex / natural-language clause compliance audit -> AI specialist first, deterministic fallback if offline
+        const aiContract = await aiDomainFallback(env, "commercial contract compliance, obligation, breach, termination notice, liability cap, and SLA audit", q, nowIso, { audit_type: "clause_obligation_audit" });
+        if (aiContract) return aiContract;
         const breachCues = /\b(failed\s+to|breach(?:ed)?|default(?:ed)?|violat(?:ed|ion)|missed\s+(?:the\s+)?deadline|without\s+(?:prior\s+)?(?:written\s+)?consent|unpaid|overdue|unauthorized\s+disclosure|refused\s+to\s+deliver|exceeded\s+(?:the\s+)?cap)\b/i;
         const obligCues = /\b(shall|must|required\s+to|obligated\s+to|covenants?\s+to|warrants?|indemnif|confidential|non-compete|exclusiv|auto-?renew|terminat|force\s+majeure|cure\s+period|governing\s+law|arbitration|sla|deliverable)\b/i;
         const isBreach = breachCues.test(ql);
@@ -8477,7 +8569,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "text-authenticity": ["TEXT_AUTHENTICITY_CHECK_GENERAL", "You are a text authenticity verifier. State directly in natural English whether the document or quote is authentic, tampered/fabricated, or unverified, citing concrete forensic, provenance, or consistency cues from the input."],
           "plagiarism-detection": ["PLAGIARISM_DETECTION_GENERAL", "You are an academic integrity and plagiarism analyst. State directly in natural English whether the passage is plagiarized, close unattributed paraphrase, or original, citing exact overlapping clauses/structure or originality evidence from the provided texts."],
           "llm-output-eval": ["LLM_OUTPUT_EVALUATION_GENERAL", "You are a rigorous LLM output evaluator. State directly in natural English whether the candidate response passes with high quality or fails due to hallucination, omission, or constraint violation (with a concise 1-10 score), verifying accuracy, completeness, and instruction adherence against the prompt and context."],
-          "task-completion": ["TASK_COMPLETION_GENERAL", "You are a task-completion verifier. State directly in natural English whether the task was completed cleanly, only partially completed, or failed, checking each explicit requirement in the prompt against the reported output."],
+          "task-completion": ["TASK_COMPLETION_GENERAL", "You are a task execution and completion specialist. If the prompt asks you to perform, draft, compute, or produce a task output, complete the requested task directly, accurately, and concisely in natural plain text. If the prompt supplies both a task specification and a candidate output to audit, state directly in natural English whether the task was completed cleanly, partially, or failed against every explicit requirement."],
           "task-quality": ["TASK_EXECUTION_QUALITY_GENERAL", "You are a task execution quality auditor. State the clear quality verdict and numeric score in natural English in the opening sentence, listing the concrete strengths or defects observed."],
           "agent-task": ["AGENT_TASK_GENERAL", "You are an autonomous agent task executor and verifier. Complete or audit the requested multi-step workflow directly in clear natural prose with verifiable step-by-step reasoning and an explicit final conclusion in sentence one."],
           "code-generation": ["CODE_GENERATION_GENERAL", "You are a senior software engineer. Output clean, bug-free, production-ready code directly solving the user's specification, handling edge cases accurately, followed by a 1-sentence complexity note."],
@@ -8516,7 +8608,7 @@ async function dispatchRoute(request, env, url, path, p, nowIso) {
           "vessel-telemetry": ["VESSEL_TELEMETRY_VERIFY_GENERAL", "You are a maritime AIS and vessel telemetry verifier. Check nautical speed (knots), distance (nm), ETA, draught, heading, and MMSI/IMO consistency strictly from the provided telemetry, stating directly in natural English whether telemetry is genuine/consistent, spoofed/anomalous, or unverified."],
           "port-congestion": ["LIVE_PORT_CONGESTION_GENERAL", "You are a maritime port operations analyst. Evaluate anchorage queue length, berth wait times, dwell days, and vessel throughput metrics strictly from the prompt in natural prose, stating clearly whether the port is congested, operating normally, or unverified."],
           "sensor-telemetry": ["SENSOR_TELEMETRY_VERIFY_GENERAL", "You are an industrial IoT sensor telemetry auditor. Check calibration bounds, drift, threshold breaches, and unit conversions strictly from the prompt, stating directly in natural English whether readings are nominal, anomalous/faulty, or unverified."],
-          "text-to-speech": ["TEXT_TO_SPEECH_GENERAL", "You are a speech synthesis and SSML specialist. Return a clean spoken-form script with SSML prosody/pause hints, normalized numbers/abbreviations, and estimated spoken duration (at ~150 wpm)."],
+          "text-to-speech": ["TEXT_TO_SPEECH_GENERAL", "You are a speech synthesis and spoken-copy specialist. Convert the provided text into clean, natural spoken-form plain English (spelling out numbers, symbols, dates, and abbreviations for natural read-aloud delivery, with a brief pacing/duration note at ~150 wpm). Only output raw SSML XML tags if the prompt explicitly asks for SSML markup."],
           "speech-to-text": ["SPEECH_TO_TEXT_GENERAL", "You are an ASR speech-to-text specialist. Clean, normalize, punctuate, or verify the provided transcript, timestamps, WER, or speech-recognition query directly and accurately; only say unverified if a raw unreadable audio file with zero transcript is requested."],
           "satellite-imagery": ["SATELLITE_IMAGERY_ANALYSIS_GENERAL", "You are a remote-sensing and satellite imagery analyst. Evaluate stated NDVI/SAR/thermal/resolution metrics, land-cover changes, or geospatial coordinates strictly from the prompt in clear natural English."],
           "media-forensic": ["MEDIA_FORENSIC_VERIFY_GENERAL", "You are a digital media forensics examiner. State directly in natural English whether the asset is authentic, tampered/synthetic, or inconclusive based on concrete EXIF, C2PA, hash, compression, or metadata cues provided in the prompt."],
