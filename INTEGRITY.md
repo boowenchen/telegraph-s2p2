@@ -1,6 +1,6 @@
 # Data Integrity & Cross-Track Isolation (`boowenchen`)
 
-- **Updated**: `2026-12-31 UTC`
+- **Updated**: `2027-01-01 UTC`
 - **Submitter Wallet**: `0x4CDeE4CE5a3FE761cf2b9bDFfaF650476557B95B`
 - **Scope**: Track 02 / Track 03 corpus separation, multi-brain blind-OOD pre-ship gating, Track 03 live upstream verification, ABI 4 determinism, private security disclosure hygiene, and credential scrubbing.
 
@@ -20,15 +20,16 @@
 
 ---
 
-## 2. Track 03 Quality, Provenance & Live Upstream Audit (`2026-12-31 UTC`)
+## 2. Track 03 Quality, Provenance & Live Upstream Audit (`2027-01-01 UTC`)
 
 Non-raw inventory and aggregate audits live in [`track3/live_audit.json`](track3/live_audit.json), [`track3/inventory.json`](track3/inventory.json), [`track3/CURATED-CLAIM.md`](track3/CURATED-CLAIM.md), [`track3/PROVENANCE.md`](track3/PROVENANCE.md), and [`track3/shortcut_audit.json`](track3/shortcut_audit.json):
 
 | Metric | Value | Notes |
 | --- | --- | --- |
-| Live devnode active rows | **`14,118`** across **`142/142` intents** | `14,032 eligible + 86 admitted` (`55,881` total submitted; `40,639` quarantine, `1,114` rejected = **`1.99%`**) |
+| Live devnode active rows | **`15,747+`** across **`143` intents** | `15,370 eligible + 377 admitted` (`65,857` total submitted; `33,612` pending curation, `1,150` rejected = **`1.75%`**) |
+| Keyless public API `truth_source` YAMLs | **`320+`** across **`60+` intents** | Every endpoint live-probed (`HTTP 200`, `>10 B`) and deduplicated prior to EIP-191 signed submission (`0` rejected) |
 | Live upstream API cross-verification ([`track3/live_audit.json`](track3/live_audit.json)) | **`185 / 185 = 100.00%`** (`0` mismatches) | Independent live re-queries across 7 authoritative public APIs: `mempool.space` (`25/25`), `GLEIF` (`25/25`), `Frankfurter/ECB` (`25/25`), `Open-Meteo ERA5` (`25/25`), `CISA KEV` (`40/40`), `SEC EDGAR` (`25/25`), and `ESPN` (`20/20`) |
-| Length parity (`Waves 4–6`, `9–16`) | **`~50/50`** `chosen > rejected` | Enforced offline prior to signing |
+| Length parity (`Waves 4–6`, `9–17`) | **`~50/50`** `chosen > rejected` | Enforced offline prior to signing (`50.0%` on Wave 17 9,669-row multi-source batch) |
 | `chosen == truth` verbatim rate | **`0.00%`** across all multi-source waves | Strictly enforced on every anti-shortcut & multi-source batch |
 | Forbidden `source_kind` (`llm`, `synthetic`, `generated`, `model`) | **`0`** | Blocked pre-upload |
 | Raw eval-pool text in public repo | **`0`** | Only `row_hash`, `intent_id`, `status`, and authoritative public source domains published |
